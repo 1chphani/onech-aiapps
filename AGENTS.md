@@ -12,7 +12,7 @@
    - If you discover a new dependency, split a component, or add a gate, update **both** `docs/dependency-map.json` and `docs/dependency-map.md` in the same PR, and verify the DAG stays strictly acyclic with zero dangling node IDs.
 
 ## 2. Canonical Documentation & Pre-Flight Reading
-- [`docs/spec.md`](docs/spec.md), [`docs/roadmap.md`](docs/roadmap.md), [`docs/test-plan.md`](docs/test-plan.md), [`docs/versions.md`](docs/versions.md), [`docs/verified-facts.md`](docs/verified-facts.md), `pyproject.toml`, `package.json`, `tools.lock` (exact pins only; never add unpinned ranges).
+- [`docs/spec.md`](docs/spec.md), [`docs/roadmap.md`](docs/roadmap.md), [`docs/test-plan.md`](docs/test-plan.md), [`docs/tech-stack.md`](docs/tech-stack.md), [`docs/versions.md`](docs/versions.md), [`docs/verified-facts.md`](docs/verified-facts.md), `pyproject.toml`, `package.json`, `tools.lock` (exact pins only; never add unpinned ranges).
 - **Before writing any UI code:** Read [`docs/ux-spec.md`](docs/ux-spec.md) in full, import tokens from [`design/tokens.css`](design/tokens.css) / [`design/tokens.json`](design/tokens.json) (**never hardcode hex colors**), and inspect the matching approved prototype in `docs/ux-prototypes/`:
   - Primitives: `onech_ui_primitives_specimen.html`
   - Surface 1 (`onech Blueprint`): `onech_surface1_authoring_ui.html`, `onech_blueprint_pages.html`, `onech_blueprint_emails.html`
@@ -22,6 +22,7 @@
   - End-to-End 5-Surface Journey & CLI (`onech`): `onech_user_journey.html`
 
 ## 3. Non-Negotiable Architecture & UI Stack Invariants
+- **ARM64 Everywhere, CodeBuild & RDS PG `18.3-R2`:** Use Lambda `ARM_64` (`python3.14`), Graviton RDS `18.3-R2` (`db.t4g.*`, `pgvector` 0.8.1+, `ltree`, `alembic==1.20.1`), and ARM64 CodeBuild ([`buildspec.yml`](buildspec.yml): `ARM_LAMBDA_CONTAINER` for PRs, `ARM_CONTAINER` `BUILD_GENERAL1_SMALL` for deploys). Never use Docker bundling inside `cdk synth` (package zips via `uv --python-platform aarch64-manylinux_2_28 --only-binary :all:`). Never generate SQL/PGQ (`CREATE PROPERTY GRAPH` was reverted in PG 19 Beta 4) or Apache AGE on RDS; use `graph_nodes`/`graph_edges` + `WITH RECURSIVE` CTEs ([`migrations/`](migrations/versions/0001_init_pgvector_and_graph.py)). Streaming chat uses CloudFront OAC -> Lambda Function URL (`RESPONSE_STREAM`, outside VPC).
 - **AWS Bedrock only:** Never introduce non-Bedrock model/embedding APIs (including external `Jev / typesafe.ai` at runtime). System-1 fast intent classification uses deterministic local presets in Phase 1 static mode and **Amazon Bedrock** or an in-account self-hosted **Strands Decider** in Phase 2+. Reject non-Bedrock IDs with Exit `10` or `64`.
 - **Residency default:** `ap-southeast-1`, `data_residency: region_only`. Never route `global.*` or unapproved `apac.*` geo profiles under `region_only`.
 - **No `M5a-PII-DET` ↔ `M6-LLM` cycle:** `M5a-PII-DET` (synchronous log scrubber) must stay deterministic (regex + checksums, zero `spaCy`, zero `M6-LLM` imports). Use `M5b-PII-LLM` only in async doc/data/voice pipelines.

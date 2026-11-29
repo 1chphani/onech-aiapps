@@ -1,0 +1,11 @@
+{
+  "app": "python infra/app.py",
+  "watch": {
+    "include": ["infra/**"],
+    "exclude": ["cdk.out", "**/__pycache__"]
+  },
+  "context": {
+    "env": "dev",
+    "region": "ap-southeast-1"
+  }
+}
