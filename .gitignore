@@ -14,6 +14,8 @@ build/
 # Node / pnpm
 node_modules/
 .vite/
+test-results/
+playwright-report/
 
 # CDK
 cdk.out/

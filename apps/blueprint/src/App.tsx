@@ -65,7 +65,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
               className="sh-btn-outline px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
             >
               {theme === "light" ? (

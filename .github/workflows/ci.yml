@@ -198,3 +198,8 @@ jobs:
           pnpm --dir apps/blueprint run test
           pnpm --dir apps/blueprint run build
           bash scripts/check-design-tokens.sh
+
+      - name: WCAG 2.2 AA & offline Playwright + axe-core check
+        run: |
+          pnpm --dir apps/blueprint exec playwright install --with-deps chromium
+          pnpm --dir apps/blueprint run test:a11y

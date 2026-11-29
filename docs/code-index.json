@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 77,
+  "module_count": 78,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -15,6 +15,7 @@
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/__init__.py",
         "packages/aiapps/src/onech/aiapps/api/pagination.py",
         "packages/aiapps/src/onech/aiapps/api/problem.py",
@@ -1249,6 +1250,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
@@ -1282,6 +1284,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
@@ -1374,6 +1377,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
@@ -1740,6 +1744,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py"
@@ -1793,6 +1798,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
@@ -3335,6 +3341,7 @@
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/pagination.py",
         "packages/aiapps/src/onech/aiapps/api/problem.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
@@ -8208,14 +8215,15 @@
         "__future__"
       ],
       "imported_by": [
-        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py"
       ],
       "symbols": []
     },
     {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
       "module": "onech.aiapps_cli.main",
-      "line_count": 845,
+      "line_count": 904,
       "summary": "Thin Typer CLI shell for `onech aiapps` (lazy imports to keep --help < 100 ms).",
       "imports": [
         "__future__",
@@ -8236,18 +8244,22 @@
         "onech.aiapps.validate",
         "onech.aiapps_cli",
         "onech.aiapps_cli.output",
+        "onech.aiapps_cli.ui_bridge",
         "pathlib",
         "sys",
+        "threading",
         "typer",
         "typing"
       ],
-      "imported_by": [],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py"
+      ],
       "symbols": [
         {
           "name": "_CliState",
           "kind": "class",
-          "start_line": 41,
-          "end_line": 44,
+          "start_line": 42,
+          "end_line": 45,
           "bases": [],
           "doc": "",
           "methods": []
@@ -8255,8 +8267,8 @@
         {
           "name": "_parse_clock",
           "kind": "function",
-          "start_line": 47,
-          "end_line": 61,
+          "start_line": 48,
+          "end_line": 62,
           "args": [
             "raw"
           ],
@@ -8271,8 +8283,8 @@
         {
           "name": "_default_contracts_dir",
           "kind": "function",
-          "start_line": 64,
-          "end_line": 69,
+          "start_line": 65,
+          "end_line": 70,
           "args": [],
           "doc": "",
           "calls": [
@@ -8285,8 +8297,8 @@
         {
           "name": "_effective_output_mode",
           "kind": "function",
-          "start_line": 72,
-          "end_line": 81,
+          "start_line": 73,
+          "end_line": 82,
           "args": [
             "state",
             "output",
@@ -8300,8 +8312,8 @@
         {
           "name": "run_with_error_handling",
           "kind": "function",
-          "start_line": 84,
-          "end_line": 126,
+          "start_line": 85,
+          "end_line": 127,
           "args": [],
           "doc": "Execute a CLI action and emit canonical output / exit code for all 15 `ExitCode` values.",
           "calls": [
@@ -8315,13 +8327,14 @@
         {
           "name": "build_app",
           "kind": "function",
-          "start_line": 129,
-          "end_line": 777,
+          "start_line": 130,
+          "end_line": 836,
           "args": [],
           "doc": "Build and return the Typer application tree (`onech aiapps ...`).",
           "calls": [
             "Argument",
             "ConfigError",
+            "Event",
             "Exit",
             "ExitCode",
             "OnechError",
@@ -8338,15 +8351,14 @@
             "append",
             "as_posix",
             "callback",
-            "cast",
-            "clock_fn"
+            "cast"
           ]
         },
         {
           "name": "_wants_json",
           "kind": "function",
-          "start_line": 780,
-          "end_line": 788,
+          "start_line": 839,
+          "end_line": 847,
           "args": [
             "args"
           ],
@@ -8364,8 +8376,8 @@
         {
           "name": "entry_point",
           "kind": "function",
-          "start_line": 791,
-          "end_line": 845,
+          "start_line": 850,
+          "end_line": 904,
           "args": [
             "argv"
           ],
@@ -8404,7 +8416,8 @@
         "typing"
       ],
       "imported_by": [
-        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py"
       ],
       "symbols": [
         {
@@ -8492,6 +8505,159 @@
             "emit_result",
             "int",
             "log_stderr"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
+      "module": "onech.aiapps_cli.ui_bridge",
+      "line_count": 323,
+      "summary": "Local-only stdlib HTTP bridge for `onech aiapps ui` (Solutions Architect local runner).",
+      "imports": [
+        "__future__",
+        "http",
+        "http.server",
+        "json",
+        "mimetypes",
+        "onech.aiapps.config",
+        "onech.aiapps.errors",
+        "onech.aiapps_cli",
+        "os",
+        "pathlib",
+        "socket",
+        "threading",
+        "typing",
+        "urllib.parse"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+      ],
+      "symbols": [
+        {
+          "name": "assert_loopback_host",
+          "kind": "function",
+          "start_line": 39,
+          "end_line": 50,
+          "args": [
+            "host"
+          ],
+          "doc": "Enforce loopback-only binding for the local SA UI bridge.",
+          "calls": [
+            "PolicyViolationError",
+            "lower",
+            "sorted",
+            "strip"
+          ]
+        },
+        {
+          "name": "assert_local_runtime_context",
+          "kind": "function",
+          "start_line": 53,
+          "end_line": 64,
+          "args": [],
+          "doc": "Refuse execution inside AWS Lambda or ECS cloud runtime environments.",
+          "calls": [
+            "OnechError",
+            "get",
+            "strip"
+          ]
+        },
+        {
+          "name": "_validate_dist_dir",
+          "kind": "function",
+          "start_line": 67,
+          "end_line": 78,
+          "args": [
+            "dist_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "OnechError",
+            "is_dir",
+            "is_file",
+            "resolve"
+          ]
+        },
+        {
+          "name": "check_ui_bridge",
+          "kind": "function",
+          "start_line": 81,
+          "end_line": 105,
+          "args": [
+            "dist_dir"
+          ],
+          "doc": "Validate runtime context, loopback host guard, port range, and static dist directory.",
+          "calls": [
+            "ConfigError",
+            "Path",
+            "_validate_dist_dir",
+            "as_posix",
+            "assert_local_runtime_context",
+            "assert_loopback_host"
+          ]
+        },
+        {
+          "name": "_IPv6ThreadingHTTPServer",
+          "kind": "class",
+          "start_line": 108,
+          "end_line": 109,
+          "bases": [
+            "ThreadingHTTPServer"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "_make_handler",
+          "kind": "function",
+          "start_line": 112,
+          "end_line": 293,
+          "args": [
+            "dist_root"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "PolicyViolationError",
+            "_read_json_body",
+            "_send_bytes",
+            "_send_json",
+            "_serve_static",
+            "any",
+            "cast",
+            "decode",
+            "dumps",
+            "encode",
+            "end_headers",
+            "get",
+            "guess_type",
+            "int",
+            "is_dir",
+            "is_file",
+            "is_relative_to",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "start_ui_server",
+          "kind": "function",
+          "start_line": 296,
+          "end_line": 323,
+          "args": [
+            "dist_dir"
+          ],
+          "doc": "Start the local-only Blueprint UI bridge server in a daemon thread and return `(server, url)`.",
+          "calls": [
+            "Path",
+            "Thread",
+            "_make_handler",
+            "check_ui_bridge",
+            "int",
+            "server_cls",
+            "start",
+            "str"
           ]
         }
       ]
