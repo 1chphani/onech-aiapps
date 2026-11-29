@@ -16,10 +16,12 @@ from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_s3_deployment as s3deploy
 from aws_cdk import aws_secretsmanager as secretsmanager
 from constructs import Construct
 
 LAMBDA_ZIP = Path("dist/lambda.zip")
+BLUEPRINT_DIST = Path("apps/blueprint/dist")
 
 
 class AppStack(cdk.Stack):
@@ -166,7 +168,31 @@ class AppStack(cdk.Stack):
                     allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
                 ),
             },
+            error_responses=[
+                cloudfront.ErrorResponse(
+                    http_status=403,
+                    response_http_status=200,
+                    response_page_path="/index.html",
+                    ttl=cdk.Duration.minutes(5),
+                ),
+                cloudfront.ErrorResponse(
+                    http_status=404,
+                    response_http_status=200,
+                    response_page_path="/index.html",
+                    ttl=cdk.Duration.minutes(5),
+                ),
+            ],
         )
+
+        if BLUEPRINT_DIST.is_dir():
+            s3deploy.BucketDeployment(
+                self,
+                "BlueprintSiteDeployment",
+                sources=[s3deploy.Source.asset(str(BLUEPRINT_DIST))],
+                destination_bucket=spa_bucket,
+                distribution=distribution,
+                distribution_paths=["/*"],
+            )
 
         cdk.CfnOutput(self, "CloudFrontUrl", value=f"https://{distribution.distribution_domain_name}")
         cdk.CfnOutput(self, "HttpApiUrl", value=http_api.api_endpoint)

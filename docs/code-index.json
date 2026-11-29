@@ -6993,7 +6993,7 @@
     {
       "file": "infra/app.py",
       "module": "infra.app",
-      "line_count": 63,
+      "line_count": 75,
       "summary": "CDK application entrypoint (ARM64-first, ap-southeast-1, cdk-nag gated).",
       "imports": [
         "__future__",
@@ -7018,7 +7018,7 @@
     {
       "file": "infra/stacks/app_stack.py",
       "module": "infra.stacks.app_stack",
-      "line_count": 174,
+      "line_count": 200,
       "summary": "App stack: ARM64 Lambdas (Python 3.14), HTTP API + Cognito, CloudFront + SSE Function URL.",
       "imports": [
         "__future__",
@@ -7031,8 +7031,8 @@
         {
           "name": "AppStack",
           "kind": "class",
-          "start_line": 25,
-          "end_line": 174,
+          "start_line": 27,
+          "end_line": 200,
           "bases": [
             "cdk.Stack"
           ],
@@ -7040,8 +7040,8 @@
           "methods": [
             {
               "name": "__init__",
-              "start_line": 28,
-              "end_line": 174,
+              "start_line": 30,
+              "end_line": 200,
               "args": [
                 "scope",
                 "construct_id"
