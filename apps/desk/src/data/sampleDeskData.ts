@@ -83,7 +83,7 @@ export const INITIAL_REVIEW_ITEMS: readonly ReviewItem[] = [
           kind: "document",
           sourceName: "MBL-2026-0418-scanned.pdf",
           page: 1,
-          boundingBox: { x: 8, y: 27, width: 48, height: 12 },
+          boundingBox: { x: 3, y: 27, width: 64, height: 12 },
           excerpt: "GST REG NO: M9-0341827-X (9% STANDARD RATED)",
           documentLines: [
             "MARINA BAY LOGISTICS PTE LTD · 10 TUAS SOUTH LINK, SINGAPORE",
@@ -349,7 +349,7 @@ export const INITIAL_USAGE_METRICS: readonly UsageMetric[] = [
     id: "usage-bedrock-claude",
     service: "AWS Bedrock Extraction & Grounding",
     region: "ap-southeast-1",
-    modelOrEngine: "Claude Sonnet 4.5 (region-only)",
+    modelOrEngine: "Claude Sonnet 5 (region-only)",
     requests: 1428,
     tokensOrPages: "6.4M input / 1.1M output tokens",
     estimatedCostUsd: 36.8,

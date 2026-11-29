@@ -445,7 +445,7 @@ export function RequirementsForm({ onNotify }: RequirementsFormProps) {
               validationHint="Use a 2-letter code or region tag such as en, th, ja, or zh-SG."
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t" style={{ borderColor: "var(--ds-hairline)" }}>
+            <div className="grid grid-cols-1 sm:grid-cols-[1.45fr_0.95fr_1.1fr] gap-4 pt-2 border-t" style={{ borderColor: "var(--ds-hairline)" }}>
               <div className="space-y-1">
                 <label htmlFor="recipe-select" className="block text-sm font-medium">
                   Application recipe
