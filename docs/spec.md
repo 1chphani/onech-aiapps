@@ -175,7 +175,12 @@ The tenant-scope primitive (`db.tenant_scope`) sets the tenant with `SET LOCAL` 
 
 **Runtime config.** Anything business users change lives in the database as versioned tenant config with a draft → test → publish lifecycle: prompts, document types and field schemas, SOP and match rules, output templates, and company onboarding. Publishing runs `evals.run_eval` on that tenant's sample set and is blocked below the tenant's gate; every publish is audited. onech.yaml stays the platform config.
 
-**Cost.** Budgets are set per task (`llm.models.<task>.budget_usd_per_unit`) and per tenant (`llm.budgets`), replacing the single $0.01 default. `llm.quota` is enforced server-side, and every usage record carries `tenant_id`.
+**Cost and live AWS pricing.** Budgets are set per task (`llm.models.<task>.budget_usd_per_unit`) and per tenant (`llm.budgets`), replacing the single \$0.01 default. `llm.quota` is enforced server-side, and every usage record carries `tenant_id`. Pricing is kept current from live AWS data rather than a static hardcoded table:
+
+- **Fetch live at run start (`compose`, `preflight`, `experiment run/compare`, `cadence`):** Each workflow run queries the AWS Price List API (`pricing:GetProducts` / Bulk Offer JSON) for activated Bedrock models and AWS services in `aiapps.region`, and stamps the fetched unit rates, `fetched_at` timestamp and content hash directly into `bom.json`, `experiment.json` and `evals/cadence-report.json` so every run stays reproducible.
+- **Air-gapped / offline fallback:** Because the AWS Pricing API is hosted in `us-east-1` and `ap-south-1` (not `ap-southeast-1`), offline PR tests and locked-down VPCs fall back to the versioned snapshot `pricing/<region>.json` (refreshed by `onech aiapps pricing sync` / scheduled CI PR) and record `pricing_source: snapshot_fallback`. `preflight` warns if the snapshot is older than 30 days (fails under `--strict` or `hardened`).
+- **Live inference (Stage 4):** Runtime Lambdas and AgentCore never call the Pricing API on the hot path (no added latency or extra VPC egress). Stage 3 (`preflight` / `deploy`) bakes the live-fetched rates into the deployed config, and the cadenced production loop optionally reconciles estimated spend against actual tagged AWS Cost Explorer spend (`tenant_id`, `app`) to account for customer EDP discounts.
+
 
 **Supported stacks (each deployed and smoke-tested nightly; anything else needs a signed waiver):**
 
