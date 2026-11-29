@@ -32,6 +32,7 @@ Commands:
   eject      Detach Copier coupling and assert zero 1CloudHub lock-in
   gate       Run composable offline PR/deploy/nightly quality gates
   pricing    Sync and inspect regional AWS pricing snapshots
+  ui         Run the local-only SA Blueprint UI bridge (loopback only)
   schema     Print a canonical contracts/v1 JSON Schema
   describe   Emit machine-readable CLI command & capability metadata
 """
@@ -219,6 +220,20 @@ def build_app() -> Any:
     )
     opt_strict_pricing = typer.Option(
         False, "--strict", help="Fail with exit 10 if the pricing snapshot is older than 30 days."
+    )
+    opt_ui_host = typer.Option(
+        "127.0.0.1", "--host", help="Loopback bind address (127.0.0.1, localhost, or ::1)."
+    )
+    opt_ui_port = typer.Option(4173, "--port", help="Local TCP port for the Blueprint UI bridge.")
+    opt_ui_dist = typer.Option(
+        Path("apps/blueprint/dist"),
+        "--dist",
+        help="Path to the built static Blueprint dist directory.",
+    )
+    opt_ui_check = typer.Option(
+        False,
+        "--check",
+        help="Validate loopback/runtime guards and dist/index.html without starting the server.",
     )
     arg_schema_name = typer.Argument(..., help="Schema name (e.g. onech, deps, cli-envelope).")
 
@@ -688,6 +703,49 @@ def build_app() -> Any:
         )
         raise typer.Exit(code=code)
 
+    @aiapps_app.command("ui")
+    def ui_cmd(
+        host: str = opt_ui_host,
+        port: int = opt_ui_port,
+        dist: Path = opt_ui_dist,
+        check: bool = opt_ui_check,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            import threading
+
+            from onech.aiapps_cli.ui_bridge import check_ui_bridge, start_ui_server
+
+            if check:
+                info = check_ui_bridge(dist, host=host, port=port)
+                human = (
+                    f"onech Blueprint local bridge ready ({info['host']}:{info['port']}) "
+                    f"-> {info['dist_dir']}"
+                )
+                return (ExitCode.OK, info, None, human)
+
+            server, url = start_ui_server(dist, host=host, port=port)
+            sys.stderr.write(f"onech Blueprint local bridge listening on {url} (Ctrl-C to stop)\n")
+            sys.stderr.flush()
+            try:
+                threading.Event().wait()
+            finally:
+                server.shutdown()
+                server.server_close()
+            return (ExitCode.OK, {"url": url, "mode": "local_bridge"}, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps ui",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
     @aiapps_app.command("schema")
     def schema_cmd(
         name: str = arg_schema_name,
@@ -755,6 +813,7 @@ def build_app() -> Any:
                     "onech aiapps eject",
                     "onech aiapps gate",
                     "onech aiapps pricing sync",
+                    "onech aiapps ui",
                     "onech aiapps schema",
                     "onech aiapps describe",
                 ],

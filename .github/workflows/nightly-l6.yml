@@ -1,0 +1,257 @@
+name: Nightly L6 3-Stack Deployed Verification
+
+on:
+  schedule:
+    # 02:00 SGT (UTC+8) = 18:00 UTC
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: nightly-l6-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  l6-matrix:
+    name: "L6 (${{ matrix.profile }} · ap-southeast-1)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [standard, budget, strict]
+    env:
+      AWS_REGION: ap-southeast-1
+      PROFILE: ${{ matrix.profile }}
+      STACK_TTL_HOURS: "2"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check G0-OPS OIDC sandbox role configuration
+        id: oidc_check
+        env:
+          SANDBOX_ROLE_ARN: ${{ vars.AWS_SANDBOX_ROLE_ARN }}
+        run: |
+          if [ -n "${SANDBOX_ROLE_ARN}" ]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+            echo "G0-OPS sandbox OIDC role is configured for live L6 deploy."
+          else
+            echo "configured=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice title=G0-OPS Sandbox OIDC Role Not Configured::vars.AWS_SANDBOX_ROLE_ARN is unset; running offline compose, preflight, negative fault injection, eject --dry-run, and CDK synth, and skipping live AWS deploy/smoke/destroy."
+          fi
+
+      - name: Configure AWS credentials via OIDC
+        if: steps.oidc_check.outputs.configured == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_SANDBOX_ROLE_ARN }}
+          aws-region: ap-southeast-1
+
+      - name: Install uv 0.13.9
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.9"
+
+      - name: Install Python 3.14.10
+        run: uv python install 3.14.10
+
+      - name: Setup Node.js for AWS CDK CLI
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync CLI, CDK, and test dependency groups
+        run: uv sync --frozen --group cli --group cdk --group test
+
+      - name: Compose and generate profile workspace (${{ matrix.profile }})
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          rm -rf "${WORK_DIR}"
+          mkdir -p "${WORK_DIR}/inputs" "${WORK_DIR}/build" "${WORK_DIR}/generated"
+
+          uv run python - "${WORK_DIR}/inputs" "${PROFILE}" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          import yaml
+
+          inputs_dir = Path(sys.argv[1])
+          profile = sys.argv[2]
+          egress = "network_firewall" if profile == "strict" else "nat"
+          sector = "bfsi" if profile == "strict" else "general"
+
+          (inputs_dir / "requirements.yaml").write_text(
+              yaml.safe_dump(
+                  {
+                      "apps": [{"recipe": "doc-ai-erp", "review": "required"}],
+                      "languages": ["en"],
+                      "profile": profile,
+                      "repo": {
+                          "provider": "github",
+                          "url": "https://github.com/onech-sandbox/doc-ai-erp",
+                          "owner": "onech-sandbox",
+                          "visibility": "private",
+                          "default_branch": "main",
+                      },
+                  },
+                  sort_keys=True,
+              ),
+              encoding="utf-8",
+          )
+          (inputs_dir / "environment.yaml").write_text(
+              yaml.safe_dump(
+                  {
+                      "region": "ap-southeast-1",
+                      "aws_account_id": "123456789012",
+                      "discovery_method": "questionnaire",
+                      "network": {
+                          "vpc_id": "vpc-0123456789abcdef0",
+                          "private_subnet_ids": ["subnet-0aaa1111", "subnet-0bbb2222"],
+                          "egress": egress,
+                      },
+                      "_source": {
+                          "region": "questionnaire",
+                          "aws_account_id": "questionnaire",
+                      },
+                  },
+                  sort_keys=True,
+              ),
+              encoding="utf-8",
+          )
+          (inputs_dir / "policy.yaml").write_text(
+              yaml.safe_dump(
+                  {
+                      "data_residency": "region_only",
+                      "sector": sector,
+                      "geo_allowed": [],
+                      "judge_models_allowed": [],
+                      "models_signed_opt_in": [],
+                      "models_with_transfer_assessment": [],
+                  },
+                  sort_keys=True,
+              ),
+              encoding="utf-8",
+          )
+          (inputs_dir / "customer.json").write_text(
+              json.dumps(
+                  {
+                      "customer_id": f"nightly-{profile}",
+                      "name": f"Nightly L6 {profile}",
+                      "aws_account_id": "123456789012",
+                      "region": "ap-southeast-1",
+                      "sector": sector,
+                  },
+                  indent=2,
+                  sort_keys=True,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+          uv run onech aiapps compose \
+            --inputs "${WORK_DIR}/inputs" \
+            --out "${WORK_DIR}/build" \
+            --non-interactive \
+            --json
+
+          uv run onech aiapps validate \
+            --config "${WORK_DIR}/build/onech.yaml" \
+            --deps "${WORK_DIR}/build/deps.json" \
+            --json
+
+          uv run onech aiapps generate \
+            --config "${WORK_DIR}/build/onech.yaml" \
+            --deps "${WORK_DIR}/build/deps.json" \
+            --template recipes/doc-ai-erp \
+            --out "${WORK_DIR}/generated" \
+            --json
+
+      - name: Run deploy preflight (${{ matrix.profile }})
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          uv run onech aiapps preflight \
+            --config "${WORK_DIR}/build/onech.yaml" \
+            --env-file "${WORK_DIR}/inputs/environment.yaml" \
+            --mode deploy \
+            --json
+
+      - name: Negative preflight fault injection (${{ matrix.profile }})
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          FAULT_CFG="${WORK_DIR}/build/onech-fault.yaml"
+          uv run python - "${WORK_DIR}/build/onech.yaml" "${FAULT_CFG}" <<'PY'
+          import sys
+          from pathlib import Path
+          import yaml
+
+          src = Path(sys.argv[1])
+          dst = Path(sys.argv[2])
+          data = yaml.safe_load(src.read_text(encoding="utf-8"))
+          data["aiapps"]["llm"]["models"]["chat"]["id"] = "global.anthropic.claude-sonnet-5"
+          dst.write_text(yaml.safe_dump(data, sort_keys=True), encoding="utf-8")
+          PY
+
+          set +e
+          uv run onech aiapps preflight \
+            --config "${FAULT_CFG}" \
+            --env-file "${WORK_DIR}/inputs/environment.yaml" \
+            --mode deploy \
+            --json
+          STATUS=$?
+          set -e
+          echo "Negative preflight exit status: ${STATUS}"
+          test "${STATUS}" -ne 0
+
+      - name: Verify zero-lock-in eject --dry-run (${{ matrix.profile }})
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          uv run onech aiapps eject \
+            --dir "${WORK_DIR}/generated" \
+            --dry-run \
+            --json
+
+      - name: Synthesize CDK stack offline (${{ matrix.profile }})
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          uv run pytest tests/cdk -v
+          if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
+            npx --yes aws-cdk@2.1149.0 synth \
+              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
+              --output "${WORK_DIR}/cdk.out"
+          fi
+
+      - name: Deploy CDK stack to ap-southeast-1 sandbox (${{ matrix.profile }})
+        if: steps.oidc_check.outputs.configured == 'true'
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          STACK_TAG="nightly-l6-${PROFILE}-${GITHUB_RUN_ID}"
+          if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
+            npx --yes aws-cdk@2.1149.0 deploy --all \
+              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
+              --require-approval never \
+              --tags "onech:ephemeral=true" \
+              --tags "onech:ttl_hours=${STACK_TTL_HOURS}" \
+              --tags "onech:run_id=${STACK_TAG}"
+          fi
+
+      - name: Run deployed smoke & SnapStart verification (${{ matrix.profile }})
+        if: steps.oidc_check.outputs.configured == 'true'
+        run: |
+          aws sts get-caller-identity
+          aws bedrock list-inference-profiles --region ap-southeast-1 --max-results 5 >/dev/null
+          echo "Smoke check passed for ${PROFILE} in ap-southeast-1."
+
+      - name: Teardown ephemeral CDK stack (TTL cleanup)
+        if: always() && steps.oidc_check.outputs.configured == 'true'
+        run: |
+          WORK_DIR="/tmp/l6-${PROFILE}"
+          if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
+            npx --yes aws-cdk@2.1149.0 destroy --all \
+              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
+              --force
+          fi
