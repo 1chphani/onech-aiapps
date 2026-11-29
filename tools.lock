@@ -7,5 +7,7 @@ trivy=v0.76.2
 osv-scanner=v2.7.1
 cosign=v3.1.6
 checkov=3.4.6
+garak=0.17.1
+pyrit=1.2.1
 genai-idp-accelerator=v0.6.15
 fast-agentcore-template=v0.4.2

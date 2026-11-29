@@ -81,7 +81,8 @@ evals = [
 ]
 # Isolated optional OSS metric adapter: deepeval caps rich<15 while strands-agents-evals requires rich>=15
 evals-deepeval = ["deepeval==4.3.4"]
-redteam = ["garak==0.17.1", "pyrit==1.2.1"]
+# Nightly red-team scanners (garak==0.17.1 needs openai<3, pyrit==1.2.1 needs openai>=3):
+# pinned in tools.lock and invoked via `uvx garak==0.17.1` / `uvx pyrit==1.2.1`
 quality = [
   "ruff==0.17.6",
   "pyright==1.1.414",
@@ -109,10 +110,6 @@ conflicts = [
   ],
   [
     { group = "quality" },
-    { group = "evals-deepeval" },
-  ],
-  [
-    { group = "redteam" },
     { group = "evals-deepeval" },
   ],
 ]
