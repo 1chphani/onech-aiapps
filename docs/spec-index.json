@@ -1,0 +1,1085 @@
+{
+  "schema_version": "1",
+  "entries": [
+    {
+      "id": "spec:purpose-and-principles",
+      "file": "docs/spec.md",
+      "heading": "Purpose and principles",
+      "level": 2,
+      "start_line": 5,
+      "end_line": 22,
+      "line_count": 18,
+      "summary": "The SDK turns the 17 features rebuilt across 1CloudHub's AI deals into five published packages plus upgradable recipes. The target is a Doc-AI or chatbot deal delivered in about..."
+    },
+    {
+      "id": "spec:architecture",
+      "file": "docs/spec.md",
+      "heading": "Architecture",
+      "level": 2,
+      "start_line": 23,
+      "end_line": 28,
+      "line_count": 6,
+      "summary": "Recipes compose the five packages; one config file per customer drives both runtime and infrastructure; nothing runs outside managed AWS services in the customer's account (in 1..."
+    },
+    {
+      "id": "spec:packages-and-modules",
+      "file": "docs/spec.md",
+      "heading": "Packages and modules",
+      "level": 2,
+      "start_line": 29,
+      "end_line": 64,
+      "line_count": 36,
+      "summary": "Five published packages (Python runtime, TypeScript runtime, CDK, UI and chat widget) carry all 17 common features; anything used by fewer than 3 customer groups lives in a reci..."
+    },
+    {
+      "id": "spec:configuration",
+      "file": "docs/spec.md",
+      "heading": "Configuration",
+      "level": 2,
+      "start_line": 65,
+      "end_line": 196,
+      "line_count": 132,
+      "summary": "One onech.yaml per customer, the umbrella config shared by all onech SDKs; this SDK reads its aiapps: section. A pydantic model in onech.aiapps.config validates it, and both the..."
+    },
+    {
+      "id": "spec:inputs-and-outputs",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs",
+      "level": 2,
+      "start_line": 197,
+      "end_line": 583,
+      "line_count": 387,
+      "summary": "The SDK runs in five stages, 0 to 4, plus operate. Each stage takes a fixed set of inputs and produces a fixed set of outputs. Every input is either a versioned file in the cust..."
+    },
+    {
+      "id": "spec:stage-1-inputs-compose",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Stage 1 inputs: compose",
+      "level": 3,
+      "start_line": 210,
+      "end_line": 291,
+      "line_count": 82,
+      "summary": "Four files, plus two optional ones: sources.yaml (see Data inputs) and ontology.yaml (see Ontology). Every field can carry _source (one of interview, scan, customer_run_scan, ve..."
+    },
+    {
+      "id": "spec:stage-1-outputs-compose",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Stage 1 outputs: compose",
+      "level": 3,
+      "start_line": 292,
+      "end_line": 333,
+      "line_count": 42,
+      "summary": "onech.yaml: the resolved configuration, validated by the pydantic model in onech.aiapps.config. The runtime and the CDK both read only this file, plus customer.json."
+    },
+    {
+      "id": "spec:dependency-tree",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Dependency tree",
+      "level": 3,
+      "start_line": 334,
+      "end_line": 389,
+      "line_count": 56,
+      "summary": "As requirements are gathered, onech aiapps compose grows a dependency tree (a DAG) in deps.json, schema onech.deps/1. Node kinds, top to bottom:"
+    },
+    {
+      "id": "spec:stage-2-generate",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Stage 2: generate",
+      "level": 3,
+      "start_line": 390,
+      "end_line": 405,
+      "line_count": 16,
+      "summary": "Inputs: onech.yaml and the recipe's Copier answers, plus the target repo from the repo: block. Copier reads its defaults from onech.yaml, so in practice nothing is retyped."
+    },
+    {
+      "id": "spec:stage-3-build-and-deploy",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Stage 3: build and deploy",
+      "level": 3,
+      "start_line": 406,
+      "end_line": 444,
+      "line_count": 39,
+      "summary": "Step 0: onech aiapps preflight checks the target account before cdk synth (see Preflight below). Any fail stops the build."
+    },
+    {
+      "id": "spec:preflight",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Preflight",
+      "level": 3,
+      "start_line": 445,
+      "end_line": 483,
+      "line_count": 39,
+      "summary": "onech aiapps preflight runs before every cdk synth or deploy, and inside onech aiapps gate. A coding agent can also run it on its own. It is read-only: it never writes resources..."
+    },
+    {
+      "id": "spec:stage-4-run-module-contracts",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > Stage 4: run (module contracts)",
+      "level": 3,
+      "start_line": 484,
+      "end_line": 576,
+      "line_count": 93,
+      "summary": "ExtractionResult: the contract between docai, hitl and the ERP adapters."
+    },
+    {
+      "id": "spec:what-the-sdk-never-outputs",
+      "file": "docs/spec.md",
+      "heading": "Inputs and outputs > What the SDK never outputs",
+      "level": 3,
+      "start_line": 577,
+      "end_line": 583,
+      "line_count": 7,
+      "summary": "- Customer data outside the configured region (default ap-southeast-1), except model inference under a recorded exception (global on the standard profile, geo where policy allow..."
+    },
+    {
+      "id": "spec:data-and-ontology",
+      "file": "docs/spec.md",
+      "heading": "Data and ontology",
+      "level": 2,
+      "start_line": 584,
+      "end_line": 709,
+      "line_count": 126,
+      "summary": "Two runtime modules cover this: onech.aiapps.data and onech.aiapps.ontology. They come with two CDK constructs, DataPipeline and OntologyStore, which Solution adds only when a r..."
+    },
+    {
+      "id": "spec:data-inputs",
+      "file": "docs/spec.md",
+      "heading": "Data and ontology > Data inputs",
+      "level": 3,
+      "start_line": 609,
+      "end_line": 638,
+      "line_count": 30,
+      "summary": "sources.yaml is an optional input to compose. Secrets are referenced, never written inline."
+    },
+    {
+      "id": "spec:data-outputs",
+      "file": "docs/spec.md",
+      "heading": "Data and ontology > Data outputs",
+      "level": 3,
+      "start_line": 639,
+      "end_line": 648,
+      "line_count": 10,
+      "summary": "- Per run: manifests/{run_id}.json plus a row in onech_data.runs. It records rows in, rows landed, duplicates, PII redacted, quality results, watermark and lineage. Metrics go t..."
+    },
+    {
+      "id": "spec:ontology",
+      "file": "docs/spec.md",
+      "heading": "Data and ontology > Ontology",
+      "level": 3,
+      "start_line": 649,
+      "end_line": 709,
+      "line_count": 61,
+      "summary": "One ontology.yaml per customer, validated by ontology.schema.json. Metrics and relationships follow the shape of OSI 0.1, so onech aiapps ontology export --osi works. OSI is not..."
+    },
+    {
+      "id": "spec:human-feedback",
+      "file": "docs/spec.md",
+      "heading": "Human feedback",
+      "level": 2,
+      "start_line": 710,
+      "end_line": 815,
+      "line_count": 106,
+      "summary": "onech.aiapps.feedback feeds production back into evals. A green team and a red team reviewed it against published evidence."
+    },
+    {
+      "id": "spec:trust-tiers",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Trust tiers",
+      "level": 3,
+      "start_line": 716,
+      "end_line": 727,
+      "line_count": 12,
+      "summary": "Tiers are enforced in the schema, not by convention."
+    },
+    {
+      "id": "spec:input-contract",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Input contract",
+      "level": 3,
+      "start_line": 728,
+      "end_line": 742,
+      "line_count": 15,
+      "summary": "- signal: one of thumbs, field\\_correction, escalation, regenerate, copy, abandon, edit or rubric."
+    },
+    {
+      "id": "spec:storage-postgres",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Storage (Postgres)",
+      "level": 3,
+      "start_line": 743,
+      "end_line": 756,
+      "line_count": 14,
+      "summary": "- feedback_event columns:"
+    },
+    {
+      "id": "spec:expert-review-and-judge-calibration",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Expert review and judge calibration",
+      "level": 3,
+      "start_line": 757,
+      "end_line": 778,
+      "line_count": 22,
+      "summary": "- Sampling: at least 20\u201330 transcripts a month per app. Raise it to 60\u2013100 a week for high-volume or regulated apps. The sample is drawn as:"
+    },
+    {
+      "id": "spec:outputs",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Outputs",
+      "level": 3,
+      "start_line": 779,
+      "end_line": 791,
+      "line_count": 13,
+      "summary": "- evals/candidates.yaml: each entry has trace\\_id, input, expected outcome or critique, failure\\_mode, tier and proposed_by. Only Tier 2 and Tier 3 entries are eligible. Each fa..."
+    },
+    {
+      "id": "spec:use-vs-build",
+      "file": "docs/spec.md",
+      "heading": "Human feedback > Use vs build",
+      "level": 3,
+      "start_line": 792,
+      "end_line": 815,
+      "line_count": 24,
+      "summary": "- Use:"
+    },
+    {
+      "id": "spec:where-to-use-the-sdk-and-cli",
+      "file": "docs/spec.md",
+      "heading": "Where to use the SDK and CLI",
+      "level": 2,
+      "start_line": 816,
+      "end_line": 873,
+      "line_count": 58,
+      "summary": "The library holds the logic. The CLI is a thin shell over it: each command parses flags, calls one public library function and prints JSON that matches a contract. The CLI, its ..."
+    },
+    {
+      "id": "spec:which-tool-for-which-job",
+      "file": "docs/spec.md",
+      "heading": "Where to use the SDK and CLI > Which tool for which job",
+      "level": 3,
+      "start_line": 820,
+      "end_line": 836,
+      "line_count": 17,
+      "summary": ""
+    },
+    {
+      "id": "spec:patterns",
+      "file": "docs/spec.md",
+      "heading": "Where to use the SDK and CLI > Patterns",
+      "level": 3,
+      "start_line": 837,
+      "end_line": 845,
+      "line_count": 9,
+      "summary": "1. Golden path. discover \u2192 compose \u2192 deps \u2192 preflight \u2192 generate \u2192 gate \u2192 deploy. Each command prints the next one. Plain CDK or boto3 beside Solution is the escape hatch."
+    },
+    {
+      "id": "spec:anti-patterns-and-the-guard-for-each",
+      "file": "docs/spec.md",
+      "heading": "Where to use the SDK and CLI > Anti-patterns, and the guard for each",
+      "level": 3,
+      "start_line": 846,
+      "end_line": 865,
+      "line_count": 20,
+      "summary": "Exit codes 12 to 15 cover these guards: 12 refused context (runtime, laptop deploy, dirty config), 13 approval or change reference missing, 14 version skew, 15 destructive chang..."
+    },
+    {
+      "id": "spec:don-t-use-the-sdk-or-cli-when",
+      "file": "docs/spec.md",
+      "heading": "Where to use the SDK and CLI > Don't use the SDK or CLI when",
+      "level": 3,
+      "start_line": 866,
+      "end_line": 873,
+      "line_count": 8,
+      "summary": "- The project has no AI capability or does not run on AWS. Compose exits 10."
+    },
+    {
+      "id": "spec:agentic-development",
+      "file": "docs/spec.md",
+      "heading": "Agentic development",
+      "level": 2,
+      "start_line": 874,
+      "end_line": 943,
+      "line_count": 70,
+      "summary": "The SDK is built so that coding agents can deliver a customer solution with two mandatory pipeline checkpoints (the spec and the production deploy) plus the change approvals below."
+    },
+    {
+      "id": "spec:monorepo-tooling-and-release",
+      "file": "docs/spec.md",
+      "heading": "Monorepo, tooling and release",
+      "level": 2,
+      "start_line": 944,
+      "end_line": 981,
+      "line_count": 38,
+      "summary": "One repo, onech-aiapps, publishes every package from a single lockstep version; customer projects are generated from Copier recipes and pulled forward with copier update."
+    },
+    {
+      "id": "spec:quality-gates",
+      "file": "docs/spec.md",
+      "heading": "Quality gates",
+      "level": 2,
+      "start_line": 982,
+      "end_line": 1010,
+      "line_count": 29,
+      "summary": "A release ships only when every gate below passes in CI (onech aiapps gate, one command that any CI runs); each gate blocks the merge, not just warns. Evals on customer data run..."
+    },
+    {
+      "id": "spec:sdk-feedback-loop",
+      "file": "docs/spec.md",
+      "heading": "SDK feedback loop",
+      "level": 2,
+      "start_line": 1011,
+      "end_line": 1151,
+      "line_count": 141,
+      "summary": "Every implementation should make the SDK better. Each customer build produces a structured report covering four things:"
+    },
+    {
+      "id": "spec:what-the-report-contains",
+      "file": "docs/spec.md",
+      "heading": "SDK feedback loop > What the report contains",
+      "level": 3,
+      "start_line": 1042,
+      "end_line": 1088,
+      "line_count": 47,
+      "summary": "Coverage is reported in buckets (<25, 25-50, 50-75, >75) and is diagnostic only. It is never a KPI or a target for agents, because a target would push agents to force SDK use wh..."
+    },
+    {
+      "id": "spec:commands-and-checkpoints",
+      "file": "docs/spec.md",
+      "heading": "SDK feedback loop > Commands and checkpoints",
+      "level": 3,
+      "start_line": 1089,
+      "end_line": 1105,
+      "line_count": 17,
+      "summary": "- onech aiapps report note --kind bug|doc_gap|break|workaround --symbol <sdk symbol>: the onech-feedback skill tells the agent to log friction as it happens."
+    },
+    {
+      "id": "spec:triage-at-1cloudhub",
+      "file": "docs/spec.md",
+      "heading": "SDK feedback loop > Triage at 1CloudHub",
+      "level": 3,
+      "start_line": 1106,
+      "end_line": 1129,
+      "line_count": 24,
+      "summary": "- Reports are untrusted data. They are validated against the schema on arrival and loaded into a DuckDB or Athena table. SDK-team agents see only aggregates, never raw reports, ..."
+    },
+    {
+      "id": "spec:inputs-and-outputs-2",
+      "file": "docs/spec.md",
+      "heading": "SDK feedback loop > Inputs and outputs",
+      "level": 3,
+      "start_line": 1130,
+      "end_line": 1151,
+      "line_count": 22,
+      "summary": "- In: the source tree, cdk.out/tree.json, .copier-answers.yml, the template at the recorded commit, the agent's friction notes, lockfiles, and human gap notes."
+    },
+    {
+      "id": "spec:stress-test-findings-nov-2026",
+      "file": "docs/spec.md",
+      "heading": "Stress test findings (Nov 2026)",
+      "level": 2,
+      "start_line": 1152,
+      "end_line": 1185,
+      "line_count": 34,
+      "summary": "Four stress tests against real 1CloudHub builds put SDK coverage at 30\u201375% per deal. None meets the build plan's \u2264 20% hand-written target (a one-off port acceptance measure, no..."
+    },
+    {
+      "id": "spec:testing",
+      "file": "docs/spec.md",
+      "heading": "Testing",
+      "level": 2,
+      "start_line": 1186,
+      "end_line": 1479,
+      "line_count": 294,
+      "summary": "This section covers how the SDK, CLI, recipes and generated solutions are tested. Four research agents (functional, performance and quality, UX and DX, security) set it out in N..."
+    },
+    {
+      "id": "spec:test-layers",
+      "file": "docs/spec.md",
+      "heading": "Testing > Test layers",
+      "level": 3,
+      "start_line": 1192,
+      "end_line": 1209,
+      "line_count": 18,
+      "summary": "The PR pipeline must finish in under 15 minutes."
+    },
+    {
+      "id": "spec:rules",
+      "file": "docs/spec.md",
+      "heading": "Testing > Rules",
+      "level": 3,
+      "start_line": 1210,
+      "end_line": 1220,
+      "line_count": 11,
+      "summary": "- Mock Bedrock at our own seam. moto does not implement Converse, ConverseStream or ApplyGuardrail. llm exposes a client protocol, and tests replay recorded Converse JSON. Don't..."
+    },
+    {
+      "id": "spec:performance-and-cost",
+      "file": "docs/spec.md",
+      "heading": "Testing > Performance and cost",
+      "level": 3,
+      "start_line": 1221,
+      "end_line": 1246,
+      "line_count": 26,
+      "summary": "These targets are proposals. Each becomes a gate only after a baseline run in ap-southeast-1 on both the standard and strict profiles. No latency figures are published for globa..."
+    },
+    {
+      "id": "spec:output-quality",
+      "file": "docs/spec.md",
+      "heading": "Testing > Output quality",
+      "level": 3,
+      "start_line": 1247,
+      "end_line": 1277,
+      "line_count": 31,
+      "summary": "Each gate is set per deal at or above the SDK floor; the numbers above are defaults. Dated milestones (for example 70% \u2192 90% \u2192 target) let a deal go live in stages, and evals.ow..."
+    },
+    {
+      "id": "spec:development-loop",
+      "file": "docs/spec.md",
+      "heading": "Testing > Development loop",
+      "level": 3,
+      "start_line": 1278,
+      "end_line": 1359,
+      "line_count": 82,
+      "summary": "Developers and coding agents iterate in minutes; every result still ends in the gated outer loop above."
+    },
+    {
+      "id": "spec:ux-and-developer-experience",
+      "file": "docs/spec.md",
+      "heading": "Testing > UX and developer experience",
+      "level": 3,
+      "start_line": 1360,
+      "end_line": 1398,
+      "line_count": 39,
+      "summary": "All targets are starting points, to be recalibrated after the first two customers."
+    },
+    {
+      "id": "spec:security",
+      "file": "docs/spec.md",
+      "heading": "Testing > Security",
+      "level": 3,
+      "start_line": 1399,
+      "end_line": 1463,
+      "line_count": 65,
+      "summary": "The LLM and agent suite is mapped to the OWASP LLM Top 10 (2025) and the OWASP Top 10 for Agentic Applications (Dec 2025):"
+    },
+    {
+      "id": "spec:release-evidence",
+      "file": "docs/spec.md",
+      "heading": "Testing > Release evidence",
+      "level": 3,
+      "start_line": 1464,
+      "end_line": 1479,
+      "line_count": 16,
+      "summary": "Each release attaches a signed manifest, stored in an Object Lock bucket under the customer's KMS key. It contains:"
+    },
+    {
+      "id": "spec:enterprise-hardening",
+      "file": "docs/spec.md",
+      "heading": "Enterprise hardening",
+      "level": 2,
+      "start_line": 1480,
+      "end_line": 1527,
+      "line_count": 48,
+      "summary": "hardened: true is an overlay on the strict stack for banks and regulated enterprises, switched on in week 1. It can't be retrofitted, because vector-store and database encryptio..."
+    },
+    {
+      "id": "spec:build-plan",
+      "file": "docs/spec.md",
+      "heading": "Build plan",
+      "level": 2,
+      "start_line": 1528,
+      "end_line": 1575,
+      "line_count": 48,
+      "summary": ""
+    },
+    {
+      "id": "spec:phases",
+      "file": "docs/spec.md",
+      "heading": "Build plan > Phases",
+      "level": 3,
+      "start_line": 1532,
+      "end_line": 1575,
+      "line_count": 44,
+      "summary": "The spec describes the full SDK. It is built in three phases, so the parts with proven reuse ship first and each later part waits for evidence. A 22 Nov 2026 review found 17 fea..."
+    },
+    {
+      "id": "spec:recipe-1-branded-website-chatbot",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot",
+      "level": 2,
+      "start_line": 1576,
+      "end_line": 1769,
+      "line_count": 194,
+      "summary": "The first recipe built on the SDK, and the demo presales will show first."
+    },
+    {
+      "id": "spec:goal-and-scope",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Goal and scope",
+      "level": 3,
+      "start_line": 1580,
+      "end_line": 1608,
+      "line_count": 29,
+      "summary": "The demo proves that 1CloudHub can drop a chatbot onto a customer's real website in their brand colours, answering from their own public content with citations, in 2\u20133 build day..."
+    },
+    {
+      "id": "spec:architecture-2",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Architecture",
+      "level": 3,
+      "start_line": 1609,
+      "end_line": 1614,
+      "line_count": 6,
+      "summary": "Dev and the demo run in a 1CloudHub sandbox account; each customer deployment runs in one customer account in the configured region (default ap-southeast-1); the only open-sourc..."
+    },
+    {
+      "id": "spec:repo-layout",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Repo layout",
+      "level": 3,
+      "start_line": 1615,
+      "end_line": 1637,
+      "line_count": 23,
+      "summary": "The customer repo is generated from the SDK's recipes/website-chatbot with copier copy, one customer per repo. Python for the agent and infrastructure; the widget is the @onech/..."
+    },
+    {
+      "id": "spec:theme-config",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Theme config",
+      "level": 3,
+      "start_line": 1638,
+      "end_line": 1676,
+      "line_count": 39,
+      "summary": "Everything customer-specific lives in one customer.json; the widget build and the CDK stack both read it, so a re-brand is an edit and a redeploy, never a code change."
+    },
+    {
+      "id": "spec:agentcore-agent",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > AgentCore agent",
+      "level": 3,
+      "start_line": 1677,
+      "end_line": 1708,
+      "line_count": 32,
+      "summary": "One Strands agent, deployed to AgentCore Runtime with the AG-UI protocol, does all the thinking: it retrieves from the Knowledge Base, answers with citations, and offers a human..."
+    },
+    {
+      "id": "spec:knowledge-base-and-ingestion",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Knowledge base and ingestion",
+      "level": 3,
+      "start_line": 1709,
+      "end_line": 1721,
+      "line_count": 13,
+      "summary": "One Bedrock Knowledge Base per customer, on S3 Vectors, fed by two data sources and synced nightly."
+    },
+    {
+      "id": "spec:widget-integration",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Widget integration",
+      "level": 3,
+      "start_line": 1722,
+      "end_line": 1738,
+      "line_count": 17,
+      "summary": "The customer adds one line to their site; everything else is loaded from the customer's own CloudFront distribution."
+    },
+    {
+      "id": "spec:security-for-anonymous-visitors",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Security for anonymous visitors",
+      "level": 3,
+      "start_line": 1739,
+      "end_line": 1754,
+      "line_count": 16,
+      "summary": "Visitors never sign in, so every protection sits on the session endpoint and the edge."
+    },
+    {
+      "id": "spec:recipe-build-plan-and-demo-script",
+      "file": "docs/spec.md",
+      "heading": "Recipe 1: branded website chatbot > Recipe build plan and demo script",
+      "level": 3,
+      "start_line": 1755,
+      "end_line": 1769,
+      "line_count": 15,
+      "summary": "The recipe is built in 3 days, during week 5 of the SDK plan (W5 Agents and chat), on top of the packages already in place."
+    },
+    {
+      "id": "roadmap:why-phased",
+      "file": "docs/roadmap.md",
+      "heading": "Why phased",
+      "level": 2,
+      "start_line": 12,
+      "end_line": 33,
+      "line_count": 22,
+      "summary": "A 22 Nov 2026 review found 17 features rebuilt 95 times across 15 repos, and found that AWS's own templates (IDP Accelerator, FAST, GenU, AgentCore) already cover about 55\u201365% o..."
+    },
+    {
+      "id": "roadmap:seven-week-sequence-mapped-to-phases",
+      "file": "docs/roadmap.md",
+      "heading": "Seven-week sequence, mapped to phases",
+      "level": 2,
+      "start_line": 34,
+      "end_line": 47,
+      "line_count": 14,
+      "summary": "Separate tracks, not in the seven weeks: pooled tenancy (control plane, metering, BYOA) and the hardened blueprint, both Phase 3."
+    },
+    {
+      "id": "roadmap:before-upstreaming-customer-work",
+      "file": "docs/roadmap.md",
+      "heading": "Before upstreaming customer work",
+      "level": 2,
+      "start_line": 48,
+      "end_line": 51,
+      "line_count": 4,
+      "summary": "Only 3 of 83 SOWs reviewed carry an IP clause. A background-IP clause must be in the SOW before any customer-derived code goes into the SDK. See [verified-facts.md](verified-fac..."
+    },
+    {
+      "id": "roadmap:testing",
+      "file": "docs/roadmap.md",
+      "heading": "Testing",
+      "level": 2,
+      "start_line": 52,
+      "end_line": 54,
+      "line_count": 3,
+      "summary": "The test plan, with pinned frameworks per layer and the Phase 1 must-pass list, is in [test-plan.md](test-plan.md). Locked versions are in [versions.md](versions.md)."
+    },
+    {
+      "id": "test-plan:principle",
+      "file": "docs/test-plan.md",
+      "heading": "Principle",
+      "level": 2,
+      "start_line": 5,
+      "end_line": 8,
+      "line_count": 4,
+      "summary": "Pull requests run fast and deterministic: no AWS credentials and no Bedrock calls. Real AWS, real models and real users are tested nightly, at release and at go-live."
+    },
+    {
+      "id": "test-plan:layers-frameworks-and-phases",
+      "file": "docs/test-plan.md",
+      "heading": "Layers, frameworks and phases",
+      "level": 2,
+      "start_line": 9,
+      "end_line": 25,
+      "line_count": 17,
+      "summary": ""
+    },
+    {
+      "id": "test-plan:phase-1-must-pass-list",
+      "file": "docs/test-plan.md",
+      "heading": "Phase 1 must-pass list",
+      "level": 2,
+      "start_line": 26,
+      "end_line": 40,
+      "line_count": 15,
+      "summary": "Phase 1 is done when these pass on the ported Doc-AI repo:"
+    },
+    {
+      "id": "test-plan:spec-testing-section-copied",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied)",
+      "level": 2,
+      "start_line": 41,
+      "end_line": 334,
+      "line_count": 294,
+      "summary": "This section covers how the SDK, CLI, recipes and generated solutions are tested. Four research agents (functional, performance and quality, UX and DX, security) set it out in N..."
+    },
+    {
+      "id": "test-plan:test-layers",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Test layers",
+      "level": 3,
+      "start_line": 47,
+      "end_line": 64,
+      "line_count": 18,
+      "summary": "The PR pipeline must finish in under 15 minutes."
+    },
+    {
+      "id": "test-plan:rules",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Rules",
+      "level": 3,
+      "start_line": 65,
+      "end_line": 75,
+      "line_count": 11,
+      "summary": "- Mock Bedrock at our own seam. moto does not implement Converse, ConverseStream or ApplyGuardrail. llm exposes a client protocol, and tests replay recorded Converse JSON. Don't..."
+    },
+    {
+      "id": "test-plan:performance-and-cost",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Performance and cost",
+      "level": 3,
+      "start_line": 76,
+      "end_line": 101,
+      "line_count": 26,
+      "summary": "These targets are proposals. Each becomes a gate only after a baseline run in ap-southeast-1 on both the standard and strict profiles. No latency figures are published for globa..."
+    },
+    {
+      "id": "test-plan:output-quality",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Output quality",
+      "level": 3,
+      "start_line": 102,
+      "end_line": 132,
+      "line_count": 31,
+      "summary": "Each gate is set per deal at or above the SDK floor; the numbers above are defaults. Dated milestones (for example 70% \u2192 90% \u2192 target) let a deal go live in stages, and evals.ow..."
+    },
+    {
+      "id": "test-plan:development-loop",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Development loop",
+      "level": 3,
+      "start_line": 133,
+      "end_line": 214,
+      "line_count": 82,
+      "summary": "Developers and coding agents iterate in minutes; every result still ends in the gated outer loop above."
+    },
+    {
+      "id": "test-plan:ux-and-developer-experience",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > UX and developer experience",
+      "level": 3,
+      "start_line": 215,
+      "end_line": 253,
+      "line_count": 39,
+      "summary": "All targets are starting points, to be recalibrated after the first two customers."
+    },
+    {
+      "id": "test-plan:security",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Security",
+      "level": 3,
+      "start_line": 254,
+      "end_line": 318,
+      "line_count": 65,
+      "summary": "The LLM and agent suite is mapped to the OWASP LLM Top 10 (2025) and the OWASP Top 10 for Agentic Applications (Dec 2025):"
+    },
+    {
+      "id": "test-plan:release-evidence",
+      "file": "docs/test-plan.md",
+      "heading": "Spec Testing section (copied) > Release evidence",
+      "level": 3,
+      "start_line": 319,
+      "end_line": 334,
+      "line_count": 16,
+      "summary": "Each release attaches a signed manifest, stored in an Object Lock bucket under the customer's KMS key. It contains:"
+    },
+    {
+      "id": "versions:runtimes",
+      "file": "docs/versions.md",
+      "heading": "Runtimes",
+      "level": 2,
+      "start_line": 5,
+      "end_line": 12,
+      "line_count": 8,
+      "summary": ""
+    },
+    {
+      "id": "versions:python-runtime-onech-aiapps",
+      "file": "docs/versions.md",
+      "heading": "Python: runtime (`onech.aiapps`)",
+      "level": 2,
+      "start_line": 13,
+      "end_line": 34,
+      "line_count": 22,
+      "summary": "Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agentcore 1.27.0, ag-ui-protocol 1.0.0, dlt 1.32.0."
+    },
+    {
+      "id": "versions:python-cdk-cli-and-tooling",
+      "file": "docs/versions.md",
+      "heading": "Python: CDK, CLI and tooling",
+      "level": 2,
+      "start_line": 35,
+      "end_line": 49,
+      "line_count": 15,
+      "summary": ""
+    },
+    {
+      "id": "versions:python-testing-quality-and-security",
+      "file": "docs/versions.md",
+      "heading": "Python: testing, quality and security",
+      "level": 2,
+      "start_line": 50,
+      "end_line": 77,
+      "line_count": 28,
+      "summary": ""
+    },
+    {
+      "id": "versions:npm-phase-2-chat-uis-phase-3-typescript-packages",
+      "file": "docs/versions.md",
+      "heading": "npm (Phase 2 chat UIs, Phase 3 TypeScript packages)",
+      "level": 2,
+      "start_line": 78,
+      "end_line": 114,
+      "line_count": 37,
+      "summary": ""
+    },
+    {
+      "id": "versions:binaries-and-upstream-templates",
+      "file": "docs/versions.md",
+      "heading": "Binaries and upstream templates",
+      "level": 2,
+      "start_line": 115,
+      "end_line": 124,
+      "line_count": 10,
+      "summary": ""
+    },
+    {
+      "id": "versions:models-bedrock-by-profile",
+      "file": "docs/versions.md",
+      "heading": "Models (Bedrock, by profile)",
+      "level": 2,
+      "start_line": 125,
+      "end_line": 135,
+      "line_count": 11,
+      "summary": "global.* inference is rejected under data_residency: region_only and is off by default for BFSI."
+    },
+    {
+      "id": "verified-facts:owner-decisions",
+      "file": "docs/verified-facts.md",
+      "heading": "Owner decisions",
+      "level": 2,
+      "start_line": 3,
+      "end_line": 6,
+      "line_count": 4,
+      "summary": "- Auth: cognito_native by default; federated / Entra direct only when requirements supply IdP details (already applied)."
+    },
+    {
+      "id": "verified-facts:aws-source-aws-docs-read-22-nov-2026",
+      "file": "docs/verified-facts.md",
+      "heading": "AWS (source: AWS docs read 22 Nov 2026)",
+      "level": 2,
+      "start_line": 7,
+      "end_line": 24,
+      "line_count": 18,
+      "summary": "1. Textract: NO Thai, Vietnamese, Malay, Indonesian, Tagalog for any feature. Text/Tables/Layout cover ~40 languages (incl. zh/ja/ko/hi); Forms EN/FR/DE/IT/PT/ES; handwriting, A..."
+    },
+    {
+      "id": "verified-facts:regulators-sources-cited-by-the-research-agent",
+      "file": "docs/verified-facts.md",
+      "heading": "Regulators (sources cited by the research agent)",
+      "level": 2,
+      "start_line": 25,
+      "end_line": 33,
+      "line_count": 9,
+      "summary": "- Malaysia PDPA (Amendment) 2024: whitelist removed 1 Apr 2025; DPO, breach notification, portability from 1 Jun 2025. Cross-Border Transfer Guidelines (29 Apr 2025): customer n..."
+    },
+    {
+      "id": "verified-facts:sow-ip-1cloudhub-sow-dataset-as-of-2026-11-20",
+      "file": "docs/verified-facts.md",
+      "heading": "SOW IP (1CloudHub SOW dataset, as_of 2026-11-20)",
+      "level": 2,
+      "start_line": 34,
+      "end_line": 36,
+      "line_count": 3,
+      "summary": "- Only 3 of 83 SOW documents have a real IP clause; patterns conflict: one gives 1CloudHub everything, one gives the customer everything with no background-IP carve-out and a pu..."
+    },
+    {
+      "id": "sitemap:workflow",
+      "file": "docs/designs/SITEMAP.md",
+      "heading": "Workflow",
+      "level": 2,
+      "start_line": 8,
+      "end_line": 17,
+      "line_count": 10,
+      "summary": "1. Load context via _agents/skills/onech_elephant/SKILL.md."
+    },
+    {
+      "id": "sitemap:phase-1-lean-core",
+      "file": "docs/designs/SITEMAP.md",
+      "heading": "Phase 1 \u2014 Lean Core",
+      "level": 2,
+      "start_line": 18,
+      "end_line": 27,
+      "line_count": 10,
+      "summary": ""
+    },
+    {
+      "id": "sitemap:phase-2-3-deferred-until-gate-passes",
+      "file": "docs/designs/SITEMAP.md",
+      "heading": "Phase 2 & 3 \u2014 Deferred Until Gate Passes",
+      "level": 2,
+      "start_line": 28,
+      "end_line": 33,
+      "line_count": 6,
+      "summary": "Do not draft Phase 2 (agents, data-chat, website-chatbot, rag-helpdesk,"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:problem-statement",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Problem Statement",
+      "level": 2,
+      "start_line": 12,
+      "end_line": 37,
+      "line_count": 26,
+      "summary": "1CloudHub has rebuilt 17 common AI-app features 95 times across 15 customer"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:goals-non-goals",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Goals & Non-Goals",
+      "level": 2,
+      "start_line": 38,
+      "end_line": 104,
+      "line_count": 67,
+      "summary": ""
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:goals-w1",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Goals & Non-Goals > Goals (W1)",
+      "level": 3,
+      "start_line": 40,
+      "end_line": 77,
+      "line_count": 38,
+      "summary": "- Establish the uv virtual workspace layout under packages/aiapps/,"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:non-goals-deferred-out-of-w1",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Goals & Non-Goals > Non-Goals (Deferred Out of W1)",
+      "level": 3,
+      "start_line": 78,
+      "end_line": 104,
+      "line_count": 27,
+      "summary": "- No jsii / TypeScript packages (aiapps-ts, aiapps-cdk, aiapps-ui,"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:proposed-architecture",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Proposed Architecture",
+      "level": 2,
+      "start_line": 105,
+      "end_line": 230,
+      "line_count": 126,
+      "summary": ""
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:component-layout",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Proposed Architecture > Component Layout",
+      "level": 3,
+      "start_line": 107,
+      "end_line": 158,
+      "line_count": 52,
+      "summary": "Per [docs/spec.md](../spec.md#L818), the library holds all domain logic and"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:data-flows",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Proposed Architecture > Data Flows",
+      "level": 3,
+      "start_line": 159,
+      "end_line": 230,
+      "line_count": 72,
+      "summary": "1. Stage 0 (onech.aiapps.discover / onech aiapps discover):"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:alternatives-considered",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered",
+      "level": 2,
+      "start_line": 231,
+      "end_line": 284,
+      "line_count": 54,
+      "summary": ""
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:1-hand-authored-json-schemas-bidirectional-tests-vs-automated-pydantic-codegen",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered > 1. Hand-Authored JSON Schemas + Bidirectional Tests vs. Automated Pydantic Codegen",
+      "level": 3,
+      "start_line": 233,
+      "end_line": 247,
+      "line_count": 15,
+      "summary": "- Option A (Rejected for W1): Generate Pydantic models from contracts/v1/"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:2-in-lambda-jwks-verification-pyjwt-cryptography-vs-api-gateway-authorizer-only",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered > 2. In-Lambda JWKS Verification (`PyJWT` + `cryptography`) vs. API Gateway Authorizer Only",
+      "level": 3,
+      "start_line": 248,
+      "end_line": 257,
+      "line_count": 10,
+      "summary": "- Option A (Rejected): Trust pre-validated claims injected by an API"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:3-sqlalchemy-alembic-vs-raw-psycopg-3-numbered-sql-migrations",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered > 3. SQLAlchemy / Alembic vs. Raw `psycopg` 3 + Numbered SQL Migrations",
+      "level": 3,
+      "start_line": 258,
+      "end_line": 266,
+      "line_count": 9,
+      "summary": "- Option A (Rejected): Use SQLAlchemy ORM and Alembic."
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:4-fastapi-mangum-vs-aws-lambda-powertools-apigatewayrestresolver",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered > 4. FastAPI + Mangum vs. `aws-lambda-powertools` `APIGatewayRestResolver`",
+      "level": 3,
+      "start_line": 267,
+      "end_line": 275,
+      "line_count": 9,
+      "summary": "- Option A (Rejected): Use FastAPI + Mangum inside Lambda."
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:5-declarative-capability-catalog-dag-vs-imperative-compose-branching",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Alternatives Considered > 5. Declarative Capability Catalog + DAG vs. Imperative Compose Branching",
+      "level": 3,
+      "start_line": 276,
+      "end_line": 284,
+      "line_count": 9,
+      "summary": "- Option A (Rejected): Hardcode per-recipe if/else branches in compose."
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:risks-mitigations",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Risks & Mitigations",
+      "level": 2,
+      "start_line": 285,
+      "end_line": 297,
+      "line_count": 13,
+      "summary": ""
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:detailed-implementation-plan",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Detailed Implementation Plan",
+      "level": 2,
+      "start_line": 298,
+      "end_line": 609,
+      "line_count": 312,
+      "summary": ""
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:target-scope-file-boundary",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Detailed Implementation Plan > Target Scope & File Boundary",
+      "level": 3,
+      "start_line": 300,
+      "end_line": 380,
+      "line_count": 81,
+      "summary": "All paths are repository-relative. Implementers must only create or modify the"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:incremental-build-phases-checkpoints",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Detailed Implementation Plan > Incremental Build Phases & Checkpoints",
+      "level": 3,
+      "start_line": 381,
+      "end_line": 595,
+      "line_count": 215,
+      "summary": "#### Phase 1A: Workspace, Dependency Pins, Contracts, Region Snapshot, and Errors"
+    },
+    {
+      "id": "p1-w1-foundations-and-cli:test-plan",
+      "file": "docs/designs/p1-w1-foundations-and-cli.md",
+      "heading": "Detailed Implementation Plan > Test Plan",
+      "level": 3,
+      "start_line": 596,
+      "end_line": 609,
+      "line_count": 14,
+      "summary": ""
+    }
+  ]
+}
