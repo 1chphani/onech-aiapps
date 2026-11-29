@@ -84,30 +84,30 @@
       "name": "regions/<region>.json snapshot & residency/Bedrock-only validator",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
       "gates": ["L1 residency/Bedrock-only tests"],
-      "evidence_ref": null
+      "evidence_ref": "feat/f2-regions-pricing (regions/ap-southeast-1.json + config/region.py + L1 tests)"
     },
     {
       "id": "F2b-PRICING",
       "name": "Live AWS Price List resolver + pricing/<region>.json + onech aiapps pricing sync (warn/override on deploy)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
       "gates": ["L1 offline fallback & staleness tests"],
-      "evidence_ref": null
+      "evidence_ref": "feat/f2-regions-pricing (pricing/ap-southeast-1.json + compose/pricing.py + L1 tests)"
     },
     {
       "id": "F3-CONFIG",
       "name": "onech.aiapps.config (Pydantic v2 extra=forbid, JSON Schema export)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F2-REGIONS", "type": "hard"}],
       "gates": ["L1 config contract tests"],
-      "evidence_ref": null
+      "evidence_ref": "feat/f2-regions-pricing (config/models.py, profiles.py, loader.py + L1 tests)"
     },
     {
       "id": "F4-CLI-CORE",

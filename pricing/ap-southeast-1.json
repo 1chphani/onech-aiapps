@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "region": "ap-southeast-1",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "currency": "USD",
+  "models_per_1m_tokens_usd": {
+    "anthropic.claude-sonnet-5": { "input": 3.0, "output": 15.0 },
+    "anthropic.claude-sonnet-5-5": { "input": 3.0, "output": 15.0 },
+    "global.anthropic.claude-sonnet-5": { "input": 3.0, "output": 15.0 },
+    "global.anthropic.claude-haiku-5-5": { "input": 0.8, "output": 4.0 },
+    "apac.amazon.nova-pro-v1:0": { "input": 0.8, "output": 3.2 },
+    "apac.amazon.nova-lite-v1:0": { "input": 0.06, "output": 0.24 },
+    "global.amazon.nova-2-lite-v1:0": { "input": 0.06, "output": 0.24 },
+    "cohere.embed-multilingual-v3": { "input": 0.1, "output": 0.0 },
+    "global.cohere.embed-v4": { "input": 0.12, "output": 0.0 },
+    "moonshotai.kimi-k2.5": { "input": 0.6, "output": 2.4 },
+    "moonshotai.kimi-k3": { "input": 0.6, "output": 2.4 },
+    "moonshotai.kimi-k3.1": { "input": 0.6, "output": 2.4 }
+  },
+  "services_monthly_usd": {
+    "rds_pg_18": { "low": 28.0, "high": 120.0 },
+    "aurora_pg_serverless_v2": { "low": 45.0, "high": 280.0 },
+    "lambda": { "low": 5.0, "high": 40.0 },
+    "s3": { "low": 5.0, "high": 35.0 },
+    "cognito": { "low": 0.0, "high": 25.0 },
+    "stepfunctions": { "low": 5.0, "high": 30.0 },
+    "textract": { "low": 15.0, "high": 150.0 },
+    "network_firewall": { "low": 290.0, "high": 420.0 },
+    "bedrock": { "low": 40.0, "high": 300.0 }
+  }
+}

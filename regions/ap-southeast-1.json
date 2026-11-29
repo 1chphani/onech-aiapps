@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "region": "ap-southeast-1",
+  "verified_at": "2026-11-29",
+  "evidence_ref": "gate0-probe run 46253261813 (PR #10)",
+  "services": [
+    "aurora_pg_serverless_v2",
+    "bedrock",
+    "cloudfront",
+    "cognito",
+    "kms",
+    "lambda",
+    "network_firewall",
+    "rds",
+    "rds_pg_18",
+    "s3",
+    "s3_vectors",
+    "secretsmanager",
+    "stepfunctions",
+    "textract",
+    "transcribe",
+    "wafv2"
+  ],
+  "models": {
+    "anthropic.claude-sonnet-5": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "anthropic.claude-sonnet-5-5": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "global.anthropic.claude-sonnet-5": {
+      "provider": "bedrock",
+      "route": "global",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "global.anthropic.claude-haiku-5-5": {
+      "provider": "bedrock",
+      "route": "global",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "apac.amazon.nova-pro-v1:0": {
+      "provider": "bedrock",
+      "route": "geo_apac",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "apac.amazon.nova-lite-v1:0": {
+      "provider": "bedrock",
+      "route": "geo_apac",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "global.amazon.nova-2-lite-v1:0": {
+      "provider": "bedrock",
+      "route": "global",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "cohere.embed-multilingual-v3": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "ca",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "global.cohere.embed-v4": {
+      "provider": "bedrock",
+      "route": "global",
+      "origin": "ca",
+      "opt_in_required": false,
+      "eol_date": null
+    },
+    "moonshotai.kimi-k2.5": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "cn",
+      "opt_in_required": true,
+      "eol_date": null
+    },
+    "moonshotai.kimi-k3": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "cn",
+      "opt_in_required": true,
+      "eol_date": null
+    },
+    "moonshotai.kimi-k3.1": {
+      "provider": "bedrock",
+      "route": "in_region",
+      "origin": "cn",
+      "opt_in_required": true,
+      "eol_date": null
+    },
+    "global.data-automation-v1": {
+      "provider": "bedrock",
+      "route": "global",
+      "origin": "us",
+      "opt_in_required": false,
+      "eol_date": null
+    }
+  },
+  "guardrails": {
+    "classic": {
+      "profile_id": "classic",
+      "route": "in_region",
+      "languages": ["en", "fr", "es"],
+      "eol_date": null
+    },
+    "standard": {
+      "profile_id": "apac.guardrail.v1:0",
+      "route": "geo_apac",
+      "languages": ["en", "th", "vi", "ms", "id", "tl", "zh", "ja", "ko"],
+      "eol_date": null
+    }
+  }
+}
