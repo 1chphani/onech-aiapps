@@ -1,0 +1,154 @@
+"""AWS Lambda API & workflow handler for {{ customer }} (`doc-ai-erp`)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from onech.aiapps.api import (
+    OnechApiApp,
+    app as create_api_app,
+    current_request_id,
+    current_user,
+    require_role,
+)
+from onech.aiapps.auth import Principal
+from onech.aiapps.config import load as load_config
+from onech.aiapps.hitl import ReviewTask, create_review, get_review, submit_review
+from onech.aiapps.jobs import ExecutionLimits, StepEnvelope, step
+{% if enable_sap %}from onech.aiapps.sap import SapClient, SapPostResult, client as create_sap_client
+{% endif %}
+
+CONFIG_PATH = Path(os.getenv("ONECH_CONFIG_PATH", "onech.yaml"))
+
+_CONFIG = load_config(CONFIG_PATH)
+_LIMITS = ExecutionLimits(
+    max_steps=_CONFIG.aiapps.jobs.max_steps if _CONFIG.aiapps.jobs else 8,
+    max_hops=_CONFIG.aiapps.jobs.max_hops if _CONFIG.aiapps.jobs else 8,
+)
+api: OnechApiApp = create_api_app(_CONFIG, public_paths=("/health",))
+{% if enable_sap %}
+
+def _build_sap_client() -> SapClient:
+    """Build the configured SAP ERP connector (`{{ sap_kind }}`)."""
+    base_url = os.getenv("SAP_BASE_URL", "https://erp.example.internal")
+    return create_sap_client(
+        kind="{{ sap_kind }}",
+        base_url=base_url,
+    )
+{% endif %}
+
+
+@step("extract_document", limits=_LIMITS)
+def extract_document_step(
+    envelope: StepEnvelope[dict[str, Any]],
+) -> StepEnvelope[dict[str, Any]]:
+    """Bounded Step Functions extraction step returning structured invoice fields."""
+    payload = envelope.payload or {}
+    extracted: dict[str, Any] = {
+        "document_id": str(payload.get("document_id", "")),
+        "vendor_name": str(payload.get("vendor_name", "")),
+        "invoice_number": str(payload.get("invoice_number", "")),
+        "currency": str(payload.get("currency", "SGD")),
+        "total_amount": payload.get("total_amount", 0.0),
+    }
+    return envelope.model_copy(update={"payload": extracted})
+
+
+@api.get("/health")
+def health() -> dict[str, Any]:
+    """Liveness check (public route)."""
+    return {
+        "status": "ok",
+        "customer": _CONFIG.customer,
+        "region": _CONFIG.aiapps.region,
+        "tenancy_mode": _CONFIG.aiapps.tenancy.mode,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/documents/extract")
+@require_role("operator", "reviewer", "admin")
+def queue_document_review() -> dict[str, Any]:
+    """Create a tenant-scoped HITL review task for an extracted document."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    document_id = str(body.get("document_id", "")).strip()
+    fields: dict[str, Any] = dict(body.get("fields", {}))
+    quorum = _CONFIG.aiapps.hitl.quorum if _CONFIG.aiapps.hitl else 1
+
+    task: ReviewTask = create_review(
+        tenant_id=principal.tenant_id,
+        document_id=document_id,
+        proposer_id=principal.user_id,
+        fields=fields,
+        quorum=quorum,
+    )
+    return {
+        "review_id": task.review_id,
+        "document_id": task.document_id,
+        "status": task.status,
+        "request_id": current_request_id(),
+    }
+
+
+@api.get("/reviews/<review_id>")
+@require_role("operator", "reviewer", "admin")
+def fetch_review(review_id: str) -> dict[str, Any]:
+    """Return a single tenant-scoped HITL review task."""
+    principal: Principal = current_user()
+    task = get_review(principal.tenant_id, review_id)
+    return {
+        "review": task.model_dump(mode="json") if task is not None else None,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/reviews/<review_id>/decision")
+@require_role("reviewer", "admin")
+def decide_review(review_id: str) -> dict[str, Any]:
+    """Record a reviewer decision (enforcing `proposer != approver`){% if enable_sap %} and sync to SAP when approved{% endif %}."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    decision = str(body.get("decision", "approve"))
+    edits = body.get("edits")
+    comment = body.get("comment")
+
+    task: ReviewTask = submit_review(
+        tenant_id=principal.tenant_id,
+        review_id=review_id,
+        reviewer_id=principal.user_id,
+        decision=decision,  # type: ignore[arg-type]
+        edits=edits,
+        comment=comment,
+    )
+    response: dict[str, Any] = {
+        "review_id": task.review_id,
+        "status": task.status,
+        "request_id": current_request_id(),
+    }
+{% if enable_sap %}
+    if task.status == "approved":
+        sap_client = _build_sap_client()
+{% if sap_kind == "b1" %}
+        sap_result: SapPostResult = sap_client.b1_post(
+            document_id=task.document_id,
+            entity="PurchaseInvoices",
+            payload=task.fields,
+        )
+{% else %}
+        sap_result: SapPostResult = sap_client.post_supplier_invoice(
+            document_id=task.document_id,
+            payload=task.fields,
+            write_mode="{{ sap_write_mode }}",
+        )
+{% endif %}
+        response["sap"] = sap_result.model_dump(mode="json")
+{% endif %}
+    return response
+
+
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """AWS Lambda entrypoint for API Gateway REST events."""
+    return api.resolve(event, context)

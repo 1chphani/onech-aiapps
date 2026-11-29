@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 63,
+  "module_count": 72,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -36,6 +36,14 @@
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/__init__.py",
         "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/docai/__init__.py",
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/eject/__init__.py",
+        "packages/aiapps/src/onech/aiapps/eject/ejector.py",
+        "packages/aiapps/src/onech/aiapps/evals/__init__.py",
+        "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/gate/__init__.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/__init__.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/hitl/__init__.py",
@@ -46,6 +54,7 @@
         "packages/aiapps/src/onech/aiapps/llm/__init__.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/pii/__init__.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/__init__.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/sap/__init__.py",
@@ -1216,6 +1225,7 @@
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
@@ -1341,6 +1351,7 @@
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
@@ -2746,6 +2757,539 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/docai/__init__.py",
+      "module": "onech.aiapps.docai",
+      "line_count": 41,
+      "summary": "Document AI extraction, OCR routing, ZIP safety, and consolidation (`M7-DOCAI`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.docai.pipeline"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+      "module": "onech.aiapps.docai.pipeline",
+      "line_count": 518,
+      "summary": "Document AI extraction, OCR routing, safe ZIP preprocessing, and set consolidation (`M7-DOCAI`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "csv",
+        "io",
+        "onech.aiapps.config.models",
+        "onech.aiapps.errors",
+        "onech.aiapps.llm.client",
+        "openpyxl",
+        "pathlib",
+        "pydantic",
+        "typing",
+        "zipfile"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/docai/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 48,
+          "end_line": 49,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "ExtractedField",
+          "kind": "class",
+          "start_line": 52,
+          "end_line": 58,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Single extracted field with confidence score, page reference, and optional bounding box.",
+          "methods": []
+        },
+        {
+          "name": "LineItem",
+          "kind": "class",
+          "start_line": 61,
+          "end_line": 66,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Structured line item using integer minor-unit `Money`.",
+          "methods": []
+        },
+        {
+          "name": "ValidationRuleResult",
+          "kind": "class",
+          "start_line": 69,
+          "end_line": 74,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Outcome of a single deterministic or semantic extraction validation rule.",
+          "methods": []
+        },
+        {
+          "name": "ModelRef",
+          "kind": "class",
+          "start_line": 77,
+          "end_line": 81,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Model and prompt version reference that produced an extraction.",
+          "methods": []
+        },
+        {
+          "name": "ExtractionResult",
+          "kind": "class",
+          "start_line": 84,
+          "end_line": 98,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Canonical `docai` contract (`docs/spec.md` \u00a7Stage 4) shared with `hitl` and ERP adapters.",
+          "methods": []
+        },
+        {
+          "name": "ConsolidatedDocumentSet",
+          "kind": "class",
+          "start_line": 101,
+          "end_line": 111,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Merged multi-document extraction set ready for downstream reconciliation or HITL review.",
+          "methods": []
+        },
+        {
+          "name": "_LlmDocumentPayload",
+          "kind": "class",
+          "start_line": 114,
+          "end_line": 118,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "select_ocr_engine",
+          "kind": "function",
+          "start_line": 121,
+          "end_line": 139,
+          "args": [
+            "language"
+          ],
+          "doc": "Route OCR engine per `docs/verified-facts.md`.",
+          "calls": [
+            "lower",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "_validate_zip_member_path",
+          "kind": "function",
+          "start_line": 142,
+          "end_line": 178,
+          "args": [
+            "raw_name"
+          ],
+          "doc": "",
+          "calls": [
+            "PolicyViolationError",
+            "PurePosixPath",
+            "any",
+            "as_posix",
+            "is_absolute",
+            "len",
+            "replace",
+            "startswith"
+          ]
+        },
+        {
+          "name": "preprocess_zip",
+          "kind": "function",
+          "start_line": 181,
+          "end_line": 264,
+          "args": [
+            "zip_bytes"
+          ],
+          "doc": "Safely extract a ZIP bundle in memory, rejecting zip-slip and zip-bomb payloads.",
+          "calls": [
+            "BytesIO",
+            "ConfigError",
+            "PolicyViolationError",
+            "ZipFile",
+            "_validate_zip_member_path",
+            "bytearray",
+            "bytes",
+            "extend",
+            "infolist",
+            "is_dir",
+            "len",
+            "open",
+            "read"
+          ]
+        },
+        {
+          "name": "evaluate_route",
+          "kind": "function",
+          "start_line": 267,
+          "end_line": 276,
+          "args": [
+            "fields",
+            "validations"
+          ],
+          "doc": "Return `'auto'` iff every field meets `field_threshold` and every validation passed.",
+          "calls": [
+            "all",
+            "values"
+          ]
+        },
+        {
+          "name": "validate_line_item_totals",
+          "kind": "function",
+          "start_line": 279,
+          "end_line": 307,
+          "args": [
+            "fields",
+            "line_items"
+          ],
+          "doc": "Verify that `fields[total_field]` (`Money`) equals the sum of `line_items` in minor units.",
+          "calls": [
+            "ValidationRuleResult",
+            "isinstance",
+            "round",
+            "sorted",
+            "sum"
+          ]
+        },
+        {
+          "name": "extract_document",
+          "kind": "function",
+          "start_line": 310,
+          "end_line": 383,
+          "args": [
+            "text"
+          ],
+          "doc": "Run document extraction and confidence-gated routing (`auto` vs `review`).",
+          "calls": [
+            "ExtractionResult",
+            "ModelRef",
+            "dict",
+            "evaluate_route",
+            "extract",
+            "list",
+            "select_ocr_engine"
+          ]
+        },
+        {
+          "name": "consolidate_set",
+          "kind": "function",
+          "start_line": 386,
+          "end_line": 446,
+          "args": [
+            "results"
+          ],
+          "doc": "Merge multiple `ExtractionResult` items belonging to the same tenant into a document set.",
+          "calls": [
+            "ConfigError",
+            "ConsolidatedDocumentSet",
+            "PolicyViolationError",
+            "any",
+            "append",
+            "evaluate_route",
+            "extend",
+            "get",
+            "items",
+            "len",
+            "next",
+            "sorted"
+          ]
+        },
+        {
+          "name": "parse_csv_rows",
+          "kind": "function",
+          "start_line": 449,
+          "end_line": 463,
+          "args": [
+            "csv_text"
+          ],
+          "doc": "Parse CSV text into a list of stripped header -> value dictionaries.",
+          "calls": [
+            "DictReader",
+            "StringIO",
+            "any",
+            "append",
+            "items",
+            "strip",
+            "values"
+          ]
+        },
+        {
+          "name": "to_template_xlsx",
+          "kind": "function",
+          "start_line": 466,
+          "end_line": 518,
+          "args": [
+            "results",
+            "output_path"
+          ],
+          "doc": "Export `ExtractionResult` rows to an `.xlsx` workbook via lazy `openpyxl` import.",
+          "calls": [
+            "ConfigError",
+            "Path",
+            "Workbook",
+            "append",
+            "get",
+            "isinstance",
+            "mkdir",
+            "save",
+            "sorted",
+            "str",
+            "to_major"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/eject/__init__.py",
+      "module": "onech.aiapps.eject",
+      "line_count": 21,
+      "summary": "100% customer-independent project ejection (`onech.aiapps.eject`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.eject.ejector"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/eject/ejector.py",
+      "module": "onech.aiapps.eject.ejector",
+      "line_count": 402,
+      "summary": "Eject contract (`F11-EJECT`): prove and execute 100% customer independence.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/eject/__init__.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py"
+      ],
+      "symbols": [
+        {
+          "name": "LockinFinding",
+          "kind": "class",
+          "start_line": 88,
+          "end_line": 102,
+          "bases": [],
+          "doc": "Single forbidden 1CloudHub endpoint, registry, or telemetry reference.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 96,
+              "end_line": 102,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "PlannedRewrite",
+          "kind": "class",
+          "start_line": 106,
+          "end_line": 118,
+          "bases": [],
+          "doc": "Internal package-mirror rewrite planned or applied to a file.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 113,
+              "end_line": 118,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "EjectReport",
+          "kind": "class",
+          "start_line": 122,
+          "end_line": 155,
+          "bases": [],
+          "doc": "Deterministic `onech.eject/1` report returned by `eject_project`.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 138,
+              "end_line": 152,
+              "args": []
+            },
+            {
+              "name": "to_json",
+              "start_line": 154,
+              "end_line": 155,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_assert_not_in_runtime_context",
+          "kind": "function",
+          "start_line": 158,
+          "end_line": 169,
+          "args": [],
+          "doc": "Refuse eject execution inside AWS Lambda or ECS runtime containers (exit 12).",
+          "calls": [
+            "OnechError",
+            "get"
+          ]
+        },
+        {
+          "name": "_assert_clean_git_tree",
+          "kind": "function",
+          "start_line": 172,
+          "end_line": 198,
+          "args": [
+            "root"
+          ],
+          "doc": "Refuse eject on a dirty git working tree unless `force=True` (exit 12).",
+          "calls": [
+            "OnechError",
+            "exists",
+            "run",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "_iter_scannable_files",
+          "kind": "function",
+          "start_line": 201,
+          "end_line": 212,
+          "args": [
+            "root"
+          ],
+          "doc": "Return sorted list of non-binary text files in `root` (including `cdk.out/`).",
+          "calls": [
+            "Path",
+            "append",
+            "is_file",
+            "is_symlink",
+            "sorted",
+            "walk"
+          ]
+        },
+        {
+          "name": "_read_text_if_utf8",
+          "kind": "function",
+          "start_line": 215,
+          "end_line": 226,
+          "args": [
+            "path"
+          ],
+          "doc": "Read UTF-8 text file; return None for binary or non-UTF-8 files.",
+          "calls": [
+            "decode",
+            "read_bytes"
+          ]
+        },
+        {
+          "name": "_scan_text_for_lockin",
+          "kind": "function",
+          "start_line": 229,
+          "end_line": 248,
+          "args": [
+            "rel_path",
+            "text"
+          ],
+          "doc": "Scan file text line-by-line for forbidden 1CloudHub endpoints, mirrors, or telemetry.",
+          "calls": [
+            "LockinFinding",
+            "add",
+            "any",
+            "append",
+            "enumerate",
+            "finditer",
+            "group",
+            "set",
+            "span",
+            "splitlines"
+          ]
+        },
+        {
+          "name": "_compute_report_hash",
+          "kind": "function",
+          "start_line": 251,
+          "end_line": 253,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "eject_project",
+          "kind": "function",
+          "start_line": 256,
+          "end_line": 402,
+          "args": [
+            "project_dir"
+          ],
+          "doc": "Detach upstream Copier coupling, rewrite internal package mirrors, and assert zero lock-in.",
+          "calls": [
+            "EjectReport",
+            "OnechError",
+            "Path",
+            "PlannedRewrite",
+            "PolicyViolationError",
+            "_assert_clean_git_tree",
+            "_assert_not_in_runtime_context",
+            "_compute_report_hash",
+            "_iter_scannable_files",
+            "_read_text_if_utf8",
+            "_scan_text_for_lockin",
+            "append",
+            "as_posix",
+            "extend",
+            "findall",
+            "int",
+            "is_dir",
+            "is_file",
+            "join",
+            "len"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps/src/onech/aiapps/errors.py",
       "module": "onech.aiapps.errors",
       "line_count": 177,
@@ -2774,11 +3318,16 @@
         "packages/aiapps/src/onech/aiapps/db/migrations.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/eject/ejector.py",
+        "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/hitl/review.py",
         "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
         "packages/aiapps/src/onech/aiapps/jobs/runner.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/sap/client.py",
         "packages/aiapps/src/onech/aiapps/storage/s3.py",
@@ -2937,6 +3486,557 @@
                 "cause"
               ]
             }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/evals/__init__.py",
+      "module": "onech.aiapps.evals",
+      "line_count": 23,
+      "summary": "Golden-set evaluation harness with Wilson 95% CI and Bedrock judge (`M11-EVALS`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.evals.runner"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/evals/runner.py",
+      "module": "onech.aiapps.evals.runner",
+      "line_count": 336,
+      "summary": "Golden-set evaluation harness with Wilson 95% CI lower bound and Bedrock judge (`M11-EVALS`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "hashlib",
+        "json",
+        "math",
+        "onech.aiapps.errors",
+        "onech.aiapps.llm.client",
+        "pathlib",
+        "pydantic",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/evals/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 31,
+          "end_line": 32,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "GoldenCase",
+          "kind": "class",
+          "start_line": 35,
+          "end_line": 42,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Single golden evaluation case supporting multi-language ASEAN test suites.",
+          "methods": []
+        },
+        {
+          "name": "CaseEvalResult",
+          "kind": "class",
+          "start_line": 45,
+          "end_line": 54,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Per-case evaluation outcome and cost accounting.",
+          "methods": []
+        },
+        {
+          "name": "EvalReport",
+          "kind": "class",
+          "start_line": 57,
+          "end_line": 82,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Deterministic `evals/report.json` payload with Wilson 95% CI lower bound and `content_hash`.",
+          "methods": [
+            {
+              "name": "to_report_json",
+              "start_line": 73,
+              "end_line": 75,
+              "args": []
+            },
+            {
+              "name": "write_report",
+              "start_line": 77,
+              "end_line": 82,
+              "args": [
+                "path"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_JudgeVerdict",
+          "kind": "class",
+          "start_line": 85,
+          "end_line": 88,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "wilson_lower_bound",
+          "kind": "function",
+          "start_line": 91,
+          "end_line": 114,
+          "args": [
+            "successes",
+            "total"
+          ],
+          "doc": "Compute the exact Wilson score confidence interval lower bound.",
+          "calls": [
+            "ValueError",
+            "max",
+            "min",
+            "sqrt"
+          ]
+        },
+        {
+          "name": "golden_set",
+          "kind": "function",
+          "start_line": 117,
+          "end_line": 173,
+          "args": [
+            "path_or_cases"
+          ],
+          "doc": "Load golden evaluation cases from a YAML/JSON file or in-memory sequence.",
+          "calls": [
+            "ConfigError",
+            "Path",
+            "append",
+            "cast",
+            "dict",
+            "get",
+            "is_file",
+            "isinstance",
+            "list",
+            "loads",
+            "lower",
+            "model_validate",
+            "read_text",
+            "safe_load",
+            "type"
+          ]
+        },
+        {
+          "name": "_compute_report_hash",
+          "kind": "function",
+          "start_line": 176,
+          "end_line": 178,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_evaluate_single_case",
+          "kind": "function",
+          "start_line": 181,
+          "end_line": 265,
+          "args": [
+            "case",
+            "evaluator"
+          ],
+          "doc": "",
+          "calls": [
+            "CaseEvalResult",
+            "bool",
+            "cast",
+            "dumps",
+            "evaluator",
+            "extract",
+            "float",
+            "isinstance",
+            "len"
+          ]
+        },
+        {
+          "name": "run_eval",
+          "kind": "function",
+          "start_line": 268,
+          "end_line": 336,
+          "args": [
+            "cases",
+            "evaluator"
+          ],
+          "doc": "Execute golden-set evaluation, enforce Wilson 95% CI + cost gates, and emit `EvalReport`.",
+          "calls": [
+            "EvalReport",
+            "_compute_report_hash",
+            "_evaluate_single_case",
+            "len",
+            "model_dump",
+            "round",
+            "sum",
+            "wilson_lower_bound",
+            "write_report"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/gate/__init__.py",
+      "module": "onech.aiapps.gate",
+      "line_count": 29,
+      "summary": "Offline PR and release quality gate runner (`onech.aiapps.gate`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.gate.runner"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/gate/runner.py",
+      "module": "onech.aiapps.gate.runner",
+      "line_count": 544,
+      "summary": "Offline PR quality gate runner (`F10a-GATE-PR`).",
+      "imports": [
+        "__future__",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "onech.aiapps.eject.ejector",
+        "onech.aiapps.errors",
+        "onech.aiapps.validate.checker",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/gate/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "CommandOutcome",
+          "kind": "class",
+          "start_line": 69,
+          "end_line": 74,
+          "bases": [],
+          "doc": "Result of executing an external check command.",
+          "methods": []
+        },
+        {
+          "name": "CommandRunner",
+          "kind": "class",
+          "start_line": 78,
+          "end_line": 89,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Injectable command runner for deterministic offline unit tests.",
+          "methods": [
+            {
+              "name": "run",
+              "start_line": 81,
+              "end_line": 89,
+              "args": [
+                "args"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "SubprocessCommandRunner",
+          "kind": "class",
+          "start_line": 92,
+          "end_line": 114,
+          "bases": [],
+          "doc": "Default `CommandRunner` backed by `subprocess.run`.",
+          "methods": [
+            {
+              "name": "run",
+              "start_line": 95,
+              "end_line": 114,
+              "args": [
+                "args"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GateCheckResult",
+          "kind": "class",
+          "start_line": 118,
+          "end_line": 132,
+          "bases": [],
+          "doc": "Outcome of a single quality gate check.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 126,
+              "end_line": 132,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "GateReport",
+          "kind": "class",
+          "start_line": 136,
+          "end_line": 161,
+          "bases": [],
+          "doc": "Deterministic `onech.gate/1` report returned by `run_gate`.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 148,
+              "end_line": 158,
+              "args": []
+            },
+            {
+              "name": "to_json",
+              "start_line": 160,
+              "end_line": 161,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_build_offline_env",
+          "kind": "function",
+          "start_line": 164,
+          "end_line": 170,
+          "args": [
+            "base_env"
+          ],
+          "doc": "Return a copy of the environment with AWS credentials stripped and IMDS disabled.",
+          "calls": [
+            "dict",
+            "pop"
+          ]
+        },
+        {
+          "name": "_validate_mode_and_checks",
+          "kind": "function",
+          "start_line": 173,
+          "end_line": 211,
+          "args": [
+            "mode",
+            "checks"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "PolicyViolationError",
+            "any",
+            "cast",
+            "join",
+            "list",
+            "lower",
+            "sorted",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_check_agents_budget",
+          "kind": "function",
+          "start_line": 214,
+          "end_line": 235,
+          "args": [
+            "repo_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "is_file",
+            "stat"
+          ]
+        },
+        {
+          "name": "_validate_dependency_map_file",
+          "kind": "function",
+          "start_line": 238,
+          "end_line": 326,
+          "args": [
+            "map_path"
+          ],
+          "doc": "Validate `docs/dependency-map.json` acyclicity and hard-dependency ordering.",
+          "calls": [
+            "append",
+            "cast",
+            "deque",
+            "fromkeys",
+            "get",
+            "isinstance",
+            "items",
+            "join",
+            "len",
+            "loads",
+            "popleft",
+            "read_text",
+            "sorted"
+          ]
+        },
+        {
+          "name": "_check_dependency_dag",
+          "kind": "function",
+          "start_line": 329,
+          "end_line": 350,
+          "args": [
+            "repo_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "_validate_dependency_map_file",
+            "is_file",
+            "join"
+          ]
+        },
+        {
+          "name": "_check_design_tokens",
+          "kind": "function",
+          "start_line": 353,
+          "end_line": 377,
+          "args": [
+            "repo_dir",
+            "runner",
+            "env"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "is_file",
+            "run",
+            "strip"
+          ]
+        },
+        {
+          "name": "_check_spec_and_code_index",
+          "kind": "function",
+          "start_line": 380,
+          "end_line": 413,
+          "args": [
+            "repo_dir",
+            "runner",
+            "env"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "append",
+            "is_file",
+            "join",
+            "run",
+            "strip"
+          ]
+        },
+        {
+          "name": "_check_eject_dry_run",
+          "kind": "function",
+          "start_line": 416,
+          "end_line": 438,
+          "args": [
+            "repo_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "eject_project",
+            "is_file"
+          ]
+        },
+        {
+          "name": "_check_tests",
+          "kind": "function",
+          "start_line": 441,
+          "end_line": 469,
+          "args": [
+            "repo_dir",
+            "runner",
+            "env"
+          ],
+          "doc": "",
+          "calls": [
+            "GateCheckResult",
+            "is_dir",
+            "run",
+            "strip"
+          ]
+        },
+        {
+          "name": "_compute_gate_hash",
+          "kind": "function",
+          "start_line": 472,
+          "end_line": 474,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "run_gate",
+          "kind": "function",
+          "start_line": 477,
+          "end_line": 544,
+          "args": [
+            "repo_dir"
+          ],
+          "doc": "Run composable quality gates for `repo_dir`.",
+          "calls": [
+            "GateReport",
+            "OnechError",
+            "Path",
+            "SubprocessCommandRunner",
+            "_build_offline_env",
+            "_check_agents_budget",
+            "_check_dependency_dag",
+            "_check_design_tokens",
+            "_check_eject_dry_run",
+            "_check_spec_and_code_index",
+            "_check_tests",
+            "_compute_gate_hash",
+            "_validate_mode_and_checks",
+            "all",
+            "append",
+            "dict",
+            "int",
+            "is_dir",
+            "resolve",
+            "str"
           ]
         }
       ]
@@ -3955,7 +5055,10 @@
         "onech.aiapps.llm.client"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
       ],
       "symbols": []
     },
@@ -3984,7 +5087,10 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
-        "packages/aiapps/src/onech/aiapps/llm/__init__.py"
+        "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/llm/__init__.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
       ],
       "symbols": [
         {
@@ -4434,7 +5540,8 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
-        "packages/aiapps/src/onech/aiapps/llm/client.py"
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
       ],
       "symbols": []
     },
@@ -4453,7 +5560,8 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
-        "packages/aiapps/src/onech/aiapps/pii/__init__.py"
+        "packages/aiapps/src/onech/aiapps/pii/__init__.py",
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
       ],
       "symbols": [
         {
@@ -4650,6 +5758,172 @@
           "calls": [
             "_scrub_value",
             "items"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
+      "module": "onech.aiapps.pii.llm_recogniser",
+      "line_count": 228,
+      "summary": "Async/pipeline ASEAN PII recogniser combining `M5a-PII-DET` and Bedrock `M6-LLM` (`M5b-PII-LLM`).",
+      "imports": [
+        "__future__",
+        "asyncio",
+        "onech.aiapps.errors",
+        "onech.aiapps.llm.client",
+        "onech.aiapps.pii.deterministic",
+        "pydantic",
+        "re",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 43,
+          "end_line": 44,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "DetectedPiiEntity",
+          "kind": "class",
+          "start_line": 47,
+          "end_line": 55,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Single detected PII entity span from either deterministic or LLM recognition.",
+          "methods": []
+        },
+        {
+          "name": "RedactionResult",
+          "kind": "class",
+          "start_line": 58,
+          "end_line": 65,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Combined deterministic + Bedrock LLM redaction output for a document.",
+          "methods": []
+        },
+        {
+          "name": "_LlmPiiSpan",
+          "kind": "class",
+          "start_line": 68,
+          "end_line": 71,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "_LlmPiiExtraction",
+          "kind": "class",
+          "start_line": 74,
+          "end_line": 75,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "_normalize_language",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 88,
+          "args": [
+            "language"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "lower",
+            "sorted",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "_sanitize_kind",
+          "kind": "function",
+          "start_line": 91,
+          "end_line": 93,
+          "args": [
+            "kind"
+          ],
+          "doc": "",
+          "calls": [
+            "strip",
+            "sub",
+            "upper"
+          ]
+        },
+        {
+          "name": "_overlaps",
+          "kind": "function",
+          "start_line": 96,
+          "end_line": 97,
+          "args": [
+            "start",
+            "end",
+            "occupied"
+          ],
+          "doc": "",
+          "calls": [
+            "any"
+          ]
+        },
+        {
+          "name": "redact_document",
+          "kind": "function",
+          "start_line": 100,
+          "end_line": 205,
+          "args": [
+            "text"
+          ],
+          "doc": "Redact ASEAN PII by running `M5a-PII-DET` first, then Bedrock `M6-LLM` entity extraction.",
+          "calls": [
+            "DetectedPiiEntity",
+            "RedactionResult",
+            "_normalize_language",
+            "_overlaps",
+            "_sanitize_kind",
+            "append",
+            "detect_pii",
+            "end",
+            "escape",
+            "extract",
+            "finditer",
+            "join",
+            "len",
+            "match",
+            "scrub_text",
+            "sorted",
+            "start",
+            "strip"
+          ]
+        },
+        {
+          "name": "aredact_document",
+          "kind": "async_function",
+          "start_line": 208,
+          "end_line": 228,
+          "args": [
+            "text"
+          ],
+          "doc": "Async wrapper around `redact_document` for async document/voice pipelines.",
+          "calls": [
+            "to_thread"
           ]
         }
       ]
@@ -5955,6 +7229,7 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py"
       ],
       "symbols": []
@@ -5981,6 +7256,7 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/validate/__init__.py"
       ],

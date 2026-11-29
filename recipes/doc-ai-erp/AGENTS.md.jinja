@@ -1,0 +1,17 @@
+# AGENTS.md — Engineering Contract (`{{ customer }}`)
+
+> Keep this file `<= 8192` bytes. All AI coding agents and human contributors must follow these invariants.
+
+## 1. Architecture & Runtime Invariants
+- **Configuration Source of Truth:** Edit `onech.yaml` and synthesize infrastructure through `infra/app.py` (`Solution.from_config_file`). Never provision unrequested IAM permissions, secrets, or connectors.
+- **Tenancy Isolation (`{{ tenancy_mode }}`):** Every database query must execute inside `db.tenant_scope()` (`SET LOCAL`, `FORCE ROW LEVEL SECURITY`, `NULL` tenant denied). Never bypass RLS or share S3 prefixes across tenants.
+- **AWS Bedrock Only (`{{ region }}`):** Use only AWS Bedrock models permitted by `data_residency: region_only`. Reject `global.*` and unapproved cross-region endpoints at config, synth, and runtime.
+- **ARM64 Everywhere:** Target `ARM_64` Lambda (`python3.14`), Graviton RDS PostgreSQL `18.3-R2`, and wheel-only packaging (`uv --python-platform aarch64-manylinux_2_28 --only-binary :all:`). Never use Docker bundling during `cdk synth`.
+- **Bounded Workflows:** All Step Functions tasks must use `StepEnvelope[T]` with `@step(...)` hop, loop, budget, and deadline circuit breakers.
+- **Auth & HITL:** Fail closed on missing or invalid JWT role claims. Enforce segregation of duties (`proposer != approver`) on all human review decisions.
+{% if enable_sap %}- **SAP ERP Connector (`{{ sap_kind }}`):** Keep `write_mode: {{ sap_write_mode }}` and idempotency key `document_id`. Never post unapproved documents to ERP.
+{% endif %}
+## 2. Verification Gate
+- Before opening or updating a pull request, run `onech aiapps gate --mode pr` (must pass offline with zero AWS credentials and zero Bedrock calls).
+- Keep `evals/starter.golden.yaml` strictly synthetic — never commit customer documents, credentials, or PII.
+- Verify `wc -c AGENTS.md` remains `<= 8192`.

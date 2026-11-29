@@ -1,0 +1,38 @@
+# {{ customer }} — Document AI & ERP Workflow
+
+Generated from the `doc-ai-erp` Copier template.
+
+## Architecture Overview
+
+- **Region & Residency:** `{{ region }}` (`in_region` AWS Bedrock inference, `anthropic.claude-sonnet-5`).
+- **Profile:** `{{ profile }}`
+- **Tenancy Mode:** `{{ tenancy_mode }}` (`FORCE ROW LEVEL SECURITY` via `db.tenant_scope()`).
+- **Compute & Database:** ARM64 AWS Lambda (`python3.14`), Graviton RDS PostgreSQL `18.3-R2`, Step Functions bounded workflow (`StepEnvelope[T]`).
+- **Authentication:** Amazon Cognito (`cognito_native`) with fail-closed RBAC.
+- **Human-in-the-Loop (HITL):** Mandatory human review with segregation of duties (`proposer != approver`).
+{% if enable_sap %}- **ERP Integration:** SAP `{{ sap_kind }}` (`write_mode: {{ sap_write_mode }}`, idempotency key `document_id`).
+{% else %}- **ERP Integration:** Not enabled (no SAP resources or dependencies provisioned).
+{% endif %}
+## Project Structure
+
+- `onech.yaml` — Declarative solution configuration.
+- `app/handler.py` — API Gateway REST Lambda handler and bounded document extraction step.
+- `infra/app.py` — AWS CDK entrypoint synthesizing the stack from `onech.yaml`.
+- `evals/starter.golden.yaml` — Synthetic starter evaluation set (zero production data or PII).
+- `.github/workflows/ci.yml` — Offline PR verification gate (`onech aiapps gate --mode pr`).
+
+## Local Verification
+
+Run the offline quality gate before opening a pull request (zero AWS credentials required):
+
+```bash
+onech aiapps gate --mode pr
+```
+
+## Infrastructure Synthesis
+
+Synthesize CloudFormation templates locally without Docker bundling:
+
+```bash
+cdk synth --app "python3 infra/app.py"
+```
