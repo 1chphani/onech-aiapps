@@ -1,0 +1,124 @@
+/* ========================================================================== */
+/* 1CLOUDHUB HEXEL BEVELED DESIGN SYSTEM · CANONICAL CSS TOKENS               */
+/* Source of truth: docs/ux-spec.md & design/tokens.json                      */
+/* Do NOT hardcode hex colors or rounded-* border-radius on Hexel surfaces.   */
+/* ========================================================================== */
+
+:root {
+  --ds-canvas: #F4F7F8;
+  --ds-surface: #FFFFFF;
+  --ds-subtle: #EDF3F6;
+  --ds-hairline: #C8D6DE;
+  --ds-control-bd: #88A0B0;
+  --ds-ink: #0E1D2D;
+  --ds-ink-muted: #465B6F;
+  --ds-ink-faint: #586F85;
+
+  --ds-primary: #004258;
+  --ds-primary-hv: #00587A;
+  --ds-primary-fg: #FFFFFF;
+  --ds-accent: #5ECAE8;
+
+  --ds-sky-bg: #E5F4FA;    --ds-sky-fg: #00587A;    --ds-sky-bd: #9CD5EB;
+  --ds-mint-bg: #E6F7F1;   --ds-mint-fg: #0D6449;   --ds-mint-bd: #9ADCC5;
+  --ds-orange-bg: #FEF1E6; --ds-orange-fg: #A14100; --ds-orange-bd: #F7BE8B;
+  --ds-rose-bg: #FDEEEF;   --ds-rose-fg: #A61B2B;   --ds-rose-bd: #F2B5BE;
+
+  --ds-scrim: rgba(1, 10, 20, 0.54);
+  --ds-focus-fade-opacity: 0.48;
+  --ds-focus-fade-hover: 0.68;
+}
+
+[data-theme="dark"] {
+  --ds-canvas: #08111D;
+  --ds-surface: #0F1D2E;
+  --ds-subtle: #16283E;
+  --ds-hairline: #233852;
+  --ds-control-bd: #506F8F;
+  --ds-ink: #EDF5FA;
+  --ds-ink-muted: #AFC3D6;
+  --ds-ink-faint: #8FA9C2;
+
+  --ds-primary: #5ECAE8;
+  --ds-primary-hv: #7FD7F0;
+  --ds-primary-fg: #031522;
+  --ds-accent: #00303F;
+
+  --ds-sky-bg: #0D2D40;    --ds-sky-fg: #9DE3F7;    --ds-sky-bd: #246888;
+  --ds-mint-bg: #0B2D25;   --ds-mint-fg: #82E0BE;   --ds-mint-bd: #1C6652;
+  --ds-orange-bg: #361C0A; --ds-orange-fg: #FDBB84; --ds-orange-bd: #8A4A1C;
+  --ds-rose-bg: #3B1219;   --ds-rose-fg: #FCA5B0;   --ds-rose-bd: #8C2D3D;
+}
+
+/* Hexel Beveled Geometry Engine (unbreakable 1px diagonal hairlines via ::after) */
+.sh-card, .sh-subtle, .sh-bevel, .sh-btn-outline, .sh-badge, .sh-chip {
+  position: relative;
+  border-radius: 0 !important;
+  border: 1px solid var(--bd, var(--ds-hairline));
+  clip-path: polygon(
+    var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+    100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+    calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+    0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+  );
+}
+.sh-card::after, .sh-subtle::after, .sh-bevel::after, .sh-btn-outline::after, .sh-badge::after, .sh-chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 5;
+  background-image:
+    linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+    linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+    linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+    linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+}
+
+/* Primary CTA: Exact 2-corner asymmetric 8px bevel + 3px left accent bar */
+.sh-btn-primary {
+  background-color: var(--ds-primary);
+  color: var(--ds-primary-fg);
+  border: 1px solid var(--ds-primary);
+  border-radius: 0 !important;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ds-accent);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+
+/* Workman's Desk Notice (straight left edge + 3.5px semantic rail + 7px top-right bevel) */
+.sh-notice {
+  --b: 7px;
+  --bd: var(--ds-hairline);
+  position: relative;
+  border-radius: 0 !important;
+  border: 1px solid var(--bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+  clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+}
+.sh-notice::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 5;
+  background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+}
+
+/* User Focus through Fade (Non-blocking drawers & embedded assistants) */
+.host-faded {
+  opacity: var(--ds-focus-fade-opacity);
+  filter: saturate(0.82);
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+.host-faded:hover { opacity: var(--ds-focus-fade-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech · End-to-end 5-surface user journey</title>
+  <style>
+    /* ===================================================================== */
+    /* 1CLOUDHUB HEXEL DESIGN SYSTEM · END-TO-END 5-SURFACE USER JOURNEY     */
+    /* 100% Self-Contained CSS (Zero external CDN dependencies)              */
+    /* ===================================================================== */
+    :root {
+      --ds-canvas: #F4F7F8; --ds-surface: #FFFFFF; --ds-subtle: #EDF3F6;
+      --ds-hairline: #C8D6DE; --ds-control-bd: #88A0B0;
+      --ds-ink: #0E1D2D; --ds-ink-muted: #465B6F; --ds-ink-faint: #586F85;
+      --ds-primary: #004258; --ds-primary-hv: #00587A; --ds-primary-fg: #FFFFFF;
+      --ds-accent: #5ECAE8;
+      --ds-sky-bg: #E5F4FA; --ds-sky-fg: #00587A; --ds-sky-bd: #9CD5EB;
+      --ds-mint-bg: #E6F7F1; --ds-mint-fg: #0D6449; --ds-mint-bd: #9ADCC5;
+      --ds-orange-bg: #FEF1E6; --ds-orange-fg: #A14100; --ds-orange-bd: #F7BE8B;
+      --ds-term-bg: #08111D; --ds-term-fg: #E6F1F8; --ds-term-muted: #8FA9C2;
+    }
+    [data-theme="dark"] {
+      --ds-canvas: #08111D; --ds-surface: #0F1D2E; --ds-subtle: #16283E;
+      --ds-hairline: #233852; --ds-control-bd: #506F8F;
+      --ds-ink: #EDF5FA; --ds-ink-muted: #AFC3D6; --ds-ink-faint: #8FA9C2;
+      --ds-primary: #5ECAE8; --ds-primary-hv: #7FD7F0; --ds-primary-fg: #031522;
+      --ds-accent: #00303F;
+      --ds-sky-bg: #0D2D40; --ds-sky-fg: #9DE3F7; --ds-sky-bd: #246888;
+      --ds-mint-bg: #0B2D25; --ds-mint-fg: #82E0BE; --ds-mint-bd: #1C6652;
+      --ds-orange-bg: #361C0A; --ds-orange-fg: #FDBB84; --ds-orange-bd: #8A4A1C;
+      --ds-term-bg: #040B14; --ds-term-fg: #EDF5FA; --ds-term-muted: #7C98B4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-size: 15px; line-height: 1.5;
+      background: var(--ds-canvas); color: var(--ds-ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .muted { color: var(--ds-ink-muted); }
+    .faint { color: var(--ds-ink-faint); }
+
+    /* Hexel Beveled Geometry Engine */
+    .sh-card, .sh-subtle, .sh-btn-outline, .sh-badge, .sh-chip, .sh-tabs, .sh-tab.active {
+      position: relative; border-radius: 0 !important; border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after, .sh-btn-outline::after, .sh-badge::after, .sh-chip::after, .sh-tabs::after, .sh-tab.active::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-card   { --b: 8px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+    .sh-tabs   { --b: 5px; display: inline-flex; padding: 3px; background: var(--ds-subtle); gap: 2px; }
+    .sh-tab    { padding: 5px 12px; font-size: 12px; font-weight: 500; font-family: inherit; color: var(--ds-ink-muted); background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+    .sh-tab.active { --b: 4px; background: var(--ds-surface); color: var(--ds-ink); font-weight: 600; }
+
+    .sh-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 14px; font-size: 12.5px; font-weight: 500; font-family: inherit;
+      cursor: pointer; white-space: nowrap;
+    }
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-outline { --b: 5px; --bd: var(--ds-control-bd); background: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background: var(--ds-subtle); }
+
+    .sh-badge { --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .sh-chip  { --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; font-size: 11px; font-weight: 500; font-family: inherit; background: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer; }
+    .sh-chip.on { --bd: var(--ds-primary); background: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; }
+    .hex-pip { display: inline-block; width: 6px; height: 6px; background: currentColor; flex-shrink: 0; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+
+    /* Workman's Desk Notice */
+    .sh-notice {
+      --b: 7px; --bd: var(--ds-hairline); position: relative; border-radius: 0 !important;
+      border: 1px solid var(--bd); background: var(--ds-surface); color: var(--ds-ink);
+      padding: 12px 15px; box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+    }
+    .sh-notice::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5; background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)); }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-info { --rail: var(--ds-primary);   --bd: var(--ds-sky-bd); }
+
+    /* Header */
+    .top-hdr {
+      position: sticky; top: 0; z-index: 30; padding: 12px 24px;
+      background: var(--ds-surface); border-bottom: 1px solid var(--ds-hairline);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hdr-brand { display: flex; align-items: center; gap: 10px; }
+    .hdr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    /* Main Container */
+    .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* 5-Stage Lifecycle Rail */
+    .stage-rail {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; position: relative;
+    }
+    @media (max-width: 960px) { .stage-rail { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .stage-rail { grid-template-columns: 1fr; } }
+
+    .stage-node {
+      text-align: left; padding: 14px; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; gap: 6px; transition: background-color 140ms ease;
+    }
+    .stage-node:hover { background: var(--ds-subtle); }
+    .stage-node.active {
+      --bd: var(--ds-primary); background: var(--ds-sky-bg);
+      box-shadow: inset 3.5px 0 0 var(--ds-primary);
+    }
+    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .stage-num {
+      width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace;
+      background: var(--ds-subtle); color: var(--ds-ink-muted);
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+    .stage-node.active .stage-num { background: var(--ds-primary); color: var(--ds-primary-fg); }
+    .stage-time { font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--ds-ink-faint); text-transform: uppercase; }
+    .stage-name { font-size: 13.5px; font-weight: 700; color: var(--ds-ink); }
+    .stage-role { font-size: 11.5px; color: var(--ds-ink-muted); }
+
+    /* Detail Split Panel */
+    .detail-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+    .panel-hdr {
+      padding: 12px 16px; background: var(--ds-subtle); border-bottom: 1px solid var(--ds-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .panel-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .kicker { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-ink-faint); margin-bottom: 4px; }
+
+    /* CLI Terminal Block (Surface 5) */
+    .term-box {
+      background: var(--ds-term-bg); color: var(--ds-term-fg); padding: 14px 16px;
+      font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--ds-hairline);
+    }
+    .term-prompt { color: #5ECAE8; font-weight: 700; }
+    .term-ok     { color: #82E0BE; }
+    .term-warn   { color: #FDBB84; }
+    .term-dim    { color: var(--ds-term-muted); }
+
+    /* Matrix Table */
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .matrix-table th {
+      padding: 10px 14px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ds-ink-muted); background: var(--ds-subtle); border-bottom: 1px solid var(--ds-hairline);
+    }
+    .matrix-table td { padding: 12px 14px; border-bottom: 1px solid var(--ds-hairline); vertical-align: top; }
+  </style>
+</head>
+<body>
+
+  <header class="top-hdr">
+    <div class="hdr-brand">
+      <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+        <circle cx="15" cy="15" r="2.6" fill="#5ECAE8"/>
+        <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+      </svg>
+      <div>
+        <div style="font-size:14.5px;font-weight:700;letter-spacing:-0.01em;">onech · End-to-end 5-surface user journey</div>
+        <div style="font-size:11.5px;color:var(--ds-ink-faint);">ACME Bank (SG) · From Day-0 discovery to production operations &amp; continuous calibration</div>
+      </div>
+    </div>
+
+    <div class="hdr-controls">
+      <div class="sh-tabs" role="tablist">
+        <button id="tab-walk" type="button" onclick="setMode('walk')" class="sh-tab active">Interactive walkthrough</button>
+        <button id="tab-matrix" type="button" onclick="setMode('matrix')" class="sh-tab">All 5 surfaces at a glance</button>
+      </div>
+      <button type="button" onclick="toggleTheme()" class="sh-btn sh-btn-outline" style="height:32px;font-size:12px;">Toggle dark mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Closed-Loop Context Banner -->
+    <div class="sh-notice sh-notice-info" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="font-size:12.5px;">
+        <strong>One continuous loop, zero data lock-in:</strong> Ground-truth samples from <strong>onech Blueprint</strong> deploy via <strong>onech CLI</strong> into the customer’s AWS account, power <strong>onech Desk</strong> &amp; <strong>onech Assist</strong>, and feed human overrides back into <strong>onech Studio</strong>.
+      </div>
+      <span class="mono" style="font-size:11px;color:var(--ds-sky-fg);white-space:nowrap;">Singapore (ap-southeast-1)</span>
+    </div>
+
+    <!-- MODE A: INTERACTIVE 5-STAGE WALKTHROUGH -->
+    <section id="mode-walk" style="display:flex;flex-direction:column;gap:18px;">
+      <!-- 5-Stage Horizontal Lifecycle Rail -->
+      <div class="stage-rail" role="tablist" aria-label="5-surface journey stages">
+        <button type="button" class="stage-node sh-card active" onclick="selectStage(0, this)">
+          <div class="stage-top"><span class="stage-num">1</span><span class="stage-time">Day 0 · Presales</span></div>
+          <div class="stage-name">onech Blueprint</div>
+          <div class="stage-role">Discovery, Cloud readiness &amp; Sign-off</div>
+        </button>
+
+        <button type="button" class="stage-node sh-card" onclick="selectStage(1, this)">
+          <div class="stage-top"><span class="stage-num">2</span><span class="stage-time">Week 1 · Build</span></div>
+          <div class="stage-name">onech CLI</div>
+          <div class="stage-role">Compose, verify &amp; deploy to AWS</div>
+        </button>
+
+        <button type="button" class="stage-node sh-card" onclick="selectStage(2, this)">
+          <div class="stage-top"><span class="stage-num">3</span><span class="stage-time">Day 1 · Ops</span></div>
+          <div class="stage-name">onech Desk</div>
+          <div class="stage-role">Split-screen HITL &amp; source proof</div>
+        </button>
+
+        <button type="button" class="stage-node sh-card" onclick="selectStage(3, this)">
+          <div class="stage-top"><span class="stage-num">4</span><span class="stage-time">Frontline</span></div>
+          <div class="stage-name">onech Assist</div>
+          <div class="stage-role">Embedded chat &amp; System-1 actions</div>
+        </button>
+
+        <button type="button" class="stage-node sh-card" onclick="selectStage(4, this)">
+          <div class="stage-top"><span class="stage-num">5</span><span class="stage-time">Continuous</span></div>
+          <div class="stage-name">onech Studio</div>
+          <div class="stage-role">SME calibration &amp; Git PR loop</div>
+        </button>
+      </div>
+
+      <!-- Active Stage Deep Dive -->
+      <div class="detail-grid">
+        <!-- Left: Story, Actions & Handoff -->
+        <div class="sh-card" style="overflow:hidden;">
+          <div class="panel-hdr">
+            <div>
+              <div id="st-title" style="font-size:15px;font-weight:700;"></div>
+              <div id="st-persona" style="font-size:12px;color:var(--ds-ink-muted);margin-top:2px;"></div>
+            </div>
+            <span id="st-surface-badge" class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd);"></span>
+          </div>
+          <div class="panel-body">
+            <div>
+              <div class="kicker">What happens in this stage</div>
+              <p id="st-desc" style="margin:0;font-size:13.5px;color:var(--ds-ink-muted);"></p>
+            </div>
+
+            <div>
+              <div class="kicker">Key user actions &amp; UX guarantees</div>
+              <ul id="st-bullets" style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ds-ink-muted);display:flex;flex-direction:column;gap:6px;"></ul>
+            </div>
+
+            <div class="sh-notice sh-notice-ok">
+              <div style="font-size:12px;">
+                <div style="font-weight:700;margin-bottom:2px;">Handoff artifact → Next stage</div>
+                <div id="st-handoff" class="muted"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--ds-hairline);">
+              <button type="button" onclick="stepStage(-1)" class="sh-btn sh-btn-outline">← Previous stage</button>
+              <button type="button" onclick="stepStage(1)" class="sh-btn sh-btn-primary">Next stage →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Concrete Artifact / Live CLI / Visual Snapshot -->
+        <div class="sh-card" style="overflow:hidden;">
+          <div class="panel-hdr">
+            <span id="st-right-title" style="font-size:13px;font-weight:700;"></span>
+            <span id="st-right-tag" class="mono faint" style="font-size:11px;"></span>
+          </div>
+          <div id="st-right-body" class="panel-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE B: ALL 5 SURFACES AT A GLANCE -->
+    <section id="mode-matrix" class="hidden sh-card" style="overflow-x:auto;">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th>Stage &amp; Surface</th>
+            <th>Primary Users</th>
+            <th>Core Job-to-be-Done</th>
+            <th>Artifact Handed Off</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. onech Blueprint</strong><div class="faint mono" style="font-size:11px;">Surface 1 · Day 0</div></td>
+            <td>Customer Architect, NetOps, 1CloudHub SA</td>
+            <td>Plain-English discovery, sample uploads, ground-truth Q&amp;A, Cloud readiness (existing vs. new AWS account + Reselling Partner), prerequisites, monthly estimate sign-off, workspace invites &amp; email alerts.</td>
+            <td class="mono" style="font-size:11.5px;">requirements.yaml<br/>onech.state/1<br/>golden_evals.json</td>
+          </tr>
+          <tr>
+            <td><strong>2. onech CLI</strong><div class="faint mono" style="font-size:11px;">Surface 5 · Week 1 &amp; CI/CD</div></td>
+            <td>1CloudHub &amp; Customer Cloud Engineers</td>
+            <td>Deterministic composition, preflight checks (<code class="mono">onech doctor</code>), exit codes (<code class="mono">0</code>/<code class="mono">10</code>/<code class="mono">11</code>), and deployment directly into the customer’s AWS account (<code class="mono">ap-southeast-1</code>).</td>
+            <td class="mono" style="font-size:11.5px;">Live AWS stack (v1.0)<br/>Bedrock + PrivateLink</td>
+          </tr>
+          <tr>
+            <td><strong>3. onech Desk</strong><div class="faint mono" style="font-size:11px;">Surface 2 · Day 1 Ops</div></td>
+            <td>AP Reviewers, Compliance &amp; Ops Leads</td>
+            <td>System-1 fast semantic queue filtering (~15ms), split-screen HITL with <strong>low-confidence-only bounding boxes / audio waveform jump</strong>, quorum checks, extensible hold reasons, and idempotent SAP writes.</td>
+            <td class="mono" style="font-size:11.5px;">SAP S/4HANA postings<br/>Audit trail + overrides</td>
+          </tr>
+          <tr>
+            <td><strong>4. onech Assist</strong><div class="faint mono" style="font-size:11px;">Surface 3 · Frontline</div></td>
+            <td>Customer Employees / End-Users</td>
+            <td>White-labeled embedded drawer (with host focus fade), System-1 instant Action Cards (~14ms), grounded Bedrock Claude RAG with clickable inline citation source proofs, and multi-select answer flagging.</td>
+            <td class="mono" style="font-size:11.5px;">Instant SAP lookups<br/>Flagged eval feedback</td>
+          </tr>
+          <tr>
+            <td><strong>5. onech Studio</strong><div class="faint mono" style="font-size:11px;">Surface 4 · Continuous</div></td>
+            <td>Business SMEs &amp; Ops Leads</td>
+            <td>Draft-only prompt, confidence threshold, and guardrail calibration against golden evals — strictly no direct Publish button; exports reviewed Git pull requests back to <strong>onech CLI</strong> CI/CD.</td>
+            <td class="mono" style="font-size:11.5px;">Git PR (policy.yaml)<br/>→ onech eval --gate</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const stages = [
+      {
+        title: '1. onech Blueprint · Discovery to signed-off estimate',
+        persona: 'Priya Nair (Customer Architect) · Wei Lin Tan (NetOps) · Phani R. (1CloudHub SA)',
+        badge: 'Surface 1 · Web / Offline',
+        desc: 'Instead of weeks of slide decks and technical questionnaires, the customer describes their workflow in plain English, uploads redacted sample invoices, adds ground-truth Q&A for evaluations, confirms Cloud readiness (existing vs. new AWS account + Reselling Partner), and invites colleagues to sign off prerequisites.',
+        bullets: [
+          'Hexel System-1 surfaces only relevant discovery cards as the customer types (~16ms).',
+          '1CloudHub Staff see the live Hexel Technical Translation drawer (requirements.yaml + onech.state/1) without cluttering the customer canvas.',
+          'Transactional notification emails (Outlook/Gmail safe) keep invited approvers aligned with zero sample data in email bodies.'
+        ],
+        handoff: 'Signed-off requirements.yaml, onech.state/1, Cloud readiness plan, and 18 ground-truth evaluation cases handed directly to onech CLI.',
+        rightTitle: 'ACME Bank (SG) · Signed-off Blueprint Pack',
+        rightTag: 'bp_2026_1128_sg',
+        rightHtml: `
+          <div class="sh-subtle" style="padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span class="faint">Workflow</span><strong>AP invoice automation (EN, TH, MS)</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="faint">Cloud readiness</span><strong>Existing AWS · 1CH Reselling Partner</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="faint">Samples &amp; evals</span><strong class="mono">12 PDFs · 18 ground-truth Q&amp;A</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span class="faint">Monthly estimate</span><strong class="mono">$1,840.00 USD / mo (ap-southeast-1)</strong></div>
+          </div>
+          <div class="sh-notice sh-notice-ok" style="font-size:12px;">
+            <strong>Verified · Locked at 16:42 SGT</strong><br/>
+            <span class="muted">Zero open prerequisites. Ready for deterministic CLI composition.</span>
+          </div>`
+      },
+      {
+        title: '2. onech CLI · Deterministic build, verify & deploy',
+        persona: '1CloudHub Delivery Engineer & Customer Platform Team',
+        badge: 'Surface 5 · CLI (onech)',
+        desc: 'The signed-off blueprint is compiled deterministically with the onech CLI. No hidden SaaS control plane: all AWS Bedrock models, PrivateLink endpoints, and storage deploy directly into ACME Bank’s Singapore AWS account.',
+        bullets: [
+          'Deterministic exit codes: 0 (Ready), 10 (Spec conflict), 11 (Open prerequisite blockers).',
+          'Canonical --json output (onech.state/1) plugs straight into GitHub Actions / GitLab CI.',
+          'Runs the initial 18-case golden evaluation gate before opening production traffic.'
+        ],
+        handoff: 'Live production stack (v1.0) running inside ACME Bank’s ap-southeast-1 AWS account — powering onech Desk and onech Assist.',
+        rightTitle: 'Surface 5 · Interactive CLI output',
+        rightTag: 'onech v1.2.0',
+        rightHtml: `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" onclick="showCli('compose', this)" class="cli-tab sh-chip on">onech compose</button>
+            <button type="button" onclick="showCli('doctor', this)" class="cli-tab sh-chip">onech doctor</button>
+            <button type="button" onclick="showCli('eval', this)" class="cli-tab sh-chip">onech eval --gate</button>
+          </div>
+          <pre id="cli-screen" class="term-box mono"></pre>`
+      },
+      {
+        title: '3. onech Desk · High-speed HITL operations with visual proof',
+        persona: 'Amanda Lim (AP & Compliance Reviewer)',
+        badge: 'Surface 2 · Ops Console',
+        desc: '93% of invoices auto-post cleanly to SAP S/4HANA. For the 7% low-confidence edge cases (or flagged compliance calls), onech Desk opens a 3-column split-screen workbench with low-confidence-only amber bounding boxes (or 1-click audio segment jump) so reviewers confirm or hold in seconds.',
+        bullets: [
+          'System-1 semantic queue filter narrows open records in ~15ms without an LLM loop.',
+          'Source-Proof Grounding: only low-confidence fields are boxed in amber by default; optional Show high-confidence toggle reveals emerald boxes.',
+          'Zero-mouse triage (j/k move, a approve, r hold with extensible multi-select reasons) + quorum enforcement (> SGD 10,000).'
+        ],
+        handoff: 'Idempotent SAP postings, immutable audit trail, and real human overrides automatically captured as candidate eval cases for onech Studio.',
+        rightTitle: 'Live operations snapshot (Today)',
+        rightTag: 'SAP S/4HANA · Online',
+        rightHtml: `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="sh-subtle" style="padding:11px;"><div class="faint" style="font-size:11px;">Auto-post rate</div><div class="mono" style="font-size:20px;font-weight:700;color:var(--ds-mint-fg);">93.3%</div><div class="faint" style="font-size:11px;">42 of 45 today</div></div>
+            <div class="sh-subtle" style="padding:11px;"><div class="faint" style="font-size:11px;">Avg review time</div><div class="mono" style="font-size:20px;font-weight:700;color:var(--ds-sky-fg);">14 sec</div><div class="faint" style="font-size:11px;">via bounding-box proof</div></div>
+          </div>
+          <div class="sh-subtle" style="padding:12px;font-size:12px;">
+            <strong>Human override captured:</strong> <code class="mono">INV-20931</code> line-sum mismatch (SGD 12,840 → 12,800) &amp; <code class="mono">INV-20932</code> Thai VAT V7 confirmation queued for golden eval suite.
+          </div>`
+      },
+      {
+        title: '4. onech Assist · White-labeled embedded employee assistant',
+        persona: 'Wei Lin Tan & Frontline Bank Staff',
+        badge: 'Surface 3 · Embedded Widget',
+        desc: 'Embedded directly inside ACME Bank’s intranet portal (with subtle focus fade on the host app while open), employees get instant SAP lookups via System-1 Action Cards (~14ms) and grounded Bedrock Claude policy answers with clickable inline citation proofs.',
+        bullets: [
+          'Customer white-labeled header (ACME Bank Assistant) with Singapore data residency badge.',
+          'System-1 "Autocomplete for Actions" skips slow LLMs for structured lookups and waiver requests.',
+          'Employees can flag imperfect answers via extensible multi-select feedback — feeding straight into onech Studio.'
+        ],
+        handoff: 'Drafted supervisor approvals routed to onech Desk + flagged policy answers routed to onech Studio for SME calibration.',
+        rightTitle: 'Employee interaction trace',
+        rightTag: 'Hexel System-1 + RAG',
+        rightHtml: `
+          <div class="sh-subtle" style="padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+            <div><span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd);">System-1 · 14ms</span> <strong>"check invoice PO-450019283"</strong> → Instant SAP lookup card</div>
+            <div style="border-top:1px solid var(--ds-hairline);padding-top:8px;"><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd);">RAG · 1.1s</span> <strong>"wire fee waiver threshold?"</strong> → SGD 250.00 + highlighted PDF citation</div>
+          </div>`
+      },
+      {
+        title: '5. onech Studio · Draft-only SME calibration & Git PR loop',
+        persona: 'Priya Nair (AP Operations Lead / Business SME)',
+        badge: 'Surface 4 · Calibration Sandbox',
+        desc: 'Using real overrides from onech Desk and flagged answers from onech Assist, the business SME tunes extraction instructions, adjusts the auto-post confidence threshold (0.90), and adds guardrails — seeing live accuracy & cost impact before exporting a Git pull request.',
+        bullets: [
+          'Strictly draft-only (zero direct Publish-to-Prod button) to satisfy MAS TRM change governance.',
+          'Live threshold simulator projects auto-post % vs. onech Desk review volume before any change merges.',
+          'Exporting a Git PR automatically triggers onech eval --gate (Surface 5 CLI) to promote v1.5 safely.'
+        ],
+        handoff: 'Git PR #43 (policy.yaml + prompt.md) → triggers onech CLI CI/CD eval gate → closes the loop into Prod v1.5!',
+        rightTitle: 'Continuous improvement loop',
+        rightTag: 'Draft v1.5 → PR #43',
+        rightHtml: `
+          <div class="sh-subtle" style="padding:12px;display:flex;flex-direction:column;gap:6px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span>Golden eval accuracy</span><strong class="mono" style="color:var(--ds-mint-fg);">96.8% → 98.2% (+1.4%)</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Regressions</span><strong class="mono">0 of 18 cases</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Governance path</span><strong class="mono">Git PR #43 → onech eval --gate</strong></div>
+          </div>
+          <div class="sh-notice sh-notice-info" style="font-size:12px;">
+            <strong>Loop complete:</strong> Merging PR #43 updates both <strong>onech Desk</strong> and <strong>onech Assist</strong> with zero downtime.
+          </div>`
+      }
+    ];
+
+    const cliOutputs = {
+      compose: `<span class="term-prompt">$ onech compose --spec requirements.yaml --region ap-southeast-1</span>
+<span class="term-dim">Resolving recipes: doc-ai-erp, sap-privatelink, hitl-quorum...</span>
+<span class="term-ok">✓ Data residency verified: ap-southeast-1 (strict_sg)</span>
+<span class="term-ok">✓ Bedrock models locked: claude-sonnet-sg, claude-haiku-sg</span>
+<span class="term-ok">✓ Generated infra/terraform + onech.state/1 (Exit 0 · Ready)</span>`,
+      doctor: `<span class="term-prompt">$ onech doctor --account 481209341220</span>
+<span class="term-ok">✓ IAM read-only probe succeeded (Singapore)</span>
+<span class="term-ok">✓ Amazon Bedrock model access enabled (ap-southeast-1)</span>
+<span class="term-ok">✓ VPC PrivateLink route to SAP S/4HANA reachable (18ms)</span>
+<span class="term-ok">Exit 0 · All preflight checks passed</span>`,
+      eval: `<span class="term-prompt">$ onech eval --suite golden_evals.json --gate</span>
+<span class="term-dim">Running 18 ground-truth cases against Draft v1.5...</span>
+<span class="term-ok">✓ Accuracy: 98.2% (threshold >= 95.0%) · +1.4% vs prod v1.4</span>
+<span class="term-ok">✓ Regressions: 0 · PII leaks: 0 · Avg cost: $0.094/doc</span>
+<span class="term-ok">Exit 0 · Ready to merge PR #43</span>`
+    };
+
+    let curStage = 0;
+
+    window.selectStage = function(idx, btn) {
+      curStage = idx;
+      document.querySelectorAll('.stage-node').forEach((n, i) => n.classList.toggle('active', i === idx));
+      const s = stages[idx];
+      document.getElementById('st-title').textContent = s.title;
+      document.getElementById('st-persona').textContent = s.persona;
+      document.getElementById('st-surface-badge').textContent = s.badge;
+      document.getElementById('st-desc').textContent = s.desc;
+      document.getElementById('st-bullets').innerHTML = s.bullets.map(b => `<li>${b}</li>`).join('');
+      document.getElementById('st-handoff').textContent = s.handoff;
+      document.getElementById('st-right-title').textContent = s.rightTitle;
+      document.getElementById('st-right-tag').textContent = s.rightTag;
+      document.getElementById('st-right-body').innerHTML = s.rightHtml;
+      if (idx === 1) showCli('compose', document.querySelector('.cli-tab'));
+    };
+
+    window.showCli = function(cmd, btn) {
+      document.querySelectorAll('.cli-tab').forEach(b => b.classList.toggle('on', b === btn));
+      const el = document.getElementById('cli-screen');
+      if (el) el.innerHTML = cliOutputs[cmd];
+    };
+
+    window.stepStage = function(delta) {
+      const next = (curStage + delta + stages.length) % stages.length;
+      selectStage(next);
+    };
+
+    window.setMode = function(m) {
+      document.getElementById('tab-walk').classList.toggle('active', m === 'walk');
+      document.getElementById('tab-matrix').classList.toggle('active', m === 'matrix');
+      document.getElementById('mode-walk').classList.toggle('hidden', m !== 'walk');
+      document.getElementById('mode-matrix').classList.toggle('hidden', m !== 'matrix');
+    };
+
+    window.toggleTheme = function() {
+      const cur = document.documentElement.dataset.theme;
+      document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+    };
+
+    selectStage(0);
+  </script>
+</body>
+</html>
