@@ -1,0 +1,298 @@
+@import "../../../../design/tokens.css";
+
+:root,
+[data-theme="dark"] {
+  --ds-warning-bg: var(--ds-orange-bg);
+  --ds-warning-fg: var(--ds-orange-fg);
+  --ds-warning-bd: var(--ds-orange-bd);
+}
+
+.ui-shell {
+  min-height: 100vh;
+  background-color: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+}
+
+.ui-header {
+  background-color: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.ui-surface {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+}
+
+.ui-subtle {
+  background-color: var(--ds-subtle);
+  color: var(--ds-ink);
+}
+
+.ui-muted {
+  color: var(--ds-ink-muted);
+}
+
+.ui-faint {
+  color: var(--ds-ink-faint);
+}
+
+.ui-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-ink-faint);
+}
+
+.sh-card {
+  --b: 9px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-surface);
+  border-radius: 0;
+}
+
+.sh-subtle {
+  --b: 6px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-subtle);
+  border-radius: 0;
+}
+
+.sh-btn-outline {
+  --b: 5px;
+  --bd: var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.sh-btn-outline:hover:not(:disabled) {
+  background-color: var(--ds-subtle);
+}
+
+.sh-btn-outline:disabled,
+.sh-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.sh-btn-primary {
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 140ms ease;
+}
+
+.sh-input {
+  width: 100%;
+  border-radius: 0 !important;
+  border: 1px solid var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sh-chip {
+  --b: 5px;
+  --bd: var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sh-chip:hover,
+.sh-chip[aria-pressed="true"],
+.sh-chip[aria-selected="true"] {
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+}
+
+.sh-chip[aria-pressed="true"],
+.sh-chip[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.sh-badge {
+  --b: 5px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-subtle);
+  color: var(--ds-ink);
+  box-shadow: inset 2.5px 0 0 var(--rail, var(--ds-primary));
+  border-radius: 0;
+}
+
+.sh-badge-sky {
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+  --rail: var(--ds-sky-fg);
+}
+
+.sh-badge-mint {
+  background-color: var(--ds-mint-bg);
+  color: var(--ds-mint-fg);
+  --bd: var(--ds-mint-bd);
+  --rail: var(--ds-mint-fg);
+}
+
+.sh-badge-orange,
+.sh-badge-warning {
+  background-color: var(--ds-warning-bg);
+  color: var(--ds-warning-fg);
+  --bd: var(--ds-warning-bd);
+  --rail: var(--ds-warning-fg);
+}
+
+.sh-badge-rose {
+  background-color: var(--ds-rose-bg);
+  color: var(--ds-rose-fg);
+  --bd: var(--ds-rose-bd);
+  --rail: var(--ds-rose-fg);
+}
+
+.sh-notice-warning,
+.sh-notice-orange {
+  --rail: var(--ds-warning-fg);
+  --bd: var(--ds-warning-bd);
+  background-color: var(--ds-warning-bg);
+  color: var(--ds-warning-fg);
+}
+
+.sh-notice-mint {
+  --rail: var(--ds-mint-fg);
+  --bd: var(--ds-mint-bd);
+  background-color: var(--ds-mint-bg);
+  color: var(--ds-mint-fg);
+}
+
+.sh-notice-rose {
+  --rail: var(--ds-rose-fg);
+  --bd: var(--ds-rose-bd);
+  background-color: var(--ds-rose-bg);
+  color: var(--ds-rose-fg);
+}
+
+.sh-notice-sky {
+  --rail: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.ui-table th {
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ds-ink-faint);
+  background-color: var(--ds-subtle);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.ui-table td {
+  padding: 0.6875rem 0.75rem;
+  border-bottom: 1px solid var(--ds-hairline);
+  vertical-align: top;
+}
+
+.ui-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.ui-table tbody tr:hover {
+  background-color: var(--ds-subtle);
+}
+
+.ui-field-row {
+  border: 1px solid var(--ds-hairline);
+  border-radius: 0;
+  background-color: var(--ds-surface);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ui-field-row-active {
+  border-color: var(--ds-primary);
+  box-shadow: inset 3px 0 0 var(--ds-primary);
+}
+
+.ui-field-row-low-confidence {
+  background-color: var(--ds-warning-bg);
+  border-color: var(--ds-warning-bd);
+  box-shadow: inset 3.5px 0 0 var(--ds-warning-fg);
+}
+
+.ui-proof-canvas {
+  position: relative;
+  border: 1px solid var(--ds-hairline);
+  border-radius: 0;
+  background-color: var(--ds-canvas);
+  min-height: 15rem;
+  padding: 1.25rem;
+  overflow: hidden;
+}
+
+.ui-proof-bbox {
+  position: absolute;
+  border-radius: 0;
+  border: 2px solid var(--ds-primary);
+  background-color: var(--ds-sky-bg);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ui-proof-bbox-warning {
+  border-color: var(--ds-warning-fg);
+  background-color: var(--ds-warning-bg);
+  opacity: 0.55;
+}
+
+.ui-bar-track {
+  width: 100%;
+  height: 0.5rem;
+  background-color: var(--ds-subtle);
+  border: 1px solid var(--ds-hairline);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.ui-bar-fill {
+  height: 100%;
+  background-color: var(--ds-primary);
+  border-radius: 0;
+}
+
+.ui-bar-fill-warning {
+  background-color: var(--ds-warning-fg);
+}
+
+.ui-bar-fill-rose {
+  background-color: var(--ds-rose-fg);
+}

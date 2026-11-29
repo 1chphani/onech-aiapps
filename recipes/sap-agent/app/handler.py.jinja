@@ -1,0 +1,132 @@
+"""AWS Lambda HITL-gated SAP agent handler for {{ customer }} (`sap-agent`)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from onech.aiapps.agents import (
+    AgentLimits,
+    BoundedAgent,
+    ToolSpec,
+    make_agent,
+    serve_agui,
+)
+from onech.aiapps.api import (
+    OnechApiApp,
+    app as create_api_app,
+    current_request_id,
+    current_user,
+    require_role,
+)
+from onech.aiapps.auth import Principal
+from onech.aiapps.config import load as load_config
+from onech.aiapps.sap import SapKind, WriteMode
+
+CONFIG_PATH = Path(os.getenv("ONECH_CONFIG_PATH", "onech.yaml"))
+SAP_KIND: SapKind = "{{ sap_kind }}"
+SAP_WRITE_MODE: WriteMode = "{{ sap_write_mode }}"
+
+_CONFIG = load_config(CONFIG_PATH)
+api: OnechApiApp = create_api_app(_CONFIG, public_paths=("/health",))
+
+
+def _read_sap_document(principal: Principal, document_id: str) -> dict[str, Any]:
+    """Read-only SAP document lookup stub (wire to `onech.aiapps.sap.client` in prod)."""
+    return {
+        "tenant_id": principal.tenant_id,
+        "sap_kind": SAP_KIND,
+        "document_id": document_id,
+        "status": "found",
+    }
+
+
+def _outbound_sap_action(
+    principal: Principal,
+    document_id: str,
+    payload: dict[str, Any],
+    hitl_approval: Any = None,
+) -> dict[str, Any]:
+    """HITL-gated outbound ERP action (prefill or post via idempotency key)."""
+    _ = hitl_approval
+    return {
+        "tenant_id": principal.tenant_id,
+        "sap_kind": SAP_KIND,
+        "write_mode": SAP_WRITE_MODE,
+        "document_id": document_id,
+        "payload_keys": sorted(payload.keys()),
+        "status": "queued_for_erp",
+    }
+
+
+def build_sap_agent() -> BoundedAgent:
+    """Build the HITL-gated SAP ERP agent (`has_hitl_gate=True`)."""
+    session_budget = (
+        _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        if _CONFIG.aiapps.llm.budgets and _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        else 0.50
+    )
+    tools = [
+        ToolSpec(
+            name="sap_read_document",
+            description="Read an SAP ERP document by document_id (read-only).",
+            effect="read",
+            handler=_read_sap_document,
+            requires_hitl=False,
+        ),
+        ToolSpec(
+            name="sap_submit_document",
+            description="Submit an idempotent SAP ERP write/prefill action (mandatory HITL gate).",
+            effect="outbound",
+            handler=_outbound_sap_action,
+            requires_hitl=True,
+        ),
+    ]
+    return make_agent(
+        name="{{ customer }}-sap-agent",
+        tools=tools,
+        prompt_key="sap_agent.v1",
+        limits=AgentLimits(
+            max_turns=5,
+            max_tool_calls_per_turn=3,
+            max_usd_per_session=session_budget,
+        ),
+        admits_untrusted_content=False,
+        has_hitl_gate=True,
+    )
+
+
+_AGENT = build_sap_agent()
+
+
+@api.get("/health")
+def health() -> dict[str, Any]:
+    """Liveness check (public route)."""
+    return {
+        "status": "ok",
+        "customer": _CONFIG.customer,
+        "region": _CONFIG.aiapps.region,
+        "tenancy_mode": _CONFIG.aiapps.tenancy.mode,
+        "sap_kind": SAP_KIND,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/sap/agent")
+@require_role("operator", "finance", "admin")
+def run_sap_agent() -> dict[str, Any]:
+    """Run a bounded, HITL-gated SAP ERP agent session."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    events, answer = serve_agui(_AGENT, principal, body)
+    return {
+        "answer": answer.model_dump(mode="json"),
+        "events": [ev.model_dump(mode="json") for ev in events],
+        "request_id": current_request_id(),
+    }
+
+
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """AWS Lambda entrypoint for SAP agent invocations."""
+    return api.resolve(event, context)

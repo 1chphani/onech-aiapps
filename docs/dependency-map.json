@@ -855,7 +855,7 @@
       "gates": [
         "Per-item evidence gate (3 customer groups / TS project / signed regulated customer + legal clause sign-off)"
       ],
-      "evidence_ref": null
+      "evidence_ref": "feat/phase3-platform (code complete: P3-ONTOLOGY, reconcile, P3-MCP-HARNESS, P3-HARDENED/ByoaDataPlaneLink, R5/R6/R7 recipes, @onech/aiapps TS runtime, @onech/aiapps-cdk TS/jsii, @onech/aiapps-ui, UI-S2 apps/desk; awaiting Phase 3 business gates)"
     }
   ]
 }

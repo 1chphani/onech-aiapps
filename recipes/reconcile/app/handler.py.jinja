@@ -1,0 +1,62 @@
+"""AWS Lambda N-way reconciliation handler for {{ customer }} (`reconcile`)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from onech.aiapps.api import (
+    OnechApiApp,
+    app as create_api_app,
+    current_request_id,
+    current_user,
+    require_role,
+)
+from onech.aiapps.auth import Principal
+from onech.aiapps.config import load as load_config
+from onech.aiapps.reconcile import Reconciler, ReconcileRecord
+
+CONFIG_PATH = Path(os.getenv("ONECH_CONFIG_PATH", "onech.yaml"))
+NUMERIC_TOLERANCE: float = {{ numeric_tolerance }}
+
+_CONFIG = load_config(CONFIG_PATH)
+api: OnechApiApp = create_api_app(_CONFIG, public_paths=("/health",))
+_RECONCILER = Reconciler(numeric_tolerance=NUMERIC_TOLERANCE)
+
+
+@api.get("/health")
+def health() -> dict[str, Any]:
+    """Liveness check (public route)."""
+    return {
+        "status": "ok",
+        "customer": _CONFIG.customer,
+        "region": _CONFIG.aiapps.region,
+        "tenancy_mode": _CONFIG.aiapps.tenancy.mode,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/reconcile")
+@require_role("analyst", "operator", "admin")
+def reconcile_sources() -> dict[str, Any]:
+    """Run deterministic N-way reconciliation across submitted named sources."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    key_fields: list[str] = list(body.get("key_fields", ["invoice_number"]))
+    raw_sources: dict[str, list[dict[str, Any]]] = body.get("sources", {})
+    parsed_sources = {
+        src: [ReconcileRecord.model_validate(item) for item in records]
+        for src, records in raw_sources.items()
+    }
+    report = _RECONCILER.consolidate_n_way(parsed_sources, key_fields=key_fields)
+    return {
+        "tenant_id": principal.tenant_id,
+        "report": report,
+        "request_id": current_request_id(),
+    }
+
+
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """AWS Lambda entrypoint for N-way reconciliation invocations."""
+    return api.resolve(event, context)

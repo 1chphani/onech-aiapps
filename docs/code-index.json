@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 91,
+  "module_count": 98,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -13,6 +13,7 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/constructs.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/hardened.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
@@ -63,10 +64,16 @@
         "packages/aiapps/src/onech/aiapps/kpi/metrics.py",
         "packages/aiapps/src/onech/aiapps/llm/__init__.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/mcp/__init__.py",
+        "packages/aiapps/src/onech/aiapps/mcp/harness.py",
+        "packages/aiapps/src/onech/aiapps/ontology/__init__.py",
+        "packages/aiapps/src/onech/aiapps/ontology/store.py",
         "packages/aiapps/src/onech/aiapps/pii/__init__.py",
         "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/__init__.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/reconcile/__init__.py",
+        "packages/aiapps/src/onech/aiapps/reconcile/matcher.py",
         "packages/aiapps/src/onech/aiapps/runtime_config/__init__.py",
         "packages/aiapps/src/onech/aiapps/runtime_config/store.py",
         "packages/aiapps/src/onech/aiapps/sap/__init__.py",
@@ -4075,6 +4082,7 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/constructs.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/hardened.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
@@ -4106,8 +4114,11 @@
         "packages/aiapps/src/onech/aiapps/jobs/runner.py",
         "packages/aiapps/src/onech/aiapps/kpi/metrics.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/mcp/harness.py",
+        "packages/aiapps/src/onech/aiapps/ontology/store.py",
         "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/reconcile/matcher.py",
         "packages/aiapps/src/onech/aiapps/runtime_config/store.py",
         "packages/aiapps/src/onech/aiapps/sap/client.py",
         "packages/aiapps/src/onech/aiapps/storage/s3.py",
@@ -6131,7 +6142,8 @@
         "onech.aiapps.kpi.metrics"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/ontology/store.py"
       ],
       "symbols": []
     },
@@ -6152,7 +6164,8 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
-        "packages/aiapps/src/onech/aiapps/kpi/__init__.py"
+        "packages/aiapps/src/onech/aiapps/kpi/__init__.py",
+        "packages/aiapps/src/onech/aiapps/ontology/store.py"
       ],
       "symbols": [
         {
@@ -6866,6 +6879,442 @@
           "doc": "Functional wrapper around `LlmClient.usage`.",
           "calls": [
             "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/mcp/__init__.py",
+      "module": "onech.aiapps.mcp",
+      "line_count": 17,
+      "summary": "Bounded MCP harness for read-only `onech aiapps` CLI tools (`P3-MCP-HARNESS`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.mcp.harness"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/mcp/harness.py",
+      "module": "onech.aiapps.mcp.harness",
+      "line_count": 405,
+      "summary": "Bounded MCP tool harness backed by read-only `onech aiapps` CLI commands (`P3-MCP-HARNESS`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "pydantic",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/mcp/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "McpToolDefinition",
+          "kind": "class",
+          "start_line": 40,
+          "end_line": 79,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "MCP tool descriptor with explicit effect classification and JSON Schema inputs.",
+          "methods": [
+            {
+              "name": "_strip_required",
+              "start_line": 60,
+              "end_line": 64,
+              "args": [
+                "cls",
+                "value"
+              ]
+            },
+            {
+              "name": "to_mcp_descriptor",
+              "start_line": 66,
+              "end_line": 79,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "McpInvocationResult",
+          "kind": "class",
+          "start_line": 82,
+          "end_line": 97,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Structured tool invocation result matching `contracts/v1/cli-envelope.schema.json`.",
+          "methods": [
+            {
+              "name": "to_envelope",
+              "start_line": 95,
+              "end_line": 97,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_compute_envelope_hash",
+          "kind": "function",
+          "start_line": 100,
+          "end_line": 117,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_make_envelope",
+          "kind": "function",
+          "start_line": 120,
+          "end_line": 144,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "McpInvocationResult",
+            "_compute_envelope_hash",
+            "int",
+            "isinstance",
+            "to_dict"
+          ]
+        },
+        {
+          "name": "_default_cli_tool_definitions",
+          "kind": "function",
+          "start_line": 147,
+          "end_line": 231,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "McpToolDefinition"
+          ]
+        },
+        {
+          "name": "_make_default_handler",
+          "kind": "function",
+          "start_line": 234,
+          "end_line": 244,
+          "args": [
+            "tool"
+          ],
+          "doc": "",
+          "calls": [
+            "dict"
+          ]
+        },
+        {
+          "name": "McpHarness",
+          "kind": "class",
+          "start_line": 247,
+          "end_line": 405,
+          "bases": [],
+          "doc": "Bounded MCP tool harness with payload caps, read-only default tools, and session quotas.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 250,
+              "end_line": 279,
+              "args": []
+            },
+            {
+              "name": "max_payload_bytes",
+              "start_line": 282,
+              "end_line": 284,
+              "args": []
+            },
+            {
+              "name": "max_calls_per_session",
+              "start_line": 287,
+              "end_line": 289,
+              "args": []
+            },
+            {
+              "name": "calls_used",
+              "start_line": 292,
+              "end_line": 294,
+              "args": []
+            },
+            {
+              "name": "reset_session",
+              "start_line": 296,
+              "end_line": 298,
+              "args": []
+            },
+            {
+              "name": "register_tool",
+              "start_line": 300,
+              "end_line": 319,
+              "args": [
+                "tool",
+                "handler"
+              ]
+            },
+            {
+              "name": "list_tools",
+              "start_line": 321,
+              "end_line": 323,
+              "args": []
+            },
+            {
+              "name": "call_tool",
+              "start_line": 325,
+              "end_line": 405,
+              "args": [
+                "name",
+                "arguments"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/ontology/__init__.py",
+      "module": "onech.aiapps.ontology",
+      "line_count": 17,
+      "summary": "Tenant-scoped ontology store and drift verification (`P3-ONTOLOGY`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.ontology.store"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/ontology/store.py",
+      "module": "onech.aiapps.ontology.store",
+      "line_count": 312,
+      "summary": "Tenant-scoped ontology store, drift verification, and prompt context (`P3-ONTOLOGY`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "onech.aiapps.kpi.metrics",
+        "pathlib",
+        "pydantic",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/ontology/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "OntologyTerm",
+          "kind": "class",
+          "start_line": 25,
+          "end_line": 65,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Canonical domain term with optional synonyms and entity binding.",
+          "methods": [
+            {
+              "name": "_strip_required",
+              "start_line": 38,
+              "end_line": 42,
+              "args": [
+                "cls",
+                "value"
+              ]
+            },
+            {
+              "name": "_clean_synonyms",
+              "start_line": 46,
+              "end_line": 57,
+              "args": [
+                "cls",
+                "value"
+              ]
+            },
+            {
+              "name": "_clean_entity",
+              "start_line": 61,
+              "end_line": 65,
+              "args": [
+                "cls",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "OntologyMetric",
+          "kind": "class",
+          "start_line": 68,
+          "end_line": 90,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Named metric backed by read-only `:tenant_id`-bound SQL.",
+          "methods": [
+            {
+              "name": "_strip_text",
+              "start_line": 81,
+              "end_line": 85,
+              "args": [
+                "cls",
+                "value"
+              ]
+            },
+            {
+              "name": "_validate_sql",
+              "start_line": 89,
+              "end_line": 90,
+              "args": [
+                "cls",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "OntologyDocument",
+          "kind": "class",
+          "start_line": 93,
+          "end_line": 109,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Validated ontology document containing domain terms and tenant-safe metrics.",
+          "methods": [
+            {
+              "name": "_strip_meta",
+              "start_line": 105,
+              "end_line": 109,
+              "args": [
+                "cls",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_compute_schema_hash",
+          "kind": "function",
+          "start_line": 112,
+          "end_line": 116,
+          "args": [
+            "document"
+          ],
+          "doc": "Compute a deterministic `sha256:<hex>` digest for an `OntologyDocument`.",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "model_dump",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_normalize_hash",
+          "kind": "function",
+          "start_line": 119,
+          "end_line": 125,
+          "args": [
+            "lock_hash"
+          ],
+          "doc": "",
+          "calls": [
+            "lower",
+            "startswith",
+            "strip"
+          ]
+        },
+        {
+          "name": "OntologyStore",
+          "kind": "class",
+          "start_line": 128,
+          "end_line": 312,
+          "bases": [],
+          "doc": "In-memory validated ontology store with drift detection and tenant ACL filters.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 131,
+              "end_line": 144,
+              "args": [
+                "document"
+              ]
+            },
+            {
+              "name": "document",
+              "start_line": 147,
+              "end_line": 149,
+              "args": []
+            },
+            {
+              "name": "schema_hash",
+              "start_line": 152,
+              "end_line": 154,
+              "args": []
+            },
+            {
+              "name": "load",
+              "start_line": 157,
+              "end_line": 199,
+              "args": [
+                "cls",
+                "path_or_dict"
+              ]
+            },
+            {
+              "name": "verify_drift",
+              "start_line": 201,
+              "end_line": 213,
+              "args": [
+                "expected_lock_hash"
+              ]
+            },
+            {
+              "name": "resolve_term",
+              "start_line": 215,
+              "end_line": 222,
+              "args": [
+                "query"
+              ]
+            },
+            {
+              "name": "metric",
+              "start_line": 224,
+              "end_line": 237,
+              "args": [
+                "name"
+              ]
+            },
+            {
+              "name": "kb_filter",
+              "start_line": 239,
+              "end_line": 260,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "context_for",
+              "start_line": 262,
+              "end_line": 312,
+              "args": [
+                "domain"
+              ]
+            }
           ]
         }
       ]
@@ -7785,6 +8234,221 @@
             "all",
             "int",
             "to_dict"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/reconcile/__init__.py",
+      "module": "onech.aiapps.reconcile",
+      "line_count": 19,
+      "summary": "Exact + semantic N-way reconciliation engine (`onech.aiapps.reconcile`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.reconcile.matcher"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/reconcile/matcher.py",
+      "module": "onech.aiapps.reconcile.matcher",
+      "line_count": 372,
+      "summary": "Deterministic exact + optional semantic N-way reconciliation engine.",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "onech.aiapps.errors",
+        "pydantic",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/reconcile/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "ReconcileRecord",
+          "kind": "class",
+          "start_line": 23,
+          "end_line": 48,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Normalized record participating in 2-way or N-way reconciliation.",
+          "methods": [
+            {
+              "name": "_strip_required",
+              "start_line": 36,
+              "end_line": 40,
+              "args": [
+                "cls",
+                "value"
+              ]
+            },
+            {
+              "name": "_normalize_currency",
+              "start_line": 44,
+              "end_line": 48,
+              "args": [
+                "cls",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MatchResult",
+          "kind": "class",
+          "start_line": 51,
+          "end_line": 59,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Result of comparing two `ReconcileRecord` instances.",
+          "methods": []
+        },
+        {
+          "name": "SemanticComparator",
+          "kind": "class",
+          "start_line": 63,
+          "end_line": 66,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Offline-mockable Bedrock-backed semantic comparator callback.",
+          "methods": [
+            {
+              "name": "__call__",
+              "start_line": 66,
+              "end_line": 66,
+              "args": [
+                "left",
+                "right"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_is_number",
+          "kind": "function",
+          "start_line": 69,
+          "end_line": 70,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance"
+          ]
+        },
+        {
+          "name": "_normalize_key_value",
+          "kind": "function",
+          "start_line": 73,
+          "end_line": 80,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "_is_number",
+            "casefold",
+            "float",
+            "isinstance",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "_values_equal",
+          "kind": "function",
+          "start_line": 83,
+          "end_line": 89,
+          "args": [
+            "left",
+            "right"
+          ],
+          "doc": "",
+          "calls": [
+            "_is_number",
+            "abs",
+            "casefold",
+            "float",
+            "isinstance",
+            "round",
+            "strip"
+          ]
+        },
+        {
+          "name": "_extract_field",
+          "kind": "function",
+          "start_line": 92,
+          "end_line": 97,
+          "args": [
+            "record",
+            "field_name"
+          ],
+          "doc": "",
+          "calls": [
+            "get"
+          ]
+        },
+        {
+          "name": "_record_key",
+          "kind": "function",
+          "start_line": 100,
+          "end_line": 101,
+          "args": [
+            "record",
+            "key_fields"
+          ],
+          "doc": "",
+          "calls": [
+            "_extract_field",
+            "_normalize_key_value",
+            "tuple"
+          ]
+        },
+        {
+          "name": "Reconciler",
+          "kind": "class",
+          "start_line": 104,
+          "end_line": 372,
+          "bases": [],
+          "doc": "Exact code comparator with configurable numeric tolerance and optional semantic fallback.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 107,
+              "end_line": 128,
+              "args": []
+            },
+            {
+              "name": "numeric_tolerance",
+              "start_line": 131,
+              "end_line": 133,
+              "args": []
+            },
+            {
+              "name": "compare",
+              "start_line": 135,
+              "end_line": 208,
+              "args": [
+                "left",
+                "right"
+              ]
+            },
+            {
+              "name": "consolidate_n_way",
+              "start_line": 210,
+              "end_line": 372,
+              "args": [
+                "sources"
+              ]
+            }
           ]
         }
       ]
@@ -9194,16 +9858,18 @@
     {
       "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py",
       "module": "onech.aiapps_cdk",
-      "line_count": 38,
+      "line_count": 41,
       "summary": "1CloudHub AI apps SDK Python CDK constructs (`onech.aiapps_cdk`).",
       "imports": [
         "__future__",
         "onech.aiapps_cdk.agents_constructs",
         "onech.aiapps_cdk.constructs",
+        "onech.aiapps_cdk.hardened",
         "onech.aiapps_cdk.solution"
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/hardened.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
       ],
       "symbols": []
@@ -9407,6 +10073,7 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/hardened.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
       ],
       "symbols": [
@@ -9806,6 +10473,124 @@
               "args": [
                 "grantee"
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/hardened.py",
+      "module": "onech.aiapps_cdk.hardened",
+      "line_count": 368,
+      "summary": "Phase 3A jsii-safe CDK constructs for Hardened Overlay (`P3-HARDENED`) and BYOA Data Plane (`P3-POOLED`).",
+      "imports": [
+        "__future__",
+        "aws_cdk",
+        "cdk_nag",
+        "collections.abc",
+        "constructs",
+        "onech.aiapps.errors",
+        "onech.aiapps_cdk.constructs",
+        "re",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "HardenedOverlay",
+          "kind": "class",
+          "start_line": 34,
+          "end_line": 233,
+          "bases": [
+            "Construct"
+          ],
+          "doc": "Strict-profile security overlay: rotating CMK, encrypted S3/CloudTrail audit log bucket, and VPC endpoint helpers.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 37,
+              "end_line": 171,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            },
+            {
+              "name": "profile",
+              "start_line": 174,
+              "end_line": 176,
+              "args": []
+            },
+            {
+              "name": "kms_key",
+              "start_line": 179,
+              "end_line": 181,
+              "args": []
+            },
+            {
+              "name": "audit_bucket",
+              "start_line": 184,
+              "end_line": 186,
+              "args": []
+            },
+            {
+              "name": "trail",
+              "start_line": 189,
+              "end_line": 191,
+              "args": []
+            },
+            {
+              "name": "vpc_endpoint_security_group",
+              "start_line": 194,
+              "end_line": 196,
+              "args": []
+            },
+            {
+              "name": "build_vpc_endpoint_policy",
+              "start_line": 198,
+              "end_line": 233,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "ByoaDataPlaneLink",
+          "kind": "class",
+          "start_line": 236,
+          "end_line": 368,
+          "bases": [
+            "Construct"
+          ],
+          "doc": "Cross-account BYOA data-plane IAM role with mandatory `external_id`, tenant S3 prefix, and KMS EncryptionContext.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 239,
+              "end_line": 353,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            },
+            {
+              "name": "role",
+              "start_line": 356,
+              "end_line": 358,
+              "args": []
+            },
+            {
+              "name": "tenant_id",
+              "start_line": 361,
+              "end_line": 363,
+              "args": []
+            },
+            {
+              "name": "tenant_prefix",
+              "start_line": 366,
+              "end_line": 368,
+              "args": []
             }
           ]
         }
@@ -10465,7 +11250,7 @@
     {
       "file": "infra/app.py",
       "module": "infra.app",
-      "line_count": 75,
+      "line_count": 79,
       "summary": "CDK application entrypoint (ARM64-first, ap-southeast-1, cdk-nag gated).",
       "imports": [
         "__future__",
@@ -10490,7 +11275,7 @@
     {
       "file": "infra/stacks/app_stack.py",
       "module": "infra.stacks.app_stack",
-      "line_count": 200,
+      "line_count": 211,
       "summary": "App stack: ARM64 Lambdas (Python 3.14), HTTP API + Cognito, CloudFront + SSE Function URL.",
       "imports": [
         "__future__",
@@ -10504,7 +11289,7 @@
           "name": "AppStack",
           "kind": "class",
           "start_line": 27,
-          "end_line": 200,
+          "end_line": 211,
           "bases": [
             "cdk.Stack"
           ],
@@ -10513,7 +11298,7 @@
             {
               "name": "__init__",
               "start_line": 30,
-              "end_line": 200,
+              "end_line": 211,
               "args": [
                 "scope",
                 "construct_id"

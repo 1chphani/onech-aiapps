@@ -1,0 +1,31 @@
+{
+  "name": "@onech/aiapps",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Thin TypeScript runtime for 1CloudHub AI Apps (onech-aiapps) with strict schema validation, RLS tenant scoping, Bedrock residency guards, HITL, bounded workflows, and feedback replay.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

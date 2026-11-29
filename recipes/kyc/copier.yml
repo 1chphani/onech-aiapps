@@ -1,0 +1,55 @@
+_min_copier_version: "9.0.0"
+_answers_file: .copier-answers.yml
+
+customer:
+  type: str
+  help: Customer slug (lowercase alphanumeric and hyphens, 2-41 chars).
+  validator: >-
+    {% if not (customer | regex_search('^[a-z][a-z0-9-]{1,40}$')) %}
+    Customer must match ^[a-z][a-z0-9-]{1,40}$ (e.g. acme-corp).
+    {% endif %}
+
+aws_account_id:
+  type: str
+  default: "123456789012"
+  help: Target 12-digit AWS account ID.
+  validator: >-
+    {% if not (aws_account_id | regex_search('^[0-9]{12}$')) %}
+    AWS account ID must be exactly 12 digits.
+    {% endif %}
+
+region:
+  type: str
+  default: "ap-southeast-1"
+  help: Primary AWS deployment region (default ap-southeast-1).
+  validator: >-
+    {% if not (region | regex_search('^[a-z]{2}-[a-z]+-[0-9]+$')) %}
+    Region must be a valid AWS region identifier (e.g. ap-southeast-1).
+    {% endif %}
+
+profile:
+  type: str
+  default: "standard"
+  choices:
+    - standard
+    - budget
+    - strict
+  help: Operational profile controlling cost, retention, and security defaults.
+
+tenancy_mode:
+  type: str
+  default: "pooled"
+  choices:
+    - pooled
+    - multi_company
+    - single
+  help: Tenancy deployment model (pooled ControlPlane default, or opt-in multi_company / single).
+
+review_quorum:
+  type: int
+  default: 2
+  help: Number of distinct compliance reviewers required for KYC approval (default 2).
+  validator: >-
+    {% if review_quorum < 1 %}
+    review_quorum must be >= 1.
+    {% endif %}
