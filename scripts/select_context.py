@@ -25,6 +25,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = REPO_ROOT / "docs" / "spec-index.json"
+DEFAULT_CODE_INDEX = REPO_ROOT / "docs" / "code-index.json"
 TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 
 TOKEN_RE = re.compile(r"[a-z0-9_]+")
@@ -60,13 +61,32 @@ def tokenize(text: str) -> set[str]:
     return {t for t in TOKEN_RE.findall(text.lower()) if len(t) > 1 and t not in STOPWORDS}
 
 
-def load_candidates(index_path: Path) -> list[dict[str, Any]]:
+def load_candidates(index_path: Path, code_index_path: Path = DEFAULT_CODE_INDEX) -> list[dict[str, Any]]:
     if not index_path.is_file():
         raise FileNotFoundError(
             f"Index not found at {index_path}. Run: python3 scripts/build_spec_index.py"
         )
     data = json.loads(index_path.read_text(encoding="utf-8"))
     candidates: list[dict[str, Any]] = list(data.get("entries", []))
+
+    if code_index_path.is_file():
+        code_data = json.loads(code_index_path.read_text(encoding="utf-8"))
+        for mod in code_data.get("modules", []):
+            sym_names = [s["name"] for s in mod.get("symbols", [])]
+            sym_preview = ", ".join(sym_names[:12])
+            summary_parts = [p for p in [mod.get("summary", ""), f"Symbols: {sym_preview}" if sym_preview else ""] if p]
+            candidates.append(
+                {
+                    "id": f"code:{mod['file']}",
+                    "file": mod["file"],
+                    "heading": mod.get("module") or mod["file"],
+                    "level": 1,
+                    "start_line": 1,
+                    "end_line": mod.get("line_count"),
+                    "line_count": mod.get("line_count"),
+                    "summary": " | ".join(summary_parts),
+                }
+            )
 
     # Also include top-level non-doc manifests/contracts/decisions as they appear.
     extra_globs = [
