@@ -8,19 +8,21 @@ The 1CloudHub AI apps SDK: a Python runtime (`onech.aiapps`), CDK constructs wit
 
 | File | What it is |
 | --- | --- |
+| [docs/dependency-map.md](docs/dependency-map.md) / [dependency-map.json](docs/dependency-map.json) | Living development dependency DAG (human + machine-readable), Gate 0 prerequisites, and agent-parallel build order (updated during build) |
+| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Coding-agent entrypoint (≤ 8 KB): doc index, mandatory dependency-map read/update protocol, and architecture invariants |
 | [docs/spec.md](docs/spec.md) | The system spec: architecture, packages, configuration, inputs and outputs, data, human feedback, the SDK and CLI rules, quality gates, testing, hardening and the build plan |
 | [docs/ux-spec.md](docs/ux-spec.md) | The UX architecture & 1CloudHub Hexel Beveled Design System (`shadcn/ui` + Radix + Vercel AI SDK, WCAG 2.2 AA/AAA palette, Hexel AI indicator, 5 surfaces) |
 | [docs/roadmap.md](docs/roadmap.md) | The three phases, the gates between them and the Phase 1 review kill criteria |
 | [docs/test-plan.md](docs/test-plan.md) | Test layers L0–L7 with pinned frameworks, the Phase 1 must-pass list, and the spec's Testing section |
-| [docs/versions.md](docs/versions.md) | Every runtime, package, tool, template and model id, locked to the latest release as of 22 Nov 2026 |
+| [docs/versions.md](docs/versions.md) | Every runtime, package, tool, template and model id, locked to the latest release as of 22–29 Nov 2026 |
 | [docs/verified-facts.md](docs/verified-facts.md) | AWS, regulator and SOW facts the spec relies on, each checked, plus owner decisions |
 | `pyproject.toml`, `package.json`, `tools.lock`, `.python-version`, `.nvmrc` | The version lock in machine-readable form |
 
 ## Phases at a glance
 
-1. **Lean core** (~4 weeks, 2 engineers): one Python package, the core CLI, static schema-driven authoring UI (zero-backend BFSI mode), live AWS Pricing fetch-on-run (`pricing/<region>.json` fallback), and the `doc-ai-erp` recipe built on the AWS GenAI IDP Accelerator and FAST. Source-available to customers under the 3-bucket SOW IP schedule; done when one existing Doc-AI repo is ported and the review passes after 3 deals.
-2. **Widen**: agents, chat and data recipes (incl. Databricks Delta Sharing / SQL Warehouse), feedback, Pareto priors (`priors.yaml`) + cadenced production shadow replay + opt-in Bedrock cascades, optional hosted authoring workspace, and `multi_company` tenancy. Each item needs 3 customer groups. Public Apache-2.0 release of the customer build graph (including UI packages) follows once the 3 open-source gates pass.
-3. **Platform**: jsii/TypeScript, UI packages, ontology, pooled tenancy ControlPlane, and the hardened regulated overlay.
+1. **Lean core** (agent-parallel Tracks A/B/C, ~4–5 weeks): Track A Python runtime, Track B core CLI (`discover`, `compose`, `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate --mode pr|deploy`) + `doc-ai-erp` recipe over the AWS GenAI IDP Accelerator, and Track C static zero-TPRM `onech Blueprint` (`UI-S1-STATIC`) with Phase 1 TS/a11y gates. Source-available to customers under the 3-bucket SOW IP schedule; done when one existing Doc-AI repo is ported and the review passes after 3 deals.
+2. **Widen**: agents (on FAST), chat (`onech Assist`) and data recipes (incl. Databricks Delta Sharing / SQL Warehouse), feedback, Pareto priors (`priors.yaml`) + cadenced production shadow replay + opt-in Bedrock cascades, hosted `onech Blueprint` workspace, and `multi_company` tenancy. Each item needs 3 customer groups. Public Apache-2.0 release of the customer build graph (including UI packages) follows once the 3 open-source gates pass.
+3. **Platform**: jsii/TypeScript (isolated TS 6.0), `onech Desk` UI packages, ontology, pooled tenancy ControlPlane, and the hardened regulated overlay.
 
 ## Defaults worth knowing
 

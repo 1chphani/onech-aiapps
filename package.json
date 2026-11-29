@@ -2,7 +2,8 @@
   "name": "@onech/aiapps-workspace",
   "private": true,
   "version": "0.0.0",
-  "description": "Version lock for the onech-aiapps TypeScript side (Phase 2 chat UIs, Phase 3 jsii/TS packages). Pins only; see docs/versions.md.",
+  "description": "Version lock for the onech-aiapps TypeScript/UI side (Phase 1 static onech Blueprint, Phase 2 chat UIs, Phase 3 jsii/TS packages). Pins only; see docs/versions.md.",
+  "packageManager": "pnpm@12.23.0",
   "engines": { "node": "24.22.3" },
   "dependencies": {
     "@ag-ui/client": "1.0.5",
@@ -28,6 +29,7 @@
     "@cdklabs/genai-idp": "0.3.1",
     "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
     "ajv": "8.20.0",
     "aws-cdk": "2.1149.0",
     "aws-cdk-lib": "2.278.0",

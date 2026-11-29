@@ -4,20 +4,20 @@ onech-aiapps is built in three phases. Parts with proven reuse ship first, and e
 
 ```mermaid
 flowchart LR
-  P1["Phase 1 · Lean core<br/>~4 weeks, 2 engineers<br/>doc-ai-erp on IDP Accelerator + FAST"] -->|Phase 1 review passes| P2["Phase 2 · Widen<br/>agents, chat and data recipes,<br/>multi_company tenancy"]
+  P1["Phase 1 · Lean core<br/>Agent-parallel Tracks A/B/C<br/>doc-ai-erp on IDP Accelerator + static Blueprint"] -->|Phase 1 review passes| P2["Phase 2 · Widen<br/>agents (FAST), chat and data recipes,<br/>multi_company tenancy"]
   P2 -->|per item: 3 customer groups| P3["Phase 3 · Platform<br/>jsii/TS, UI packages, ontology,<br/>pooled tenancy, hardened overlay"]
   P1 -.->|review fails| K["Shrink to a template repo"]
 ```
 
 ## Why phased
 
-A 22 Nov 2026 review found 17 features rebuilt 95 times across 15 repos, and found that AWS's own templates (IDP Accelerator, FAST, GenU, AgentCore) already cover about 55–65% of the spec. So Phase 1 is narrow: build what AWS does not ship (SAP connectors, the SEA PII pack, template Excel, the residency and region gate) and assemble the AWS templates for the rest. Pooled tenancy, ontology, jsii/TypeScript, the hardened overlay and the feedback loop wait until real deals prove the need.
+A 22 Nov 2026 review found 17 features rebuilt 95 times across 15 repos, and found that AWS's own templates (IDP Accelerator, FAST, GenU, AgentCore) already cover about 55–65% of the spec. So Phase 1 is narrow: build what AWS does not ship (SAP connectors, the SEA PII pack, template Excel, the residency and region gate) and assemble the IDP Accelerator for the rest (FAST moves to Phase 2 with AgentCore). Pooled tenancy, ontology, jsii/TypeScript, the hardened overlay and the feedback loop wait until real deals prove the need.
 
 | Phase | Scope | Gate to start | Done when |
 | --- | --- | --- | --- |
-| 1 Lean core (about 4 weeks, 2 engineers) | One Python package: `db`, `api`, `auth` (Cognito by default), `storage`, audit, records list and export, `llm` with budgets and token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs`, `sap`, `evals` gate. SEA PII pack, template Excel, residency and region gate. CLI: `discover`, `compose` with the dependency tree, `preflight`, `validate`, `generate`, `gate`. Static schema-driven authoring UI (intake form + `deps.json` readiness viewer, zero backend). Live AWS Pricing fetch-on-run (`pricing/<region>.json` fallback). Python CDK constructs over the IDP Accelerator and FAST. The `doc-ai-erp` recipe. Standard, budget and strict profiles; single tenancy; secrets, licence and IaC gates; AGENTS.md | None | One existing Doc-AI repo ported; the Phase 1 review passes after 3 deals |
-| 2 Widen | `agents`; `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop with Pareto priors (`priors.yaml`), cadenced production-data re-evaluation and opt-in Bedrock routing/cascades; hosted shared authoring workspace (customer + 1CloudHub); runtime config; `kpi`; multi\_company tenancy; `data` with dlt and Databricks (`delta_sharing` / SQL Warehouse) connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria in spec.md |
-| 3 Platform | jsii TypeScript constructs and the TypeScript runtime; UI and chat-widget packages (the five-package split); `ontology`; pooled tenancy, ControlPlane and BYOA; the hardened overlay and evidence pack; the SDK feedback loop; MCP mode and the agent eval harness; `reconcile`, `kyc` and `sap-agent` recipes | Per item: 3 customer groups, a TypeScript customer project, or a signed regulated customer (for hardened) | Each item passes its acceptance criteria in spec.md |
+| 1 Lean core (agent-parallel Tracks A/B/C, ~4–5 weeks) | **Track A (Python runtime):** `db`, `api`, `auth` (Cognito by default), `storage`, audit, records list and export, `llm` with budgets/token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs`, `sap`, `evals` gate, split SEA PII (`deterministic` log scrubber + async `LLM` recogniser), template Excel, residency/region gate. **Track B (CLI, CDK & Recipe):** `discover`, `compose` (`deps.json`, `onech.state/1`, 14-case L1 matrix), `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate` (`--mode pr` \| `--mode deploy`), optional local `ui` bridge; Python CDK over IDP Accelerator (BDA off); `doc-ai-erp` recipe. **Track C (Frontend):** Static zero-TPRM `onech Blueprint` (`UI-S1-STATIC`, `ajv`/`zod` + static `deps.json`/`state.json` viewer, zero Bedrock/email) with Phase 1 TS/`vitest`/Playwright/axe-core gates. Standard, budget and strict profiles; single tenancy; secrets, licence and IaC gates; AGENTS.md | Gate 0 (Bedrock `ListInferenceProfiles` + Py 3.14 wheel/SnapStart spike + 3-account sandbox pool + Legal SOW kick-off) | One existing Doc-AI repo ported; the Phase 1 review passes after 3 deals |
+| 2 Widen | `agents` (built on FAST `v0.4.2`); `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop with Pareto priors (`priors.yaml`), cadenced production-data re-evaluation and opt-in Bedrock routing/cascades; hosted `onech Blueprint` workspace (Share/SES + Bedrock/Strands-Decider System-1); runtime config; `kpi`; multi\_company tenancy; `data` with dlt and Databricks (`delta_sharing` / SQL Warehouse) connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria in spec.md |
+| 3 Platform | jsii TypeScript constructs (isolated TS 6.0 workspace) and the TypeScript runtime; `onech Desk` (`@onech/aiapps-ui`) and chat-widget packages (the five-package split); `ontology`; pooled tenancy, ControlPlane and BYOA; the hardened overlay and evidence pack; the SDK feedback loop; MCP mode and the agent eval harness; `reconcile`, `kyc` and `sap-agent` recipes | Per item: 3 customer groups, a TypeScript customer project, or a signed regulated customer (for hardened) | Each item passes its acceptance criteria in spec.md |
 
 **Phase 1 review** (after 3 deals, decision after 5):
 
@@ -27,19 +27,19 @@ A 22 Nov 2026 review found 17 features rebuilt 95 times across 15 repos, and fou
 - SDK upkeep under 20% of one engineer.
 - Coding agents scaffold a recipe project unaided in at least 70% of tasks; otherwise cut the agent-tooling work.
 
-The seven-week sequence (below, and in spec.md) is the full plan. Under phased delivery each item moves to the phase in the table above: the jsii base (W1) and the TypeScript runtime (W2) move to Phase 3; W5 and W6 move to Phase 2, except `ontology`, which moves to Phase 3. The acceptance criteria in spec.md apply in the phase that builds each item.
+The seven-week sequence (below, and in spec.md) is the full plan. Under phased, agent-parallel delivery each item moves to the phase in the table above: the jsii base (W1) and the TypeScript runtime / `onech Desk` package (W2) move to Phase 3; W5 and W6 move to Phase 2, except `ontology`, which moves to Phase 3. The acceptance criteria in spec.md apply in the phase that builds each item.
 
 ## Seven-week sequence, mapped to phases
 
 | Week | Content | Phase |
 | --- | --- | --- |
-| W1 | Monorepo, CI, internal package mirror; region & pricing snapshots and validator; `db`, `api`, `auth`; contracts; `compose`, `discover`, `validate` | 1 (jsii CDK base → 3) |
-| W2 | `storage`, S3 events, audit; records list and export; `kpi` | 1 (`shadcn/ui` + Hexel shell and TS runtime → 3; `kpi` → 2) |
-| W3 | `llm` with budgets and quota; `docai` (textract, vision_llm), document sets, template Excel; `evals` gates | 1 (runtime config → 2; TS clients → 3) |
-| W4 | `jobs`, `hitl`; `sap` (ecc_btp_proxy, s4_odata, b1); `doc-ai-erp` recipe | 1 |
-| W5 | `agents`, chat widget, `feedback`; `website-chatbot`, `data-chat` | 2 |
-| W6 | `data`, multi_company tenancy | 2 (`ontology` → 3) |
-| W7 | Harden and pilot: nightly stacks, all gates, one live Doc-AI repo ported | 1 (closes Phase 1) |
+| W1 | Monorepo, parallel CI, internal package mirror; `contracts/` (`v0.x` mutable: `onech.yaml`, `deps.json`, `onech.state/1`, `pricing`); region & pricing snapshots (`pricing sync`); `db`, `api`, `auth`; `compose` (+ 14-case L1 matrix), `discover`, `validate` | 1 (jsii CDK base → 3) |
+| W2 | **Track A:** `storage`, S3 events, audit, records list/export; **Track B:** Python CDK over IDP Accelerator + L2 `cdk-nag`/`cfn-guard`; **Track C:** static zero-TPRM `onech Blueprint` scaffold (`shadcn/ui` + Hexel + `ajv`/`zod` + Phase 1 TS/a11y gates) | 1 (`onech Desk` UI pkg & TS runtime → 3; `kpi` → 2) |
+| W3 | `llm` (Bedrock-only, budgets/quota), split SEA PII (`deterministic` + `LLM`), `docai` (textract, vision_llm), document sets, template Excel; `evals` gates; `preflight` (greenfield-safe) | 1 (runtime config → 2; TS clients → 3) |
+| W4 | `jobs`, `hitl`; `sap` (ecc_btp_proxy, s4_odata, b1); `generate`, `doc-ai-erp` recipe, `eject` (`--dry-run`), `gate --mode pr`; contract freeze to `v1.0` | 1 |
+| W5 | `agents` (on FAST), `onech Assist` chat widget, `feedback`; `website-chatbot`, `data-chat`; Pareto `priors.yaml` & `evals.cadence` | 2 |
+| W6 | `data` + Databricks connector, multi_company tenancy, hosted `onech Blueprint` | 2 (`ontology` → 3) |
+| W7 | Harden and pilot: `gate --mode deploy`, nightly 3-stack L6 (`<30m` parallel deploy, `≤45m` total + neg preflight + `eject`), one live Doc-AI repo ported (`≤50%` hand-written) | 1 (closes Phase 1) |
 
 Separate tracks, not in the seven weeks: pooled tenancy (control plane, metering, BYOA) and the hardened blueprint, both Phase 3.
 

@@ -30,7 +30,7 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | sqlglot | 30.33.0 |
 | opentelemetry-sdk | 1.45.2 |
 
-Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agentcore 1.27.0, ag-ui-protocol 1.0.0, dlt 1.32.0.
+Phase 1 modular extras (`pyproject.toml`): `[docai]` (`pypdfium2`, `xlsxwriter`, `openpyxl`), `[sap]` (`pyodata`, `httpx`), `[pii-nlp]` (`presidio-analyzer`, `presidio-anonymizer`). Phase 2 extras: `[agents]` (`strands-agents 1.65.0`, `strands-agents-tools 0.9.0`, `bedrock-agentcore 1.27.0`, `ag-ui-protocol 1.0.0`, `sqlglot 30.33.0`), `[connectors]` (`dlt 1.32.0`, `delta-sharing 1.5.0`, `databricks-sql-connector 4.10.0`).
 
 ## Python: CDK, CLI and tooling
 
@@ -54,6 +54,7 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | pytest | 9.2.0 |
 | pytest-cov | 7.1.0 |
 | pytest-xdist | 3.8.0 |
+| pytest-copie | 0.3.1 |
 | hypothesis | 6.170.17 |
 | moto | 5.2.5 |
 | syrupy | 7.0.3 |
@@ -64,6 +65,7 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | deepeval | 4.3.4 |
 | ragas | 0.4.4 |
 | inspect-ai | 0.3.291 |
+| scikit-learn | 1.9.1 |
 | garak | 0.17.1 |
 | pyrit | 1.2.1 |
 | ruff | 0.17.6 |
@@ -71,14 +73,18 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | sqlfluff | 4.5.0 |
 | cfn-lint | 1.61.0 |
 | checkov | 3.4.6 |
+| bandit | 1.9.4 |
+| pip-audit | 2.10.1 |
+| mutmut | 3.9.0 |
 | detect-secrets | 1.5.0 |
 | cyclonedx-bom | 9.0.0 |
 | pip-licenses | 5.5.5 |
 
-## npm (Phase 2 chat UIs, Phase 3 TypeScript packages)
+## npm (Phase 1 static `onech Blueprint`, Phase 2 chat UIs, Phase 3 TypeScript packages)
 
 | Package | Version |
 | --- | --- |
+| pnpm (`packageManager`) | 12.23.0 |
 | aws-cdk-lib | 2.278.0 |
 | aws-cdk (CLI) | 2.1149.0 |
 | constructs | 10.8.1 |
@@ -96,6 +102,7 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | @ai-sdk/react | 4.0.189 |
 | radix-ui (shadcn/ui primitives) | 1.8.1 |
 | tailwindcss | 4.3.5 |
+| @tailwindcss/vite | 4.3.5 |
 | lucide-react | 1.84.0 |
 | @tanstack/react-query | 5.108.4 |
 | class-variance-authority | 0.7.1 |
@@ -125,17 +132,20 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | cfn-guard | 3.3.0 |
 | gitleaks | v8.30.1 |
 | k6 | v2.4.0 |
+| trivy (signature-verified) | v0.76.2 |
+| osv-scanner | v2.7.1 |
+| cosign | v3.1.6 |
 | GenAI IDP Accelerator | v0.6.15 |
-| FAST (Fullstack AgentCore Solution Template) | v0.4.2 |
+| FAST (Fullstack AgentCore Solution Template — Phase 2) | v0.4.2 |
 
 ## Models (Bedrock, by profile)
 
 | Use | Model id | Where |
 | --- | --- | --- |
-| Strict generation | Claude Sonnet 5 | in-region ap-southeast-1 |
+| Strict generation | Claude Sonnet 5 (`anthropic.claude-sonnet-5`) | in-region ap-southeast-1 (confirm via Gate 0 `ListInferenceProfiles`) |
 | Strict judge (if `geo_allowed: [judge]`) | `apac.amazon.nova-pro-v1:0` | APAC geo |
 | Strict Guardrails (if `geo_allowed: [guardrails]`) | `apac.guardrail.v1:0` (Standard tier) | APAC geo; otherwise Classic tier in-region |
-| Budget / extraction | Claude Haiku 5.5 | global only, so not allowed under `region_only` |
+| Budget / extraction | `apac.amazon.nova-lite-v1:0` / `apac.amazon.nova-pro-v1:0` (or `global.*` Claude Haiku 5.5 where policy allows) | APAC geo / global (not allowed under `region_only`) |
 | Optional open-weight | `moonshotai.kimi-k2.5` | in-region; Chinese-origin rule in the spec applies |
 
 `global.*` inference is rejected under `data_residency: region_only` and is off by default for BFSI.
