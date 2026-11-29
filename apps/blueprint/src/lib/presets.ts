@@ -54,7 +54,7 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
           sap: {
             kind: "s4_odata",
             write_mode: "prefill",
-            base_url_secret: "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sap/s4-odata",
+            base_url_secret: "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sap/s4-odata", // pragma: allowlist secret
           },
         },
         repo: {
@@ -104,7 +104,7 @@ export const BLUEPRINT_PRESETS: BlueprintPreset[] = [
           sap: {
             kind: "ecc_btp_proxy",
             write_mode: "prefill",
-            base_url_secret: "arn:aws:secretsmanager:ap-southeast-1:234567890123:secret:sap/ecc-btp",
+            base_url_secret: "arn:aws:secretsmanager:ap-southeast-1:234567890123:secret:sap/ecc-btp", // pragma: allowlist secret
           },
         },
         repo: {
@@ -279,7 +279,7 @@ export const SAMPLE_STATE_ENVELOPE: StateEnvelope = {
   schema: "onech.state/1",
   customer: "merlion-sg-bank",
   environment: "staging",
-  git_sha: "4b7f9c2a1d8e",
+  git_sha: "4b7f9c2a1d8e", // pragma: allowlist secret
   captured_at: "2026-11-29T09:15:00Z",
   content_hash:
     "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
