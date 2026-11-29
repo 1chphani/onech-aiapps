@@ -17,12 +17,12 @@ The 1CloudHub AI apps SDK: a Python runtime (`onech.aiapps`), CDK constructs wit
 
 ## Phases at a glance
 
-1. **Lean core** (~4 weeks, 2 engineers): one Python package, the core CLI and the `doc-ai-erp` recipe, built on the AWS GenAI IDP Accelerator and FAST. Done when one existing Doc-AI repo is ported and the review passes after 3 deals.
+1. **Lean core** (~4–5 weeks, 2 engineers: W1–W4 + W7): thin Python runtime (`onech-aiapps` with capability extras), separate CLI (`onech-aiapps-cli`), bounded `StepEnvelope` DAG + exit-`10` custom-agent-harness refusal gate, jsii-safe Python CDK constructs, and the `doc-ai-erp` recipe over the AWS GenAI IDP Accelerator and FAST. Done when one existing Doc-AI repo is ported (≤ 50% hand-written app-layer code) and the review passes after 3 deals.
 2. **Widen**: agents, chat and data recipes, feedback, multi_company tenancy. Each item needs 3 customer groups.
 3. **Platform**: jsii/TypeScript, UI packages, ontology, pooled tenancy, the hardened overlay.
 
 ## Defaults worth knowing
 
-- Region ap-southeast-1, `data_residency: region_only`; `global.*` inference is rejected.
+- Region `ap-southeast-1`, `data_residency: region_only`; `global.*` inference is rejected (standard profile's global chat model is an explicit, customer-signed exception in `composition.md`).
 - Auth is Cognito native unless the requirements name Entra ID or another IdP.
-- Nothing is deployed without a requirement: `compose` builds the dependency tree from inputs and outputs, and the orphan check fails any resource with no requirement.
+- Nothing is deployed without a requirement: `compose` builds the dependency tree from inputs and outputs, and the orphan check fails any undeclared resource with no requirement (honoring explicit `escape_hatches:` in `onech.yaml`).

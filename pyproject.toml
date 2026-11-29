@@ -1,37 +1,40 @@
-# Version lock for onech-aiapps. Pins only; the packages are not built yet.
+# Version lock for onech-aiapps monorepo. Pins only; the packages are not built yet.
 # Source of truth for the numbers: docs/versions.md (checked 22 Nov 2026).
+# Note: Published library distributions (`onech-aiapps`, `onech-aiapps-cli`) use compatible
+# version ranges so sibling `onech.*` packages compose cleanly; exact pins live in `uv.lock`
+# and customer app repos.
 [project]
 name = "onech-aiapps"
 version = "0.0.0"
 description = "1CloudHub AI apps SDK (onech.aiapps): spec, roadmap and version lock"
 requires-python = "==3.14.*"
+# Thin core runtime: stays well under Lambda 250 MB / 1 s cold-start limits.
 dependencies = [
   "boto3==1.44.9",
   "aws-lambda-powertools==3.41.0",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.3",
-  "psycopg[binary]==3.3.9",
-  "httpx==0.28.1",
   "jsonschema==4.26.0",
-  "xlsxwriter==3.3.3",
-  "openpyxl==3.1.5",
-  "pypdfium2==5.15.2",
-  "pyodata==1.12.2",
-  "presidio-analyzer==2.2.366",
-  "presidio-anonymizer==2.2.366",
-  "sqlglot==30.33.0",
   "opentelemetry-sdk==1.45.2",
 ]
 
 [project.optional-dependencies]
-# Phase 2
+# Phase 1 capability extras (installed only when activated in onech.yaml; checked by orphan gate)
+# Note: pure-Python/dynamic-link `psycopg` avoids vendoring LGPL `libpq` (`psycopg[binary]`).
+db = ["psycopg==3.3.9"]
+docai = ["pypdfium2==5.15.2"]
+excel = ["xlsxwriter==3.3.3", "openpyxl==3.1.5"]
+sap = ["pyodata==1.12.2", "httpx==0.28.1"]
+pii = ["presidio-analyzer==2.2.366", "presidio-anonymizer==2.2.366"]
+# Phase 2 extras
 agents = [
   "strands-agents==1.65.0",
   "strands-agents-tools==0.9.0",
   "bedrock-agentcore==1.27.0",
   "ag-ui-protocol==1.0.0",
+  "sqlglot==30.33.0",
 ]
-data = ["dlt==1.32.0"]
+connectors = ["dlt==1.32.0"]
 
 [dependency-groups]
 cdk = [
@@ -40,10 +43,14 @@ cdk = [
   "cdk-nag==3.1.0",
   "cdklabs.genai-idp==0.3.1",
 ]
+# Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)
 cli = [
   "typer==0.29.2",
   "rich==15.0.0",
   "copier==9.19.1",
+]
+# Phase 2/3 CLI tooling (deferred until needed)
+cli-phase2 = [
   "libcst==1.9.0",
   "bedrock-agentcore-starter-toolkit==0.3.14",
 ]

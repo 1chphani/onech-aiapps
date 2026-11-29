@@ -2,7 +2,7 @@
 
 ## Owner decisions
 - Auth: cognito_native by default; federated / Entra direct only when requirements supply IdP details (already applied).
-- Strict profile: Claude Sonnet 5 stays in-region. The judge (Nova Pro, `apac.amazon.nova-pro-v1:0`) and multilingual Guardrails (Standard tier, `apac.guardrail.v1:0`) run through the APAC geo profile ONLY when policy.yaml allows it (e.g. `geo_allowed: [apac]` for judge/guardrails), recorded in composition.md. Without that allowance, strict uses Classic-tier Guardrails (EN/FR/ES) and must say so.
+- Strict profile: Claude Sonnet 5 stays in-region. The judge (Nova Pro, `apac.amazon.nova-pro-v1:0`) and multilingual Guardrails (Standard tier, `apac.guardrail.v1:0`) run through the APAC geo profile ONLY when policy.yaml allows it (e.g. `geo_allowed: [judge, guardrails]`), recorded in composition.md. Without that allowance, strict uses Classic-tier Guardrails (EN/FR/ES) and must say so.
 
 ## AWS (source: AWS docs read 22 Nov 2026)
 1. Textract: NO Thai, Vietnamese, Malay, Indonesian, Tagalog for any feature. Text/Tables/Layout cover ~40 languages (incl. zh/ja/ko/hi); Forms EN/FR/DE/IT/PT/ES; handwriting, AnalyzeExpense, AnalyzeID, Queries English only. => docai engine default `vision_llm` for TH/VI/MS/ID/TL documents (even Latin script) and for handwriting/non-English expense; Textract for English and its listed languages.
@@ -21,6 +21,7 @@
 => Budget profile "Nova Lite/Pro" is APAC geo, not in-region; extract default amazon.nova-pro must use the apac profile id (inference: geo) or note it. Strict judge per owner decision above. Fix model ID examples in onech.yaml/policy.yaml (`moonshotai.kimi-k2.5`, `apac.amazon.nova-pro-v1:0`).
 13. CDK tree.json: not confirmed in docs; keep as "verify against a real cdk.out".
 14. Copier update: regenerates from the old/new template and reapplies the project's diff; default `--conflict inline` writes merge markers (`rej` writes .rej files); needs a valid .copier-answers.yml. Docs don't call it a 3-way merge — say "replays the diff". Presidio, LibCST: not verified.
+15. Lambda SnapStart on `python3.14`: not yet verified in `ap-southeast-1`; verify during W7 nightly deploy and wire `before_snapshot`/`after_restore` hooks before enabling SnapStart on DB/Secrets-backed Lambdas.
 
 ## Regulators (sources cited by the research agent)
 - Malaysia PDPA (Amendment) 2024: whitelist removed 1 Apr 2025; DPO, breach notification, portability from 1 Jun 2025. Cross-Border Transfer Guidelines (29 Apr 2025): customer needs a legal basis — TIA (valid up to 3 years) or contractual clauses (ASEAN Model Clauses) or BCRs — and a transfer record. => SDK ships a Singapore TIA template, an ASEAN-Model-Clauses DPA template and a transfer-record export (composition.md).

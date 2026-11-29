@@ -12,25 +12,31 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 
 ## Python: runtime (`onech.aiapps`)
 
+**Core dependencies** (thin Lambda runtime; stays under 250 MB / 1 s cold-start limits):
+
 | Package | Version |
 | --- | --- |
 | boto3 | 1.44.9 |
 | aws-lambda-powertools | 3.41.0 |
 | pydantic | 2.14.4 |
 | pydantic-settings | 2.16.3 |
-| psycopg | 3.3.9 |
-| httpx | 0.28.1 |
 | jsonschema | 4.26.0 |
-| xlsxwriter | 3.3.3 |
-| openpyxl | 3.1.5 |
-| pypdfium2 | 5.15.2 |
-| pyodata | 1.12.2 |
-| presidio-analyzer | 2.2.366 |
-| presidio-anonymizer | 2.2.366 |
-| sqlglot | 30.33.0 |
 | opentelemetry-sdk | 1.45.2 |
 
-Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agentcore 1.27.0, ag-ui-protocol 1.0.0, dlt 1.32.0.
+**Phase 1 optional extras** (installed only when activated in `onech.yaml`; verified by orphan gate):
+
+| Extra | Package | Version |
+| --- | --- | --- |
+| `[db]` | psycopg (dynamic-linked / pure-Python, not `[binary]`) | 3.3.9 |
+| `[docai]` | pypdfium2 | 5.15.2 |
+| `[excel]` | xlsxwriter | 3.3.3 |
+| `[excel]` | openpyxl | 3.1.5 |
+| `[sap]` | pyodata | 1.12.2 |
+| `[sap]` | httpx | 0.28.1 |
+| `[pii]` | presidio-analyzer | 2.2.366 |
+| `[pii]` | presidio-anonymizer | 2.2.366 |
+
+**Phase 2 optional extras**: `[agents]` (`strands-agents` 1.65.0, `strands-agents-tools` 0.9.0, `bedrock-agentcore` 1.27.0, `ag-ui-protocol` 1.0.0, `sqlglot` 30.33.0); `[connectors]` (`dlt` 1.32.0).
 
 ## Python: CDK, CLI and tooling
 
@@ -122,14 +128,22 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | GenAI IDP Accelerator | v0.6.15 |
 | FAST (Fullstack AgentCore Solution Template) | v0.4.2 |
 
+## Pending pins (verify & lock before Phase 1 CI)
+
+Required by [spec.md](spec.md) and [test-plan.md](test-plan.md) but not yet locked on 22 Nov 2026; pin exact versions (and verify signatures/digests for binaries) before W1 CI goes live:
+
+- **Phase 1**: `pytest-copie` (L5b recipe tests), `bandit`, `pip-audit`, `osv-scanner`, `trivy` (binary digest + cosign signature verification per post-March-2026 rule).
+- **Phase 2/3**: `semgrep` / `opengrep`, `prowler`, `mutmut`, `scikit-learn` (for `cohen_kappa_score`), `pnpm` (`packageManager` pin in `package.json`).
+
 ## Models (Bedrock, by profile)
 
 | Use | Model id | Where |
 | --- | --- | --- |
-| Strict generation | Claude Sonnet 5 | in-region ap-southeast-1 |
+| Strict generation | `anthropic.claude-sonnet-5` | in-region ap-southeast-1 |
 | Strict judge (if `geo_allowed: [judge]`) | `apac.amazon.nova-pro-v1:0` | APAC geo |
 | Strict Guardrails (if `geo_allowed: [guardrails]`) | `apac.guardrail.v1:0` (Standard tier) | APAC geo; otherwise Classic tier in-region |
-| Budget / extraction | Claude Haiku 5.5 | global only, so not allowed under `region_only` |
+| Budget / extraction (geo) | `apac.amazon.nova-pro-v1:0`, `apac.amazon.nova-lite-v1:0` | APAC geo (`inference: geo`; not allowed under strict `region_only` without `geo_allowed`) |
+| Standard / fast chat (global) | Claude Haiku 5.5 | global only; rejected under `data_residency: region_only` |
 | Optional open-weight | `moonshotai.kimi-k2.5` | in-region; Chinese-origin rule in the spec applies |
 
 `global.*` inference is rejected under `data_residency: region_only` and is off by default for BFSI.
