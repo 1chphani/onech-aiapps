@@ -99,8 +99,22 @@ quality = [
 [tool.uv]
 required-version = "==0.13.9"
 conflicts = [
-  [{ group = "evals" }, { group = "evals-deepeval" }],
-  [{ group = "cli" }, { group = "evals-deepeval" }],
+  [
+    { group = "evals" },
+    { group = "evals-deepeval" },
+  ],
+  [
+    { group = "cli" },
+    { group = "evals-deepeval" },
+  ],
+  [
+    { group = "quality" },
+    { group = "evals-deepeval" },
+  ],
+  [
+    { group = "redteam" },
+    { group = "evals-deepeval" },
+  ],
 ]
 
 [tool.pytest.ini_options]
