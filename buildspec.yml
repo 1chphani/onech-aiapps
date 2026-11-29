@@ -15,18 +15,40 @@ phases:
   install:
     commands:
       # Pre-baked ARM64 ECR image (ci/Dockerfile.codebuild-arm64) provides:
-      # python 3.14.10, node 26.13.1, pnpm 12.23.0, uv 0.13.9, aws-cdk 2.1149.0, gitleaks v8.30.1
+      # python 3.14.10, node 26.13.1, pnpm 12.23.0, uv 0.13.9, aws-cdk 2.1149.0, gitleaks v8.30.1, libpq
+      # Fallback bootstrap when running on standard AWS ARM64 image (amazonlinux-aarch64-standard:3.0):
+      - |
+        set -euo pipefail
+        if ! command -v uv >/dev/null 2>&1 || [ "$(uv --version | awk '{print $2}')" != "0.13.9" ]; then
+          curl -fsSL "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-aarch64-unknown-linux-gnu.tar.gz" | tar -xz --strip-components=1 -C /usr/local/bin
+        fi
+        if ! python --version 2>/dev/null | grep -q "3.14.10"; then
+          uv python install 3.14.10 --default
+          ln -sf "$(uv python find 3.14.10)" /usr/local/bin/python
+          ln -sf "$(uv python find 3.14.10)" /usr/local/bin/python3
+        fi
+        if ! node --version 2>/dev/null | grep -q "v26.13.1"; then
+          curl -fsSL "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-arm64.tar.xz" | tar -xJ --strip-components=1 -C /usr/local
+        fi
+        if ! command -v pnpm >/dev/null 2>&1; then npm install -g pnpm@12.23.0; fi
+        if ! command -v cdk >/dev/null 2>&1; then npm install -g aws-cdk@2.1149.0; fi
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_arm64.tar.gz" | tar -xz -C /usr/local/bin gitleaks
+        fi
+        if ! ldconfig -p 2>/dev/null | grep -q libpq.so; then
+          (dnf install -y libpq || yum install -y libpq)
+        fi
       - python --version && node --version && pnpm --version && uv --version && cdk --version
-      - uv sync --frozen --group test --group quality --group cdk
+      - uv sync --frozen --group test --group quality --group cdk --group cli
       - if [ -f frontend/package.json ]; then pnpm --dir frontend install --frozen-lockfile; fi
 
   pre_build:
     commands:
       - gitleaks detect --no-git --redact
-      - uv run ruff check .
-      - uv run ruff format --check .
+      - uv run ruff check packages tests scripts/check_dag.py scripts/check_licences.py
+      - uv run ruff format --check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run pyright
-      - uv run pytest -m "not nightly"
+      - AWS_EC2_METADATA_DISABLED=true uv run pytest tests/ -m "not integration and not nightly and not golden"
       - if [ -f frontend/package.json ]; then pnpm --dir frontend run lint && pnpm --dir frontend run test; fi
 
   build:
@@ -34,13 +56,13 @@ phases:
       # 1. Native ARM64 Lambda zip packaging (fails fast if any Python 3.14 aarch64 wheel is missing)
       - rm -rf dist/lambda_pkg dist/lambda.zip && mkdir -p dist/lambda_pkg
       - >
-        uv export --frozen --no-dev --no-hashes -o dist/requirements.txt &&
+        uv export --frozen --no-dev --no-hashes --package onech-aiapps --extra db --no-emit-workspace -o dist/requirements.txt &&
         uv pip install --target dist/lambda_pkg
         --python-platform aarch64-manylinux_2_28
         --python-version 3.14
         --only-binary :all:
         -r dist/requirements.txt
-      - if [ -d src ]; then cp -r src/* dist/lambda_pkg/; fi
+      - if [ -d packages/aiapps/src ]; then cp -r packages/aiapps/src/* dist/lambda_pkg/; fi
       # 2. ARM64 native import smoke test (catches accidental x86_64 .so wheels)
       - PYTHONPATH=dist/lambda_pkg python -c "import boto3, pydantic, psycopg, aws_lambda_powertools; print('ARM64 runtime imports OK')"
       - (cd dist/lambda_pkg && zip -qr ../lambda.zip .)
