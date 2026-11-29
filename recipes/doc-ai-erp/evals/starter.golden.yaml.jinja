@@ -1,0 +1,46 @@
+# Synthetic starter evaluation dataset for {{ customer }} (doc-ai-erp).
+# ZERO real customer documents, credentials, or PII belong in this file.
+schema_version: "1.0"
+suite: doc-ai-erp-starter
+customer: {{ customer }}
+synthetic: true
+thresholds:
+  field_f1_min: 0.90
+  exact_match_min: 0.85
+cases:
+  - case_id: synth-inv-0001
+    language: en
+    input_text: "Synthetic supplier invoice from Example Logistics Pte Ltd for freight handling."
+    expected:
+      vendor_name: "Example Logistics Pte Ltd"
+      invoice_number: "INV-SYNTH-0001"
+      invoice_date: "2026-01-15"
+      currency: "SGD"
+      total_amount: 1250.00
+      line_items_count: 2
+    metadata:
+      document_type: supplier_invoice
+  - case_id: synth-inv-0002
+    language: en
+    input_text: "Synthetic supplier invoice from Sample Industrial Supply Ltd with 9% GST."
+    expected:
+      vendor_name: "Sample Industrial Supply Ltd"
+      invoice_number: "INV-SYNTH-0002"
+      invoice_date: "2026-02-03"
+      currency: "SGD"
+      total_amount: 545.00
+      line_items_count: 1
+    metadata:
+      document_type: supplier_invoice
+  - case_id: synth-po-0003
+    language: en
+    input_text: "Synthetic purchase order for warehouse packaging materials."
+    expected:
+      vendor_name: "Demo Packaging Co"
+      invoice_number: "PO-SYNTH-0003"
+      invoice_date: "2026-02-20"
+      currency: "USD"
+      total_amount: 3400.00
+      line_items_count: 3
+    metadata:
+      document_type: purchase_order

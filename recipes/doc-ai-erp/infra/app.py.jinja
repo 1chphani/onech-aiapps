@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""AWS CDK entrypoint for {{ customer }} (`doc-ai-erp`)."""
+
+from __future__ import annotations
+
+import os
+
+import aws_cdk as cdk
+from onech.aiapps_cdk import Solution
+
+
+def main() -> None:
+    """Synthesize the {{ customer }} Doc-AI-ERP CDK stack from `onech.yaml`."""
+    app = cdk.App()
+    env = cdk.Environment(
+        account=os.getenv("CDK_DEFAULT_ACCOUNT", "{{ aws_account_id }}"),
+        region=os.getenv("CDK_DEFAULT_REGION", "{{ region }}"),
+    )
+    stack = cdk.Stack(
+        app,
+        "{{ customer }}-doc-ai-erp",
+        env=env,
+        description="Doc-AI-ERP solution stack for {{ customer }}",
+    )
+    Solution.from_config_file(stack, "{{ customer }}", path="onech.yaml")
+    app.synth()
+
+
+if __name__ == "__main__":
+    main()
