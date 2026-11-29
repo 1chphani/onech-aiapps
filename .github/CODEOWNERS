@@ -1,0 +1,15 @@
+# Tier-0 protected paths: autonomous agents may not merge changes here without human review.
+/.github/workflows/           @1chphani
+/.github/CODEOWNERS           @1chphani
+/scripts/check_egm.py         @1chphani
+/scripts/agent_hook_guard.py  @1chphani
+/scripts/emit_evidence.py     @1chphani
+/infra/bootstrap/             @1chphani
+/tests/                       @1chphani
+/evals/golden/                @1chphani
+/contracts/                   @1chphani
+/decisions/                   @1chphani
+/policy.yaml                  @1chphani
+/licences.csv                 @1chphani
+/docs/spec.md                 @1chphani
+/docs/test-plan.md            @1chphani

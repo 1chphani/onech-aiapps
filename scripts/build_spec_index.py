@@ -145,6 +145,11 @@ def build_index(repo_root: Path) -> dict[str, object]:
         for design_file in sorted(designs_dir.glob("*.md")):
             files.append(design_file.relative_to(repo_root).as_posix())
 
+    decisions_dir = repo_root / "decisions"
+    if decisions_dir.is_dir():
+        for decision_file in sorted(decisions_dir.glob("*.md")):
+            files.append(decision_file.relative_to(repo_root).as_posix())
+
     entries: list[dict[str, object]] = []
     for rel_path in files:
         full_path = repo_root / rel_path
