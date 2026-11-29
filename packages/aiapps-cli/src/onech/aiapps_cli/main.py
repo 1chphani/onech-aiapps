@@ -27,6 +27,11 @@ Commands:
   compose    Compose Stage 1 artifacts (onech.yaml, deps.json, bom.json, gaps.yaml, composition.md)
   deps       Inspect, graph, trace, or waive requirement dependency leaves
   validate   Validate onech.yaml, AGENTS.md budget, and deps.json orphans
+  preflight  Run Stage 3 read-only preflight checks against target environment
+  generate   Generate a governed customer project from onech.yaml and deps.json
+  eject      Detach Copier coupling and assert zero 1CloudHub lock-in
+  gate       Run composable offline PR/deploy/nightly quality gates
+  pricing    Sync and inspect regional AWS pricing snapshots
   schema     Print a canonical contracts/v1 JSON Schema
   describe   Emit machine-readable CLI command & capability metadata
 """
@@ -143,6 +148,12 @@ def build_app() -> Any:
         no_args_is_help=True,
         add_completion=False,
     )
+    pricing_app = typer.Typer(
+        name="pricing",
+        help="Sync and inspect regional AWS pricing snapshots.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
 
     state = _CliState()
 
@@ -176,6 +187,39 @@ def build_app() -> Any:
     opt_config = typer.Option(Path("onech.yaml"), "--config", help="Path to onech.yaml.")
     opt_agents_md = typer.Option(None, "--agents-md", help="Optional path to AGENTS.md.")
     opt_env = typer.Option(None, "--env", help="Optional environment overlay name.")
+    opt_env_file = typer.Option(
+        None, "--env-file", help="Optional path to Stage 0 environment.yaml."
+    )
+    opt_preflight_mode = typer.Option("deploy", "--mode", help="Preflight mode: strict or deploy.")
+    opt_allow_stale_pricing = typer.Option(
+        False,
+        "--allow-stale-pricing",
+        help="Permit stale (>30d) pricing snapshot as a warning during emergency deploy.",
+    )
+    opt_generate_out = typer.Option(
+        ..., "--out", help="Output directory for generated project repository."
+    )
+    opt_template_dir = typer.Option(
+        None,
+        "--template",
+        help="Optional Copier recipe template directory (e.g. recipes/doc-ai-erp).",
+    )
+    opt_project_dir = typer.Option(
+        Path("."), "--dir", help="Target project or repository directory."
+    )
+    opt_registry_url = typer.Option(
+        None, "--registry", help="Replacement package registry URL for internal mirror rewrites."
+    )
+    opt_force = typer.Option(
+        False, "--force", help="Override dirty git working tree refusal during eject."
+    )
+    opt_gate_mode = typer.Option("pr", "--mode", help="Quality gate mode: pr, deploy, or nightly.")
+    opt_region = typer.Option(
+        "ap-southeast-1", "--region", help="Target AWS region for pricing snapshot sync."
+    )
+    opt_strict_pricing = typer.Option(
+        False, "--strict", help="Fail with exit 10 if the pricing snapshot is older than 30 days."
+    )
     arg_schema_name = typer.Argument(..., help="Schema name (e.g. onech, deps, cli-envelope).")
 
     @aiapps_app.callback()
@@ -460,6 +504,190 @@ def build_app() -> Any:
         )
         raise typer.Exit(code=code)
 
+    @aiapps_app.command("preflight")
+    def preflight_cmd(
+        config: Path = opt_config,
+        env_file: Path | None = opt_env_file,
+        preflight_mode: str = opt_preflight_mode,
+        allow_stale_pricing: bool = opt_allow_stale_pricing,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.preflight import PreflightMode, StaticPreflightProbe, run_preflight
+
+            if preflight_mode not in {"strict", "deploy"}:
+                raise ConfigError(
+                    f"Unsupported preflight --mode {preflight_mode!r}.",
+                    code="ONECH_PREFLIGHT_MODE_INVALID",
+                    valid_values=["deploy", "strict"],
+                    remediation="Pass --mode deploy or --mode strict.",
+                )
+
+            report = run_preflight(
+                config,
+                StaticPreflightProbe(),
+                environment=env_file,
+                mode=cast(PreflightMode, preflight_mode),
+                allow_stale_pricing=allow_stale_pricing,
+            )
+            if not report.passed:
+                failed = [c.check_id for c in report.checks if c.status == "fail"]
+                err = OnechError(
+                    f"Preflight failed ({len(failed)} check(s)): {', '.join(failed)}.",
+                    code="ONECH_PREFLIGHT_FAILED",
+                    exit_code=ExitCode(report.exit_code),
+                    remediation="Resolve failing preflight checks and re-run `onech aiapps preflight`.",
+                    doc_path="docs/spec.md",
+                )
+                return (ExitCode(report.exit_code), report.to_dict(), err, None)
+            return (ExitCode.OK, report.to_dict(), None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps preflight",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("generate")
+    def generate_cmd(
+        config: Path = opt_config,
+        deps: Path = opt_deps_default,
+        out: Path = opt_generate_out,
+        template: Path | None = opt_template_dir,
+        dry_run: bool = opt_dry_run,
+        clock: str | None = opt_clock,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.generate import generate_project
+
+            result = generate_project(
+                config,
+                deps,
+                out,
+                template_dir=template,
+                dry_run=dry_run,
+                clock=_parse_clock(clock),
+            )
+            return (ExitCode.OK, result.to_dict(), None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps generate",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("eject")
+    def eject_cmd(
+        project_dir: Path = opt_project_dir,
+        dry_run: bool = opt_dry_run,
+        registry: str | None = opt_registry_url,
+        force: bool = opt_force,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.eject import eject_project
+
+            report = eject_project(
+                project_dir,
+                dry_run=dry_run,
+                registry_url=registry,
+                force=force,
+            )
+            return (ExitCode.OK, report.to_dict(), None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps eject",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("gate")
+    def gate_cmd(
+        gate_mode: str = opt_gate_mode,
+        project_dir: Path = opt_project_dir,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.gate import GateMode, run_gate
+
+            report = run_gate(project_dir, mode=cast(GateMode, gate_mode))
+            if not report.passed:
+                failed = [c.check_id for c in report.checks if c.status == "fail"]
+                err = OnechError(
+                    f"Quality gate failed ({len(failed)} check(s)): {', '.join(failed)}.",
+                    code="ONECH_GATE_FAILED",
+                    exit_code=ExitCode(report.exit_code),
+                    remediation="Resolve failing gate checks before merging or deploying.",
+                    doc_path="docs/spec.md",
+                )
+                return (ExitCode(report.exit_code), report.to_dict(), err, None)
+            return (ExitCode.OK, report.to_dict(), None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps gate",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @pricing_app.command("sync")
+    def pricing_sync_cmd(
+        region: str = opt_region,
+        strict: bool = opt_strict_pricing,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.compose.pricing import resolve_pricing
+
+            res = resolve_pricing(region, strict=strict)
+            payload: dict[str, Any] = {
+                "region": res.region,
+                "pricing_source": res.pricing_source,
+                "captured_at": res.captured_at,
+                "pricing_hash": res.pricing_hash,
+                "age_days": res.age_days,
+                "stale_warning": res.stale_warning,
+                "model_count": len(res.models_per_1m_tokens_usd),
+                "service_count": len(res.services_monthly_usd),
+            }
+            return (ExitCode.OK, payload, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps pricing sync",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
     @aiapps_app.command("schema")
     def schema_cmd(
         name: str = arg_schema_name,
@@ -522,6 +750,11 @@ def build_app() -> Any:
                     "onech aiapps deps graph",
                     "onech aiapps deps waive",
                     "onech aiapps validate",
+                    "onech aiapps preflight",
+                    "onech aiapps generate",
+                    "onech aiapps eject",
+                    "onech aiapps gate",
+                    "onech aiapps pricing sync",
                     "onech aiapps schema",
                     "onech aiapps describe",
                 ],
@@ -539,6 +772,7 @@ def build_app() -> Any:
         raise typer.Exit(code=code)
 
     aiapps_app.add_typer(deps_app, name="deps")
+    aiapps_app.add_typer(pricing_app, name="pricing")
     app.add_typer(aiapps_app, name="aiapps")
     return app
 

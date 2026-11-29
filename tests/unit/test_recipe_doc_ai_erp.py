@@ -14,6 +14,7 @@ import pytest
 import yaml
 
 from onech.aiapps.config import load as load_onech_config
+from onech.aiapps.evals import golden_set
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RECIPE_DIR = REPO_ROOT / "recipes" / "doc-ai-erp"
@@ -174,12 +175,13 @@ def test_render_doc_ai_erp_recipe(
     agents_bytes = (out / "AGENTS.md").read_bytes()
     assert 0 < len(agents_bytes) <= 8192, f"AGENTS.md exceeds 8192 bytes: {len(agents_bytes)}"
 
-    # 7. Synthetic starter golden evals are valid YAML and marked synthetic
-    evals_raw: dict[str, Any] = yaml.safe_load(
-        (out / "evals" / "starter.golden.yaml").read_text(encoding="utf-8")
-    )
+    # 7. Synthetic starter golden evals are valid YAML, marked synthetic, and load via evals.golden_set()
+    golden_path = out / "evals" / "starter.golden.yaml"
+    evals_raw: dict[str, Any] = yaml.safe_load(golden_path.read_text(encoding="utf-8"))
     assert evals_raw["synthetic"] is True
     assert len(evals_raw["cases"]) >= 1
+    loaded_cases = golden_set(golden_path)
+    assert len(loaded_cases) == len(evals_raw["cases"])
 
     # 8. Offline PR CI runs `onech aiapps gate --mode pr` with zero AWS credentials
     ci_text = (out / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

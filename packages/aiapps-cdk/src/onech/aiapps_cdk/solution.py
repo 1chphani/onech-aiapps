@@ -206,6 +206,7 @@ class Solution(Construct):
         # 3. Graviton RDS PostgreSQL 18.3-R2 (`core.db`)
         self._database: Database | None = None
         if "core.db" in cap_set:
+            normalized_db_instance_class = db_instance_class.removeprefix("db.")
             self._database = Database(
                 self,
                 "Database",
@@ -213,7 +214,7 @@ class Solution(Construct):
                 env_name=env_name,
                 vpc=vpc,
                 kms_key=shared_kms_key,
-                instance_class=db_instance_class,
+                instance_class=normalized_db_instance_class,
                 multi_az=db_multi_az,
                 port=db_port,
                 removal_policy=removal_policy,
@@ -330,7 +331,7 @@ class Solution(Construct):
             enable_bda=enable_bda,
             auth_mode=aiapps.auth.mode,
             mfa_required=(aiapps.auth.mfa == "required"),
-            db_instance_class=aiapps.db.instance_class or "t4g.medium",
+            db_instance_class=(aiapps.db.instance_class or "t4g.medium").removeprefix("db."),
             db_multi_az=aiapps.db.multi_az,
             workflow_timeout_minutes=(
                 aiapps.jobs.timeout_minutes if aiapps.jobs is not None else 60
@@ -344,6 +345,7 @@ class Solution(Construct):
                 aiapps.sap.base_url_secret if aiapps.sap is not None else None
             ),
             kms_key=kms_key_ref,
+            sdk_version=cfg.sdk_version or SDK_VERSION,
             removal_policy=removal_policy,
         )
 
