@@ -45,9 +45,13 @@ The seven-week sequence (below, and in spec.md) is the full plan. Under phased d
 
 Separate tracks, not in the seven weeks: pooled tenancy (control plane, metering, BYOA) and the hardened blueprint, both Phase 3.
 
-## Before upstreaming customer work
+## IP boundary, open-sourcing and SOW gate
 
-Only 3 of 83 SOWs reviewed carry an IP clause. A background-IP clause must be in the SOW before any customer-derived code goes into the SDK. See [verified-facts.md](verified-facts.md).
+Only 3 of 83 SOWs reviewed carry an IP clause (see [verified-facts.md](verified-facts.md)). Before Deal 1, every SOW must attach the standard **3-bucket IP schedule** ([spec.md](spec.md)):
+
+- **Customer foreground IP:** 100% customer-owned on payment.
+- **Customer build graph (SDK, CDK, CLI, `contracts/`, recipes, AND UI packages):** 100% ejectable with zero 1CloudHub CodeArtifact or runtime endpoints. Start **source-available to customers** in Phase 1; publish publicly under **Apache-2.0** (*open source, not open contribution*) only after the 3-bucket SOW schedule is live, 3–5 deals stabilize `contracts/` v1, and `onech aiapps eject` passes end-to-end.
+- **1CloudHub proprietary commercial IP:** Regulated compliance evidence packs (MAS/BNM/BSP/MY TIA), maintained vertical/regional domain packs, hosted Phase 2 Authoring/Compliance Workspace (static/customer-hosted remains permanent for BFSI), and the Managed AI FinOps / `priors.yaml` optimization subscription (AWS Marketplace SaaS SKU alongside fixed-price Marketplace Professional Services).
 
 ## Testing
 

@@ -893,7 +893,7 @@ Stages 0 and 1 (Discover and Compose) involve customer stakeholders — infosec,
 - **Thin UI, zero duplicated logic:** Forms validate directly against the exported JSON Schemas in `contracts/` and invoke the same `compose`, `deps` and `validate` library functions as the CLI.
 - **Git stays the only source of truth:** Saving or signing off exports a hashed bundle or opens a PR to the customer repo. The authoring UI never runs `deploy`, never writes directly to a protected branch and never bypasses `onech aiapps gate`.
 - **No secret values:** Accepts resource ARNs and IDs only (KMS, Secrets Manager, VPC, subnets, IdP issuer), enforcing the same secret-handling boundary as the CLI.
-- **Phased rollout:** Phase 1 ships a zero-backend static web form and readiness viewer (imports/exports YAML and JSON or opens a PR); Phase 2 adds a hosted multi-user workspace backed by the customer repo's `deps.json` state once validated across 3 customer groups.
+- **Zero-TPRM mode for BFSI and AWS co-sell output:** Phase 1 ships a zero-backend static web form and readiness viewer (runs locally in browser or inside the customer's own AWS account/Git repo via PRs) — this remains the permanent mode for BFSI and regulated buyers so discovery never triggers an 8–16 week SaaS TPRM review. Phase 2 adds an optional hosted multi-user workspace for non-regulated customers once validated across 3 customer groups. Stage 1 can also emit an **AWS Co-Sell & Funding Pack** (projected 12-month Bedrock/AgentCore/Aurora ARR from `bom.json` for ACE/MAP/GenAI funding).
 
 
 ## Agentic development
@@ -1143,14 +1143,23 @@ The report never carries customer-sensitive information. A green team and a red 
 - Aggregates shared beyond the SDK team need at least 3 customers in every cell. A summary per release goes back to participating customers.
 - One named owner reviews reports monthly. If nobody acts on them for two quarters, the loop is paused.
 
-**Upstreaming needs a background-IP clause in the SOW.** Of 83 SOW documents reviewed (as of 20 Nov 2026), 3 have a real IP clause and they conflict; about 40 have none, which leaves the MSA or local law to govern (ambiguous, not permission); none explicitly allows shipping 1CloudHub packages as dependencies. A deal without the clause needs legal review before anything from it is upstreamed. Standard clause for SOWs (DRAFT, pending legal review):
+### IP ownership, open-source boundary and commercial model
 
-1. The customer owns its customer-specific deliverables on payment.
-2. 1CloudHub keeps its background IP, including SDKs, libraries, templates, tools, and generic enhancements that contain no customer data or confidential information.
-3. The customer gets a non-exclusive, perpetual, royalty-free licence to use, operate and modify the background IP as part of the deliverables, including through a third party.
-4. Each party keeps its residual knowledge.
-5. Third-party and open-source components stay under their own terms and are listed at handover.
-6. Confidentiality does not turn background IP into customer confidential information.
+Of 83 SOW documents reviewed (as of 20 Nov 2026), 3 have a real IP clause and they conflict; about 40 have none; and none explicitly allows shipping 1CloudHub packages as dependencies. Before Deal 1, every SOW must attach a standard 1-page **3-bucket IP schedule**:
+
+| Bucket | What it covers | Owner & licence |
+| --- | --- | --- |
+| 1 Customer foreground IP | Customer repo, `onech.yaml`, prompts, golden sets, ontology, business rules, fine-tuned/calibrated artefacts and deployed AWS stack | **100% customer-owned** on payment |
+| 2 Customer build graph (SDK, CDK, CLI & UI) | `onech-aiapps`, `@onech/aiapps`, `onech-aiapps-cdk`, `contracts/`, CLI, recipes, **and `@onech/aiapps-ui` + `@onech/aiapps-chat-widget`** (or Copier-scaffolded source) | **100% ejectable, Apache-2.0** (source-available to customers until Phase 1 review passes). Backed by a commercial SOW warranty, IP indemnity and 72-hour critical CVE SLA during support (never hiding behind Apache-2.0 "AS IS"). Zero build or runtime dependency on 1CloudHub's CodeArtifact after handover |
+| 3 1CloudHub proprietary commercial IP | Regulated compliance evidence packs (MAS AI RM, BNM RMiT Appendix 10, BSP 1137, MY TIA), maintained vertical/regional domain packs & golden eval suites, hosted Phase 2 Authoring/Compliance Workspace, `priors.yaml` benchmark registry, and Phase 3 `pooled` ControlPlane | **100% 1CloudHub-owned**; never embedded in a single-tenant customer's runtime or required to rebuild, operate or eject the deployed app |
+
+**Rules for open-sourcing and commercial packaging**
+
+- **Open source, not open contribution:** Public Apache-2.0 exists for enterprise trust, infosec auditability and clean `onech aiapps eject` — not to solicit external feature PRs. `CONTRIBUTING.md` states this explicitly.
+- **When to open-source:** Start source-available to customers during Phase 1; publish publicly under Apache-2.0 only after (1) Legal deploys the 3-bucket SOW schedule, (2) 3–5 real deals stabilize `onech.yaml` and `contracts/` v1, and (3) `onech aiapps eject` passes end-to-end with zero 1CloudHub registry or API dependencies.
+- **Tight SOW boundaries:** "Generic enhancements" and "residual knowledge" explicitly exclude customer business rules, prompts, domain ontologies, eval datasets and security/architecture metadata. Upstreaming telemetry (`onech.feedback/1.0`) stays strictly opt-in in a separate addendum so infosec review never blocks deal signature.
+- **Commercial packaging:** Capture SDK efficiency via **fixed-price outcome packages** (AWS Marketplace Professional Services for EDP retirement), not T&M day rates. Package `priors.yaml` + quarterly shadow replay + AWS Cost Explorer EDP reconciliation as a **recurring Managed AI FinOps & Optimization subscription** (Phase 2/3 AWS Marketplace SaaS SKU).
+- **Support boundary on forks:** SLA/upgrade coverage applies only to unmodified managed zones (verified by hash manifest); `onech:owned-by-customer` forks and ejected repos move to T&M/best-effort support.
 
 ### Inputs and outputs
 
@@ -1383,7 +1392,7 @@ The matrix is capped at 12 cells by default.
 To avoid running hundreds of brute-force grid experiments on every deal, `onech aiapps experiment init` seeds `variants.yaml` with a 2–4 candidate shortlist restricted exclusively to **AWS Bedrock models and inference profiles** available in `aiapps.region` and allowed by `policy.yaml`:
 
 - **External Pareto priors:** Public cost-vs-accuracy agent benchmarks (such as Princeton's Holistic Agent Leaderboard, HAL, and harness-aware evaluations), filtered to Bedrock-hosted model families, showing that simpler scaffolds paired with mid-tier models frequently sit on the Pareto frontier while flagship models with high reasoning effort cost 10–100× more for equal or lower accuracy.
-- **1CloudHub cross-deal Pareto table (`priors.yaml`):** An anonymized registry mapping `(recipe, language, bedrock_model_id, harness)` to measured `(accuracy, cost_per_unit, p95_ms)` collected only from opt-in, human-reviewed SDK feedback reports (zero customer data). Each new deal starts near-optimal on day 1 and tests at most 4–12 cells.
+- **1CloudHub Pareto benchmark registry (`priors.yaml`):** A 1CloudHub-maintained registry mapping `(recipe, language, bedrock_model_id, harness)` to measured `(accuracy, cost_per_unit, p95_ms)`, seeded primarily from **1CloudHub's own synthetic and public ASEAN benchmark corpus** (plus strictly opt-in, anonymized aggregates where ≥3 customers participate — never assuming BFSI telemetry). The open-source CLI ships with a working public baseline; 1CloudHub engagements inject the latest shortlist into the customer's `variants.yaml` with zero post-handover runtime dependency on 1CloudHub endpoints.
 - **Adaptive search over brute-force grids:** When tuning prompts or retrieval/tool harnesses, `onech aiapps experiment optimize` uses adaptive search (Bedrock Advanced Prompt Optimization, `strands-evals optimize`, or optional DSPy/GEPA adapters targeting Bedrock) on train/dev splits rather than exhaustive grids.
 - **Opt-in cost-aware routing and cascades (Phase 2/3):** For mixed-difficulty workloads where a single static model is over-provisioned, a recipe may opt into difficulty-based routing or confidence-threshold escalation across Bedrock model tiers (e.g., Nova Lite/Pro → Claude Sonnet 5, following RouteLLM / cascade patterns) to send simple queries to cheaper Bedrock models and escalate hard or low-confidence cases. Routing is allowed only within `policy.yaml` residency rules, must pass per-tier eval gates, and logs the chosen tier per `trace_id`.
 
