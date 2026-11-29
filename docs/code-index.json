@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 43,
+  "module_count": 60,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -34,6 +34,22 @@
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/__init__.py",
         "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/generate/__init__.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/hitl/__init__.py",
+        "packages/aiapps/src/onech/aiapps/hitl/review.py",
+        "packages/aiapps/src/onech/aiapps/jobs/__init__.py",
+        "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
+        "packages/aiapps/src/onech/aiapps/jobs/runner.py",
+        "packages/aiapps/src/onech/aiapps/llm/__init__.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/pii/__init__.py",
+        "packages/aiapps/src/onech/aiapps/preflight/__init__.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/sap/__init__.py",
+        "packages/aiapps/src/onech/aiapps/sap/client.py",
+        "packages/aiapps/src/onech/aiapps/storage/__init__.py",
+        "packages/aiapps/src/onech/aiapps/storage/s3.py",
         "packages/aiapps/src/onech/aiapps/validate/__init__.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
@@ -762,7 +778,9 @@
       ],
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
-        "packages/aiapps/src/onech/aiapps/compose/engine.py"
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py"
       ],
       "symbols": []
     },
@@ -1041,7 +1059,9 @@
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps/src/onech/aiapps/compose/__init__.py",
-        "packages/aiapps/src/onech/aiapps/compose/engine.py"
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py"
       ],
       "symbols": [
         {
@@ -1182,6 +1202,9 @@
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": []
@@ -1207,6 +1230,8 @@
       "imported_by": [
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
@@ -1300,6 +1325,9 @@
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
@@ -1709,7 +1737,9 @@
       "imported_by": [
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
-        "packages/aiapps/src/onech/aiapps/config/loader.py"
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py"
       ],
       "symbols": [
         {
@@ -1883,7 +1913,9 @@
         "onech.aiapps.db.connection",
         "onech.aiapps.db.migrations"
       ],
-      "imported_by": [],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/hitl/review.py"
+      ],
       "symbols": []
     },
     {
@@ -1903,7 +1935,8 @@
         "weakref"
       ],
       "imported_by": [
-        "packages/aiapps/src/onech/aiapps/db/__init__.py"
+        "packages/aiapps/src/onech/aiapps/db/__init__.py",
+        "packages/aiapps/src/onech/aiapps/hitl/review.py"
       ],
       "symbols": [
         {
@@ -2713,6 +2746,14 @@
         "packages/aiapps/src/onech/aiapps/db/migrations.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/hitl/review.py",
+        "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
+        "packages/aiapps/src/onech/aiapps/jobs/runner.py",
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/sap/client.py",
+        "packages/aiapps/src/onech/aiapps/storage/s3.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
@@ -2873,6 +2914,2985 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/generate/__init__.py",
+      "module": "onech.aiapps.generate",
+      "line_count": 17,
+      "summary": "Stage 2 project generator (`onech.aiapps.generate`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.generate.generator"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/generate/generator.py",
+      "module": "onech.aiapps.generate.generator",
+      "line_count": 449,
+      "summary": "Stage 2 idempotent project generator with `pre_generate` gate and governance scaffolding.",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "importlib",
+        "json",
+        "onech.aiapps.config.loader",
+        "onech.aiapps.config.models",
+        "onech.aiapps.errors",
+        "onech.aiapps.validate.checker",
+        "os",
+        "pathlib",
+        "tempfile",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/generate/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "GenerateResult",
+          "kind": "class",
+          "start_line": 47,
+          "end_line": 75,
+          "bases": [],
+          "doc": "Deterministic result returned by `generate_project`.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 62,
+              "end_line": 75,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_assert_not_in_runtime_context",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 89,
+          "args": [],
+          "doc": "Refuse project generation inside AWS Lambda or ECS runtime containers (exit 12).",
+          "calls": [
+            "OnechError",
+            "get"
+          ]
+        },
+        {
+          "name": "_load_deps_json",
+          "kind": "function",
+          "start_line": 92,
+          "end_line": 111,
+          "args": [
+            "deps_path"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "cast",
+            "is_file",
+            "isinstance",
+            "loads",
+            "read_text"
+          ]
+        },
+        {
+          "name": "_enforce_pre_generate_gate",
+          "kind": "function",
+          "start_line": 114,
+          "end_line": 148,
+          "args": [
+            "deps"
+          ],
+          "doc": "Block generation (exit 11) if any `pre_generate` blocking leaf is neither verified nor waived.",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "append",
+            "bool",
+            "cast",
+            "get",
+            "isinstance",
+            "join",
+            "keys",
+            "setdefault",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "_render_codeowners",
+          "kind": "function",
+          "start_line": 151,
+          "end_line": 157,
+          "args": [
+            "codeowners_team"
+          ],
+          "doc": "",
+          "calls": [
+            "join"
+          ]
+        },
+        {
+          "name": "_render_gitleaks_toml",
+          "kind": "function",
+          "start_line": 160,
+          "end_line": 172,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "_render_branch_protection_json",
+          "kind": "function",
+          "start_line": 175,
+          "end_line": 191,
+          "args": [
+            "default_branch"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps"
+          ]
+        },
+        {
+          "name": "_render_agents_md",
+          "kind": "function",
+          "start_line": 194,
+          "end_line": 218,
+          "args": [
+            "cfg"
+          ],
+          "doc": "",
+          "calls": [
+            "OnechError",
+            "encode",
+            "join",
+            "len",
+            "lower",
+            "str"
+          ]
+        },
+        {
+          "name": "_render_infra_app_py",
+          "kind": "function",
+          "start_line": 221,
+          "end_line": 235,
+          "args": [
+            "cfg"
+          ],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "_render_starter_golden_yaml",
+          "kind": "function",
+          "start_line": 238,
+          "end_line": 247,
+          "args": [
+            "cfg"
+          ],
+          "doc": "",
+          "calls": [
+            "safe_dump"
+          ]
+        },
+        {
+          "name": "_render_copier_answers",
+          "kind": "function",
+          "start_line": 250,
+          "end_line": 259,
+          "args": [
+            "cfg",
+            "app_recipe"
+          ],
+          "doc": "",
+          "calls": [
+            "safe_dump"
+          ]
+        },
+        {
+          "name": "_render_from_copier_template",
+          "kind": "function",
+          "start_line": 262,
+          "end_line": 302,
+          "args": [
+            "template_dir",
+            "cfg"
+          ],
+          "doc": "Render a Copier template into an isolated temp directory and return `{rel_path: bytes}`.",
+          "calls": [
+            "OnechError",
+            "Path",
+            "TemporaryDirectory",
+            "as_posix",
+            "import_module",
+            "is_file",
+            "read_bytes",
+            "relative_to",
+            "rglob",
+            "run_copy",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "_build_builtin_scaffold",
+          "kind": "function",
+          "start_line": 305,
+          "end_line": 325,
+          "args": [
+            "cfg",
+            "onech_bytes",
+            "deps_bytes"
+          ],
+          "doc": "",
+          "calls": [
+            "_render_copier_answers",
+            "_render_infra_app_py",
+            "_render_starter_golden_yaml",
+            "encode",
+            "len"
+          ]
+        },
+        {
+          "name": "_sha256_bytes",
+          "kind": "function",
+          "start_line": 328,
+          "end_line": 329,
+          "args": [
+            "data"
+          ],
+          "doc": "",
+          "calls": [
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_compute_content_hash",
+          "kind": "function",
+          "start_line": 332,
+          "end_line": 335,
+          "args": [
+            "file_digests"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "generate_project",
+          "kind": "function",
+          "start_line": 338,
+          "end_line": 449,
+          "args": [
+            "onech_path",
+            "deps_path",
+            "out_dir"
+          ],
+          "doc": "Generate a governed customer project repository from `onech.yaml` and `deps.json`.",
+          "calls": [
+            "GenerateResult",
+            "Path",
+            "_assert_not_in_runtime_context",
+            "_build_builtin_scaffold",
+            "_compute_content_hash",
+            "_enforce_pre_generate_gate",
+            "_load_deps_json",
+            "_render_agents_md",
+            "_render_branch_protection_json",
+            "_render_codeowners",
+            "_render_from_copier_template",
+            "_render_gitleaks_toml",
+            "_sha256_bytes",
+            "as_posix",
+            "astimezone",
+            "clock",
+            "dumps",
+            "encode",
+            "int",
+            "is_file"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/hitl/__init__.py",
+      "module": "onech.aiapps.hitl",
+      "line_count": 33,
+      "summary": "Human-in-the-loop review queue and approval audit (`M9-HITL`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.hitl.review"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/hitl/review.py",
+      "module": "onech.aiapps.hitl.review",
+      "line_count": 378,
+      "summary": "Human-in-the-loop review queue, field diff audit, segregation of duties, and quorum (`M9-HITL`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "datetime",
+        "json",
+        "onech.aiapps.db.connection",
+        "onech.aiapps.errors",
+        "psycopg",
+        "pydantic",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/hitl/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 43,
+          "end_line": 44,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "FieldDiff",
+          "kind": "class",
+          "start_line": 47,
+          "end_line": 52,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Deterministic audit record of a single field edited during human review.",
+          "methods": []
+        },
+        {
+          "name": "ReviewDecision",
+          "kind": "class",
+          "start_line": 55,
+          "end_line": 62,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Immutable audit entry for a single reviewer decision.",
+          "methods": []
+        },
+        {
+          "name": "ReviewTask",
+          "kind": "class",
+          "start_line": 65,
+          "end_line": 79,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Tenant-scoped HITL review task with quorum and decision audit history.",
+          "methods": []
+        },
+        {
+          "name": "HitlStore",
+          "kind": "class",
+          "start_line": 82,
+          "end_line": 89,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Storage abstraction for tenant-isolated HITL review tasks.",
+          "methods": [
+            {
+              "name": "save",
+              "start_line": 85,
+              "end_line": 85,
+              "args": [
+                "task"
+              ]
+            },
+            {
+              "name": "get",
+              "start_line": 87,
+              "end_line": 87,
+              "args": [
+                "tenant_id",
+                "review_id"
+              ]
+            },
+            {
+              "name": "list_pending",
+              "start_line": 89,
+              "end_line": 89,
+              "args": [
+                "tenant_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "InMemoryHitlStore",
+          "kind": "class",
+          "start_line": 92,
+          "end_line": 112,
+          "bases": [],
+          "doc": "In-memory tenant-isolated `HitlStore` for unit tests and local workflows.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 95,
+              "end_line": 96,
+              "args": []
+            },
+            {
+              "name": "save",
+              "start_line": 98,
+              "end_line": 99,
+              "args": [
+                "task"
+              ]
+            },
+            {
+              "name": "get",
+              "start_line": 101,
+              "end_line": 102,
+              "args": [
+                "tenant_id",
+                "review_id"
+              ]
+            },
+            {
+              "name": "list_pending",
+              "start_line": 104,
+              "end_line": 109,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "clear",
+              "start_line": 111,
+              "end_line": 112,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "PostgresHitlStore",
+          "kind": "class",
+          "start_line": 115,
+          "end_line": 178,
+          "bases": [],
+          "doc": "Optional `psycopg` 3 adapter persisting `ReviewTask` rows under `db.tenant_scope()`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 118,
+              "end_line": 120,
+              "args": [
+                "conn"
+              ]
+            },
+            {
+              "name": "save",
+              "start_line": 122,
+              "end_line": 139,
+              "args": [
+                "task"
+              ]
+            },
+            {
+              "name": "get",
+              "start_line": 141,
+              "end_line": 157,
+              "args": [
+                "tenant_id",
+                "review_id"
+              ]
+            },
+            {
+              "name": "list_pending",
+              "start_line": 159,
+              "end_line": 178,
+              "args": [
+                "tenant_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reset_default_store",
+          "kind": "function",
+          "start_line": 184,
+          "end_line": 186,
+          "args": [],
+          "doc": "Clear the module-level default `InMemoryHitlStore` (primarily for test isolation).",
+          "calls": [
+            "clear"
+          ]
+        },
+        {
+          "name": "_require_tenant_id",
+          "kind": "function",
+          "start_line": 189,
+          "end_line": 198,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "",
+          "calls": [
+            "AuthError",
+            "strip"
+          ]
+        },
+        {
+          "name": "create_review",
+          "kind": "function",
+          "start_line": 201,
+          "end_line": 247,
+          "args": [
+            "tenant_id",
+            "document_id",
+            "proposer_id",
+            "fields"
+          ],
+          "doc": "Create and persist a new tenant-scoped HITL review task.",
+          "calls": [
+            "ConfigError",
+            "ReviewTask",
+            "_require_tenant_id",
+            "dict",
+            "now",
+            "save",
+            "strip",
+            "uuid4"
+          ]
+        },
+        {
+          "name": "get_review",
+          "kind": "function",
+          "start_line": 250,
+          "end_line": 269,
+          "args": [
+            "tenant_id",
+            "review_id"
+          ],
+          "doc": "Retrieve a review task strictly scoped to `tenant_id`.",
+          "calls": [
+            "OnechError",
+            "_require_tenant_id",
+            "get"
+          ]
+        },
+        {
+          "name": "_compute_field_diffs",
+          "kind": "function",
+          "start_line": 272,
+          "end_line": 286,
+          "args": [
+            "current_fields",
+            "edits"
+          ],
+          "doc": "",
+          "calls": [
+            "FieldDiff",
+            "append",
+            "dict",
+            "get",
+            "keys",
+            "sorted",
+            "tuple"
+          ]
+        },
+        {
+          "name": "submit_review",
+          "kind": "function",
+          "start_line": 289,
+          "end_line": 378,
+          "args": [
+            "tenant_id",
+            "review_id",
+            "reviewer_id",
+            "decision",
+            "edits",
+            "comment"
+          ],
+          "doc": "Submit a human review decision with SoD (`proposer != approver`), quorum, and field-diff audit.",
+          "calls": [
+            "ConfigError",
+            "PolicyViolationError",
+            "ReviewDecision",
+            "_compute_field_diffs",
+            "_require_tenant_id",
+            "get_review",
+            "len",
+            "model_copy",
+            "now",
+            "save",
+            "strip"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/jobs/__init__.py",
+      "module": "onech.aiapps.jobs",
+      "line_count": 35,
+      "summary": "Bounded Step Functions jobs & `StepEnvelope[T]` contracts (`M8-JOBS`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.jobs.envelope",
+        "onech.aiapps.jobs.runner"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/jobs/runner.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
+      "module": "onech.aiapps.jobs.envelope",
+      "line_count": 186,
+      "summary": "Frozen Pydantic v2 `StepEnvelope[T]` contract matching `contracts/v1/step.schema.json`.",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "functools",
+        "hashlib",
+        "json",
+        "jsonschema",
+        "onech.aiapps.errors",
+        "pathlib",
+        "pydantic",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/jobs/__init__.py",
+        "packages/aiapps/src/onech/aiapps/jobs/runner.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 34,
+          "end_line": 35,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "StepContext",
+          "kind": "class",
+          "start_line": 38,
+          "end_line": 57,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Execution context propagated across every Step Functions hop.",
+          "methods": [
+            {
+              "name": "_validate_parent_hashes",
+              "start_line": 53,
+              "end_line": 57,
+              "args": [
+                "cls",
+                "value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ArtifactRef",
+          "kind": "class",
+          "start_line": 60,
+          "end_line": 67,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "S3 claim-check reference used when payloads exceed the 32 KB inline limit.",
+          "methods": []
+        },
+        {
+          "name": "StepUsage",
+          "kind": "class",
+          "start_line": 70,
+          "end_line": 76,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Token, cost, and latency accounting for a single step.",
+          "methods": []
+        },
+        {
+          "name": "ExecutionLimits",
+          "kind": "class",
+          "start_line": 79,
+          "end_line": 84,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Circuit-breaker bounds enforced by `@step`.",
+          "methods": []
+        },
+        {
+          "name": "_step_schema_validator",
+          "kind": "function",
+          "start_line": 88,
+          "end_line": 96,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "Draft202012Validator",
+            "Path",
+            "cwd",
+            "is_file",
+            "loads",
+            "lru_cache",
+            "read_text",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_canonical_json_bytes",
+          "kind": "function",
+          "start_line": 99,
+          "end_line": 102,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode"
+          ]
+        },
+        {
+          "name": "StepEnvelope",
+          "kind": "class",
+          "start_line": 105,
+          "end_line": 186,
+          "bases": [
+            "BaseModel",
+            "Generic[T]"
+          ],
+          "doc": "Bounded Step Functions DAG envelope (`onech.step/1`).",
+          "methods": [
+            {
+              "name": "_validate_payload_or_artifact_ref",
+              "start_line": 125,
+              "end_line": 138,
+              "args": []
+            },
+            {
+              "name": "input_sha256",
+              "start_line": 140,
+              "end_line": 145,
+              "args": []
+            },
+            {
+              "name": "to_contract_dict",
+              "start_line": 147,
+              "end_line": 170,
+              "args": []
+            },
+            {
+              "name": "from_contract_dict",
+              "start_line": 173,
+              "end_line": 186,
+              "args": [
+                "cls",
+                "data"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/jobs/runner.py",
+      "module": "onech.aiapps.jobs.runner",
+      "line_count": 359,
+      "summary": "Bounded `@step` circuit-breaker decorator and Step Functions `JobsClient` (`M8-JOBS`).",
+      "imports": [
+        "__future__",
+        "boto3",
+        "botocore.exceptions",
+        "collections.abc",
+        "functools",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "onech.aiapps.jobs.envelope",
+        "pydantic",
+        "re",
+        "time",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/jobs/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "compute_loop_hash",
+          "kind": "function",
+          "start_line": 41,
+          "end_line": 43,
+          "args": [
+            "step_id",
+            "input_sha256"
+          ],
+          "doc": "Compute deterministic loop-detection hash for `(step_id, input_sha256)`.",
+          "calls": [
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "step",
+          "kind": "function",
+          "start_line": 46,
+          "end_line": 151,
+          "args": [
+            "step_id"
+          ],
+          "doc": "Decorate a `StepEnvelope` handler with hop, loop, budget, and deadline circuit breakers.",
+          "calls": [
+            "ConfigError",
+            "DeadlineExceededError",
+            "ExecutionLimits",
+            "LoopDetectedError",
+            "MaxHopsExceededError",
+            "QuotaExceededError",
+            "compute_loop_hash",
+            "fn",
+            "input_sha256",
+            "int",
+            "len",
+            "max",
+            "model_copy",
+            "now_fn",
+            "strip",
+            "wraps"
+          ]
+        },
+        {
+          "name": "StepFunctionsClientProtocol",
+          "kind": "class",
+          "start_line": 154,
+          "end_line": 175,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Minimal boto3 Step Functions client surface required by `JobsClient`.",
+          "methods": [
+            {
+              "name": "start_execution",
+              "start_line": 157,
+              "end_line": 163,
+              "args": []
+            },
+            {
+              "name": "describe_execution",
+              "start_line": 165,
+              "end_line": 165,
+              "args": []
+            },
+            {
+              "name": "send_task_success",
+              "start_line": 167,
+              "end_line": 167,
+              "args": []
+            },
+            {
+              "name": "send_task_failure",
+              "start_line": 169,
+              "end_line": 175,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "JobExecution",
+          "kind": "class",
+          "start_line": 178,
+          "end_line": 189,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Normalized Step Functions execution status.",
+          "methods": []
+        },
+        {
+          "name": "_sanitize_execution_name",
+          "kind": "function",
+          "start_line": 192,
+          "end_line": 197,
+          "args": [
+            "kind",
+            "run_id"
+          ],
+          "doc": "",
+          "calls": [
+            "strip",
+            "sub"
+          ]
+        },
+        {
+          "name": "JobsClient",
+          "kind": "class",
+          "start_line": 200,
+          "end_line": 359,
+          "bases": [],
+          "doc": "Thin AWS Step Functions workflow client supporting injectable boto3 clients.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 203,
+              "end_line": 210,
+              "args": []
+            },
+            {
+              "name": "_client",
+              "start_line": 212,
+              "end_line": 216,
+              "args": []
+            },
+            {
+              "name": "start",
+              "start_line": 218,
+              "end_line": 258,
+              "args": [
+                "state_machine_arn",
+                "kind",
+                "envelope"
+              ]
+            },
+            {
+              "name": "wait_for_human",
+              "start_line": 260,
+              "end_line": 276,
+              "args": [
+                "task_token",
+                "review_id"
+              ]
+            },
+            {
+              "name": "complete",
+              "start_line": 278,
+              "end_line": 304,
+              "args": [
+                "task_token",
+                "output"
+              ]
+            },
+            {
+              "name": "status",
+              "start_line": 306,
+              "end_line": 359,
+              "args": [
+                "execution_arn"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/llm/__init__.py",
+      "module": "onech.aiapps.llm",
+      "line_count": 39,
+      "summary": "AWS Bedrock-only LLM runtime (`M6-LLM`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.llm.client"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/llm/client.py",
+      "module": "onech.aiapps.llm.client",
+      "line_count": 803,
+      "summary": "AWS Bedrock-only LLM runtime with residency enforcement, quotas, Guardrails, and M5a log scrubbing (`M6-LLM`).",
+      "imports": [
+        "__future__",
+        "boto3",
+        "collections.abc",
+        "dataclasses",
+        "datetime",
+        "json",
+        "logging",
+        "onech.aiapps.compose.pricing",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.region",
+        "onech.aiapps.errors",
+        "onech.aiapps.pii.deterministic",
+        "pydantic",
+        "re",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/llm/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "GuardrailRef",
+          "kind": "class",
+          "start_line": 51,
+          "end_line": 63,
+          "bases": [],
+          "doc": "AWS Bedrock Guardrail runtime reference.",
+          "methods": [
+            {
+              "name": "to_bedrock_config",
+              "start_line": 58,
+              "end_line": 63,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "TokenUsage",
+          "kind": "class",
+          "start_line": 67,
+          "end_line": 72,
+          "bases": [],
+          "doc": "Token counts returned by Bedrock Converse.",
+          "methods": []
+        },
+        {
+          "name": "LlmResponse",
+          "kind": "class",
+          "start_line": 76,
+          "end_line": 84,
+          "bases": [],
+          "doc": "Structured response from `onech.aiapps.llm.converse`.",
+          "methods": []
+        },
+        {
+          "name": "ExtractResult",
+          "kind": "class",
+          "start_line": 88,
+          "end_line": 92,
+          "bases": [],
+          "doc": "Typed structured extraction result paired with its underlying `LlmResponse`.",
+          "methods": []
+        },
+        {
+          "name": "ClassifyResult",
+          "kind": "class",
+          "start_line": 96,
+          "end_line": 101,
+          "bases": [],
+          "doc": "Classification label result paired with its underlying `LlmResponse`.",
+          "methods": []
+        },
+        {
+          "name": "_empty_any_dict",
+          "kind": "function",
+          "start_line": 104,
+          "end_line": 105,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "PromptTemplate",
+          "kind": "class",
+          "start_line": 109,
+          "end_line": 117,
+          "bases": [],
+          "doc": "Versioned prompt retrieved from Bedrock Prompt Management or local registry.",
+          "methods": []
+        },
+        {
+          "name": "UsageRecord",
+          "kind": "class",
+          "start_line": 121,
+          "end_line": 132,
+          "bases": [],
+          "doc": "Single tenant-tagged LLM invocation usage & cost record.",
+          "methods": []
+        },
+        {
+          "name": "TenantUsageSummary",
+          "kind": "class",
+          "start_line": 136,
+          "end_line": 144,
+          "bases": [],
+          "doc": "Aggregated token usage and USD spend for a single tenant.",
+          "methods": []
+        },
+        {
+          "name": "_as_str_mapping",
+          "kind": "function",
+          "start_line": 147,
+          "end_line": 151,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "isinstance",
+            "items",
+            "str"
+          ]
+        },
+        {
+          "name": "_as_any_list",
+          "kind": "function",
+          "start_line": 154,
+          "end_line": 157,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "_validate_tenant_id",
+          "kind": "function",
+          "start_line": 160,
+          "end_line": 169,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "",
+          "calls": [
+            "AuthError",
+            "strip"
+          ]
+        },
+        {
+          "name": "_default_bedrock_runtime_client",
+          "kind": "function",
+          "start_line": 172,
+          "end_line": 176,
+          "args": [
+            "region"
+          ],
+          "doc": "",
+          "calls": [
+            "client"
+          ]
+        },
+        {
+          "name": "_default_bedrock_agent_client",
+          "kind": "function",
+          "start_line": 179,
+          "end_line": 183,
+          "args": [
+            "region"
+          ],
+          "doc": "",
+          "calls": [
+            "client"
+          ]
+        },
+        {
+          "name": "_normalize_messages",
+          "kind": "function",
+          "start_line": 186,
+          "end_line": 206,
+          "args": [
+            "messages"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_str_mapping",
+            "append",
+            "cast",
+            "get",
+            "isinstance",
+            "str"
+          ]
+        },
+        {
+          "name": "_extract_prompt_preview",
+          "kind": "function",
+          "start_line": 209,
+          "end_line": 219,
+          "args": [
+            "messages"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_any_list",
+            "_as_str_mapping",
+            "append",
+            "get",
+            "join",
+            "str"
+          ]
+        },
+        {
+          "name": "_extract_response_text",
+          "kind": "function",
+          "start_line": 222,
+          "end_line": 237,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_any_list",
+            "_as_str_mapping",
+            "append",
+            "get",
+            "join",
+            "str"
+          ]
+        },
+        {
+          "name": "_extract_guardrail_action",
+          "kind": "function",
+          "start_line": 240,
+          "end_line": 249,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_str_mapping",
+            "get",
+            "isinstance",
+            "lower",
+            "str"
+          ]
+        },
+        {
+          "name": "_strip_json_fences",
+          "kind": "function",
+          "start_line": 252,
+          "end_line": 257,
+          "args": [
+            "raw_text"
+          ],
+          "doc": "",
+          "calls": [
+            "group",
+            "search",
+            "strip"
+          ]
+        },
+        {
+          "name": "LlmClient",
+          "kind": "class",
+          "start_line": 260,
+          "end_line": 705,
+          "bases": [],
+          "doc": "AWS Bedrock-only LLM runtime enforcing residency, quotas, Guardrails, and M5a log scrubbing.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 263,
+              "end_line": 291,
+              "args": [
+                "llm_config"
+              ]
+            },
+            {
+              "name": "runtime_client",
+              "start_line": 294,
+              "end_line": 297,
+              "args": []
+            },
+            {
+              "name": "agent_client",
+              "start_line": 300,
+              "end_line": 303,
+              "args": []
+            },
+            {
+              "name": "model_for",
+              "start_line": 305,
+              "end_line": 316,
+              "args": [
+                "task"
+              ]
+            },
+            {
+              "name": "_quota_enforced",
+              "start_line": 318,
+              "end_line": 321,
+              "args": []
+            },
+            {
+              "name": "_compute_cost_usd",
+              "start_line": 323,
+              "end_line": 329,
+              "args": [
+                "model_id",
+                "input_tokens",
+                "output_tokens"
+              ]
+            },
+            {
+              "name": "_check_budgets",
+              "start_line": 331,
+              "end_line": 396,
+              "args": []
+            },
+            {
+              "name": "converse",
+              "start_line": 398,
+              "end_line": 531,
+              "args": [
+                "messages"
+              ]
+            },
+            {
+              "name": "extract",
+              "start_line": 533,
+              "end_line": 579,
+              "args": [
+                "text",
+                "schema"
+              ]
+            },
+            {
+              "name": "classify",
+              "start_line": 581,
+              "end_line": 643,
+              "args": [
+                "text",
+                "labels"
+              ]
+            },
+            {
+              "name": "get_prompt",
+              "start_line": 645,
+              "end_line": 692,
+              "args": [
+                "key",
+                "version"
+              ]
+            },
+            {
+              "name": "usage",
+              "start_line": 694,
+              "end_line": 705,
+              "args": [
+                "tenant_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "converse",
+          "kind": "function",
+          "start_line": 708,
+          "end_line": 734,
+          "args": [
+            "client",
+            "messages"
+          ],
+          "doc": "Functional wrapper around `LlmClient.converse`.",
+          "calls": [
+            "converse"
+          ]
+        },
+        {
+          "name": "extract",
+          "kind": "function",
+          "start_line": 737,
+          "end_line": 761,
+          "args": [
+            "client",
+            "text",
+            "schema"
+          ],
+          "doc": "Functional wrapper around `LlmClient.extract`.",
+          "calls": [
+            "extract"
+          ]
+        },
+        {
+          "name": "classify",
+          "kind": "function",
+          "start_line": 764,
+          "end_line": 788,
+          "args": [
+            "client",
+            "text",
+            "labels"
+          ],
+          "doc": "Functional wrapper around `LlmClient.classify`.",
+          "calls": [
+            "classify"
+          ]
+        },
+        {
+          "name": "model_for",
+          "kind": "function",
+          "start_line": 791,
+          "end_line": 793,
+          "args": [
+            "client",
+            "task"
+          ],
+          "doc": "Functional wrapper around `LlmClient.model_for`.",
+          "calls": [
+            "model_for"
+          ]
+        },
+        {
+          "name": "get_prompt",
+          "kind": "function",
+          "start_line": 796,
+          "end_line": 798,
+          "args": [
+            "client",
+            "key",
+            "version"
+          ],
+          "doc": "Functional wrapper around `LlmClient.get_prompt`.",
+          "calls": [
+            "get_prompt"
+          ]
+        },
+        {
+          "name": "usage",
+          "kind": "function",
+          "start_line": 801,
+          "end_line": 803,
+          "args": [
+            "client",
+            "tenant_id"
+          ],
+          "doc": "Functional wrapper around `LlmClient.usage`.",
+          "calls": [
+            "usage"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/pii/__init__.py",
+      "module": "onech.aiapps.pii",
+      "line_count": 27,
+      "summary": "Deterministic ASEAN PII recognisers and log scrubbers (`M5a-PII-DET`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.pii.deterministic"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/llm/client.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/pii/deterministic.py",
+      "module": "onech.aiapps.pii.deterministic",
+      "line_count": 273,
+      "summary": "Deterministic zero-spaCy, zero-LLM ASEAN PII recogniser & log scrubber (`M5a-PII-DET`).",
+      "imports": [
+        "__future__",
+        "calendar",
+        "dataclasses",
+        "re",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/llm/client.py",
+        "packages/aiapps/src/onech/aiapps/pii/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "PiiMatch",
+          "kind": "class",
+          "start_line": 89,
+          "end_line": 95,
+          "bases": [],
+          "doc": "A single deterministic PII detection span within a text string.",
+          "methods": []
+        },
+        {
+          "name": "_is_valid_yymmdd",
+          "kind": "function",
+          "start_line": 98,
+          "end_line": 105,
+          "args": [
+            "yy",
+            "mm",
+            "dd"
+          ],
+          "doc": "",
+          "calls": [
+            "monthrange"
+          ]
+        },
+        {
+          "name": "is_valid_sg_nric_fin",
+          "kind": "function",
+          "start_line": 108,
+          "end_line": 126,
+          "args": [
+            "value"
+          ],
+          "doc": "Validate a Singapore NRIC/FIN (`S`, `T`, `F`, `G`, `M`) using the official ICA checksum.",
+          "calls": [
+            "int",
+            "isdigit",
+            "len",
+            "strip",
+            "sum",
+            "upper",
+            "zip"
+          ]
+        },
+        {
+          "name": "is_valid_my_mykad",
+          "kind": "function",
+          "start_line": 129,
+          "end_line": 138,
+          "args": [
+            "value"
+          ],
+          "doc": "Validate a Malaysian MyKad (`YYMMDD-PB-####`) date and JPN state/place-of-birth code.",
+          "calls": [
+            "_is_valid_yymmdd",
+            "int",
+            "isdigit",
+            "len",
+            "replace",
+            "strip"
+          ]
+        },
+        {
+          "name": "is_valid_ph_philsys",
+          "kind": "function",
+          "start_line": 141,
+          "end_line": 147,
+          "args": [
+            "value"
+          ],
+          "doc": "Validate a 16-digit Philippine PhilSys Number (PSN / PCN).",
+          "calls": [
+            "isdigit",
+            "len",
+            "set",
+            "strip",
+            "sub"
+          ]
+        },
+        {
+          "name": "is_valid_ph_tin",
+          "kind": "function",
+          "start_line": 150,
+          "end_line": 156,
+          "args": [
+            "value"
+          ],
+          "doc": "Validate a Philippine BIR Tax Identification Number (`###-###-###[-###..#####]`).",
+          "calls": [
+            "fullmatch",
+            "join",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "is_valid_id_nik",
+          "kind": "function",
+          "start_line": 159,
+          "end_line": 178,
+          "args": [
+            "value"
+          ],
+          "doc": "Validate a 16-digit Indonesian NIK (`PPKKCCDDMMYYNNNN`, day +40 for female).",
+          "calls": [
+            "_is_valid_yymmdd",
+            "int",
+            "isdigit",
+            "len",
+            "strip"
+          ]
+        },
+        {
+          "name": "_deduplicate_matches",
+          "kind": "function",
+          "start_line": 181,
+          "end_line": 190,
+          "args": [
+            "candidates"
+          ],
+          "doc": "Resolve overlapping matches deterministically (earliest start, then longest span).",
+          "calls": [
+            "append",
+            "sorted"
+          ]
+        },
+        {
+          "name": "detect_pii",
+          "kind": "function",
+          "start_line": 193,
+          "end_line": 237,
+          "args": [
+            "text"
+          ],
+          "doc": "Detect all valid ASEAN PII tokens in `text` deterministically.",
+          "calls": [
+            "PiiMatch",
+            "_deduplicate_matches",
+            "append",
+            "end",
+            "finditer",
+            "group",
+            "is_valid_id_nik",
+            "is_valid_my_mykad",
+            "is_valid_ph_philsys",
+            "is_valid_ph_tin",
+            "is_valid_sg_nric_fin",
+            "start"
+          ]
+        },
+        {
+          "name": "scrub_text",
+          "kind": "function",
+          "start_line": 240,
+          "end_line": 253,
+          "args": [
+            "text"
+          ],
+          "doc": "Replace all detected ASEAN PII tokens in `text` with `[REDACTED:<KIND>]`.",
+          "calls": [
+            "append",
+            "detect_pii",
+            "join"
+          ]
+        },
+        {
+          "name": "_scrub_value",
+          "kind": "function",
+          "start_line": 256,
+          "end_line": 268,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "_scrub_value",
+            "cast",
+            "isinstance",
+            "items",
+            "scrub_text",
+            "tuple"
+          ]
+        },
+        {
+          "name": "scrub_dict",
+          "kind": "function",
+          "start_line": 271,
+          "end_line": 273,
+          "args": [
+            "payload"
+          ],
+          "doc": "Recursively scrub string values in `payload` while preserving all dictionary keys.",
+          "calls": [
+            "_scrub_value",
+            "items"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/preflight/__init__.py",
+      "module": "onech.aiapps.preflight",
+      "line_count": 25,
+      "summary": "Stage 3 read-only preflight verification (`onech.aiapps.preflight`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.preflight.checks"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+      "module": "onech.aiapps.preflight.checks",
+      "line_count": 931,
+      "summary": "Stage 3 preflight checks (10 read-only checks) with injectable offline probes.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "json",
+        "onech.aiapps.compose.pricing",
+        "onech.aiapps.config.loader",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.region",
+        "onech.aiapps.errors",
+        "pathlib",
+        "pydantic",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/preflight/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "CheckResult",
+          "kind": "class",
+          "start_line": 43,
+          "end_line": 61,
+          "bases": [],
+          "doc": "Result of a single preflight check.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 53,
+              "end_line": 61,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "PreflightReport",
+          "kind": "class",
+          "start_line": 65,
+          "end_line": 90,
+          "bases": [],
+          "doc": "Deterministic `onech.preflight/1` report returned by `run_preflight`.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 77,
+              "end_line": 87,
+              "args": []
+            },
+            {
+              "name": "to_json",
+              "start_line": 89,
+              "end_line": 90,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "PreflightProbe",
+          "kind": "class",
+          "start_line": 94,
+          "end_line": 131,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Injectable AWS and environment probe protocol for 100% offline-testable preflight.",
+          "methods": [
+            {
+              "name": "get_caller_identity",
+              "start_line": 97,
+              "end_line": 99,
+              "args": []
+            },
+            {
+              "name": "list_accessible_bedrock_models",
+              "start_line": 101,
+              "end_line": 103,
+              "args": [
+                "region"
+              ]
+            },
+            {
+              "name": "describe_kms_key",
+              "start_line": 105,
+              "end_line": 107,
+              "args": [
+                "key_arn"
+              ]
+            },
+            {
+              "name": "secret_exists",
+              "start_line": 109,
+              "end_line": 111,
+              "args": [
+                "secret_id"
+              ]
+            },
+            {
+              "name": "check_service_quotas",
+              "start_line": 113,
+              "end_line": 117,
+              "args": [
+                "region",
+                "services"
+              ]
+            },
+            {
+              "name": "check_vpc_network",
+              "start_line": 119,
+              "end_line": 123,
+              "args": [
+                "region",
+                "vpc_id",
+                "subnet_ids"
+              ]
+            },
+            {
+              "name": "check_idp_issuer",
+              "start_line": 125,
+              "end_line": 127,
+              "args": [
+                "issuer",
+                "idp_type"
+              ]
+            },
+            {
+              "name": "check_external_connector",
+              "start_line": 129,
+              "end_line": 131,
+              "args": [
+                "name",
+                "target"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "StaticPreflightProbe",
+          "kind": "class",
+          "start_line": 135,
+          "end_line": 188,
+          "bases": [],
+          "doc": "In-memory deterministic `PreflightProbe` implementation for offline tests and dry runs.",
+          "methods": [
+            {
+              "name": "get_caller_identity",
+              "start_line": 154,
+              "end_line": 155,
+              "args": []
+            },
+            {
+              "name": "list_accessible_bedrock_models",
+              "start_line": 157,
+              "end_line": 159,
+              "args": [
+                "region"
+              ]
+            },
+            {
+              "name": "describe_kms_key",
+              "start_line": 161,
+              "end_line": 164,
+              "args": [
+                "key_arn"
+              ]
+            },
+            {
+              "name": "secret_exists",
+              "start_line": 166,
+              "end_line": 167,
+              "args": [
+                "secret_id"
+              ]
+            },
+            {
+              "name": "check_service_quotas",
+              "start_line": 169,
+              "end_line": 175,
+              "args": [
+                "region",
+                "services"
+              ]
+            },
+            {
+              "name": "check_vpc_network",
+              "start_line": 177,
+              "end_line": 181,
+              "args": [
+                "region",
+                "vpc_id",
+                "subnet_ids"
+              ]
+            },
+            {
+              "name": "check_idp_issuer",
+              "start_line": 183,
+              "end_line": 185,
+              "args": [
+                "issuer",
+                "idp_type"
+              ]
+            },
+            {
+              "name": "check_external_connector",
+              "start_line": 187,
+              "end_line": 188,
+              "args": [
+                "name",
+                "target"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_canonical_hash",
+          "kind": "function",
+          "start_line": 191,
+          "end_line": 194,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "items",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_load_onech_config_lenient",
+          "kind": "function",
+          "start_line": 197,
+          "end_line": 249,
+          "args": [
+            "config"
+          ],
+          "doc": "Parse `onech.yaml` into `OnechConfig` without failing early on region/model policy.",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "Path",
+            "cast",
+            "deep_merge",
+            "dict",
+            "error_count",
+            "errors",
+            "get",
+            "is_file",
+            "isinstance",
+            "model_validate",
+            "pop",
+            "read_text",
+            "safe_load"
+          ]
+        },
+        {
+          "name": "_load_environment_dict",
+          "kind": "function",
+          "start_line": 252,
+          "end_line": 278,
+          "args": [
+            "environment"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "Path",
+            "cast",
+            "is_file",
+            "isinstance",
+            "read_text",
+            "safe_load"
+          ]
+        },
+        {
+          "name": "_check_sts_account",
+          "kind": "function",
+          "start_line": 281,
+          "end_line": 323,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "get",
+            "get_caller_identity",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "_check_region_snapshot",
+          "kind": "function",
+          "start_line": 326,
+          "end_line": 370,
+          "args": [
+            "cfg"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "load_region_snapshot"
+          ]
+        },
+        {
+          "name": "_check_bedrock_models",
+          "kind": "function",
+          "start_line": 373,
+          "end_line": 458,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "append",
+            "items",
+            "join",
+            "len",
+            "list_accessible_bedrock_models",
+            "sorted",
+            "validate_model_policy"
+          ]
+        },
+        {
+          "name": "_check_kms_key",
+          "kind": "function",
+          "start_line": 461,
+          "end_line": 512,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "describe_kms_key",
+            "get"
+          ]
+        },
+        {
+          "name": "_check_secrets",
+          "kind": "function",
+          "start_line": 515,
+          "end_line": 565,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "append",
+            "join",
+            "len",
+            "secret_exists",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_check_service_quotas",
+          "kind": "function",
+          "start_line": 568,
+          "end_line": 628,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "append",
+            "check_service_quotas",
+            "get",
+            "isinstance",
+            "join",
+            "set",
+            "sorted",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_check_vpc_network",
+          "kind": "function",
+          "start_line": 631,
+          "end_line": 689,
+          "args": [
+            "cfg",
+            "environment",
+            "probe"
+          ],
+          "doc": "Greenfield-safe invariant: run ONLY when environment.yaml supplies an existing vpc_id.",
+          "calls": [
+            "CheckResult",
+            "cast",
+            "check_vpc_network",
+            "get",
+            "isinstance",
+            "sorted",
+            "str",
+            "strip",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_check_auth_idp",
+          "kind": "function",
+          "start_line": 692,
+          "end_line": 744,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "check_idp_issuer"
+          ]
+        },
+        {
+          "name": "_check_external_connectors",
+          "kind": "function",
+          "start_line": 747,
+          "end_line": 803,
+          "args": [
+            "cfg",
+            "probe"
+          ],
+          "doc": "",
+          "calls": [
+            "CheckResult",
+            "append",
+            "check_external_connector",
+            "items",
+            "join",
+            "sorted",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_check_pricing_freshness",
+          "kind": "function",
+          "start_line": 806,
+          "end_line": 866,
+          "args": [
+            "cfg"
+          ],
+          "doc": "Non-deadlocking deploy invariant: stale (>30d) fails in strict mode, warns in deploy or allow_stale_pricing.",
+          "calls": [
+            "CheckResult",
+            "resolve_pricing"
+          ]
+        },
+        {
+          "name": "run_preflight",
+          "kind": "function",
+          "start_line": 869,
+          "end_line": 931,
+          "args": [
+            "config",
+            "probe"
+          ],
+          "doc": "Run all 10 numbered read-only preflight checks and return a deterministic `PreflightReport`.",
+          "calls": [
+            "PolicyConfig",
+            "PreflightReport",
+            "_canonical_hash",
+            "_check_auth_idp",
+            "_check_bedrock_models",
+            "_check_external_connectors",
+            "_check_kms_key",
+            "_check_pricing_freshness",
+            "_check_region_snapshot",
+            "_check_secrets",
+            "_check_service_quotas",
+            "_check_sts_account",
+            "_check_vpc_network",
+            "_load_environment_dict",
+            "_load_onech_config_lenient",
+            "all",
+            "int",
+            "to_dict"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/sap/__init__.py",
+      "module": "onech.aiapps.sap",
+      "line_count": 31,
+      "summary": "SAP ERP OData & Business One adapter (`M10-SAP`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.sap.client"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/sap/client.py",
+      "module": "onech.aiapps.sap.client",
+      "line_count": 558,
+      "summary": "SAP ERP OData & Business One client with injectable transport and idempotency (`M10-SAP`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "importlib",
+        "onech.aiapps.errors",
+        "pydantic",
+        "typing",
+        "urllib.parse"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/sap/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 35,
+          "end_line": 36,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "SapResponse",
+          "kind": "class",
+          "start_line": 39,
+          "end_line": 44,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Normalized HTTP/OData response returned by a `SapTransport`.",
+          "methods": []
+        },
+        {
+          "name": "SapTransport",
+          "kind": "class",
+          "start_line": 47,
+          "end_line": 58,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Injectable HTTP/OData transport protocol so unit tests run 100% offline.",
+          "methods": [
+            {
+              "name": "request",
+              "start_line": 50,
+              "end_line": 58,
+              "args": [
+                "method",
+                "url"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HttpxSapTransport",
+          "kind": "class",
+          "start_line": 61,
+          "end_line": 112,
+          "bases": [],
+          "doc": "Default `httpx`-backed transport (imports `httpx` lazily so `[sap]` stays optional).",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 64,
+              "end_line": 65,
+              "args": []
+            },
+            {
+              "name": "request",
+              "start_line": 67,
+              "end_line": 112,
+              "args": [
+                "method",
+                "url"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "SapPostResult",
+          "kind": "class",
+          "start_line": 115,
+          "end_line": 124,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Typed result of an idempotent SAP prefill (park) or post operation.",
+          "methods": []
+        },
+        {
+          "name": "B1Session",
+          "kind": "class",
+          "start_line": 127,
+          "end_line": 132,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Active SAP Business One Service Layer session.",
+          "methods": []
+        },
+        {
+          "name": "IdempotencyStore",
+          "kind": "class",
+          "start_line": 135,
+          "end_line": 140,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Idempotency cache keyed by `(operation, document_id)` to prevent SAP double-posting.",
+          "methods": [
+            {
+              "name": "get",
+              "start_line": 138,
+              "end_line": 138,
+              "args": [
+                "operation",
+                "document_id"
+              ]
+            },
+            {
+              "name": "put",
+              "start_line": 140,
+              "end_line": 140,
+              "args": [
+                "operation",
+                "document_id",
+                "result"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "InMemoryIdempotencyStore",
+          "kind": "class",
+          "start_line": 143,
+          "end_line": 153,
+          "bases": [],
+          "doc": "In-memory `IdempotencyStore` keyed by `(operation, document_id)`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 146,
+              "end_line": 147,
+              "args": []
+            },
+            {
+              "name": "get",
+              "start_line": 149,
+              "end_line": 150,
+              "args": [
+                "operation",
+                "document_id"
+              ]
+            },
+            {
+              "name": "put",
+              "start_line": 152,
+              "end_line": 153,
+              "args": [
+                "operation",
+                "document_id",
+                "result"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_format_odata_literal",
+          "kind": "function",
+          "start_line": 156,
+          "end_line": 162,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance",
+            "replace",
+            "str"
+          ]
+        },
+        {
+          "name": "_build_odata_filter",
+          "kind": "function",
+          "start_line": 165,
+          "end_line": 169,
+          "args": [
+            "filters"
+          ],
+          "doc": "",
+          "calls": [
+            "_format_odata_literal",
+            "join",
+            "keys",
+            "sorted"
+          ]
+        },
+        {
+          "name": "_extract_sap_error_message",
+          "kind": "function",
+          "start_line": 172,
+          "end_line": 186,
+          "args": [
+            "body"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "get",
+            "isinstance",
+            "str"
+          ]
+        },
+        {
+          "name": "_unwrap_odata_entity",
+          "kind": "function",
+          "start_line": 189,
+          "end_line": 193,
+          "args": [
+            "body"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "dict",
+            "get",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "_unwrap_odata_collection",
+          "kind": "function",
+          "start_line": 196,
+          "end_line": 214,
+          "args": [
+            "body"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "dict",
+            "get",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "_extract_sap_document_number",
+          "kind": "function",
+          "start_line": 217,
+          "end_line": 236,
+          "args": [
+            "body"
+          ],
+          "doc": "",
+          "calls": [
+            "ExternalServiceError",
+            "_unwrap_odata_entity",
+            "get",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "SapClient",
+          "kind": "class",
+          "start_line": 239,
+          "end_line": 536,
+          "bases": [],
+          "doc": "Typed SAP ERP client supporting `ecc_btp_proxy`, `s4_odata`, and `b1`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 242,
+              "end_line": 273,
+              "args": [
+                "kind"
+              ]
+            },
+            {
+              "name": "_prefix",
+              "start_line": 275,
+              "end_line": 280,
+              "args": []
+            },
+            {
+              "name": "_default_headers",
+              "start_line": 282,
+              "end_line": 291,
+              "args": [
+                "extra"
+              ]
+            },
+            {
+              "name": "_send",
+              "start_line": 293,
+              "end_line": 318,
+              "args": [
+                "method",
+                "url"
+              ]
+            },
+            {
+              "name": "read_po",
+              "start_line": 320,
+              "end_line": 334,
+              "args": [
+                "po_number"
+              ]
+            },
+            {
+              "name": "lookup",
+              "start_line": 336,
+              "end_line": 352,
+              "args": [
+                "entity",
+                "filters"
+              ]
+            },
+            {
+              "name": "_validate_write_args",
+              "start_line": 354,
+              "end_line": 367,
+              "args": [
+                "document_id",
+                "write_mode"
+              ]
+            },
+            {
+              "name": "post_supplier_invoice",
+              "start_line": 369,
+              "end_line": 410,
+              "args": [
+                "document_id",
+                "payload"
+              ]
+            },
+            {
+              "name": "post_journal",
+              "start_line": 412,
+              "end_line": 450,
+              "args": [
+                "document_id",
+                "payload"
+              ]
+            },
+            {
+              "name": "b1_session",
+              "start_line": 452,
+              "end_line": 490,
+              "args": []
+            },
+            {
+              "name": "b1_post",
+              "start_line": 492,
+              "end_line": 536,
+              "args": [
+                "document_id",
+                "entity",
+                "payload"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "client",
+          "kind": "function",
+          "start_line": 539,
+          "end_line": 558,
+          "args": [
+            "kind"
+          ],
+          "doc": "Create a typed `SapClient` for `ecc_btp_proxy`, `s4_odata`, or `b1`.",
+          "calls": [
+            "SapClient"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/storage/__init__.py",
+      "module": "onech.aiapps.storage",
+      "line_count": 39,
+      "summary": "Tenant-isolated S3 storage helpers (`M4-STORAGE`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.storage.s3"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/storage/s3.py",
+      "module": "onech.aiapps.storage.s3",
+      "line_count": 540,
+      "summary": "Tenant-scoped S3 storage, KMS encryption context, presigned URLs, and loop-safe event triggers (`M4-STORAGE`).",
+      "imports": [
+        "__future__",
+        "base64",
+        "boto3",
+        "collections.abc",
+        "dataclasses",
+        "functools",
+        "json",
+        "onech.aiapps.errors",
+        "typing",
+        "urllib.parse"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/storage/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_empty_str_dict",
+          "kind": "function",
+          "start_line": 41,
+          "end_line": 42,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "PresignedUrl",
+          "kind": "class",
+          "start_line": 46,
+          "end_line": 54,
+          "bases": [],
+          "doc": "Presigned S3 URL with tenant-scoped key and required upload headers.",
+          "methods": []
+        },
+        {
+          "name": "PutObjectResult",
+          "kind": "class",
+          "start_line": 58,
+          "end_line": 66,
+          "bases": [],
+          "doc": "Result of a tenant-scoped SSE-KMS S3 object upload.",
+          "methods": []
+        },
+        {
+          "name": "_validate_tenant_id",
+          "kind": "function",
+          "start_line": 69,
+          "end_line": 88,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "Validate and normalize a non-empty, path-safe `tenant_id`.",
+          "calls": [
+            "AuthError",
+            "strip"
+          ]
+        },
+        {
+          "name": "tenant_key",
+          "kind": "function",
+          "start_line": 91,
+          "end_line": 124,
+          "args": [
+            "tenant_id",
+            "key"
+          ],
+          "doc": "Resolve and enforce the canonical per-tenant S3 key `tenants/<tenant_id>/<key>`.",
+          "calls": [
+            "AuthError",
+            "PolicyViolationError",
+            "_validate_tenant_id",
+            "any",
+            "lstrip",
+            "split",
+            "startswith"
+          ]
+        },
+        {
+          "name": "kms_encryption_context",
+          "kind": "function",
+          "start_line": 127,
+          "end_line": 131,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "Build the base64-encoded KMS encryption context JSON `{\"tenant_id\": \"<id>\"}`.",
+          "calls": [
+            "_validate_tenant_id",
+            "b64encode",
+            "decode",
+            "dumps",
+            "encode"
+          ]
+        },
+        {
+          "name": "_default_s3_client",
+          "kind": "function",
+          "start_line": 134,
+          "end_line": 138,
+          "args": [
+            "region"
+          ],
+          "doc": "",
+          "calls": [
+            "client"
+          ]
+        },
+        {
+          "name": "_encode_tagging",
+          "kind": "function",
+          "start_line": 141,
+          "end_line": 142,
+          "args": [
+            "tags"
+          ],
+          "doc": "",
+          "calls": [
+            "items",
+            "join",
+            "quote"
+          ]
+        },
+        {
+          "name": "StorageClient",
+          "kind": "class",
+          "start_line": 145,
+          "end_line": 296,
+          "bases": [],
+          "doc": "Tenant-isolated S3 client enforcing SSE-KMS, encryption context, and tenant prefixes.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 148,
+              "end_line": 165,
+              "args": [
+                "bucket"
+              ]
+            },
+            {
+              "name": "client",
+              "start_line": 168,
+              "end_line": 171,
+              "args": []
+            },
+            {
+              "name": "put_object",
+              "start_line": 173,
+              "end_line": 223,
+              "args": [
+                "key",
+                "body"
+              ]
+            },
+            {
+              "name": "presign_upload",
+              "start_line": 225,
+              "end_line": 273,
+              "args": [
+                "key"
+              ]
+            },
+            {
+              "name": "presign_download",
+              "start_line": 275,
+              "end_line": 296,
+              "args": [
+                "key"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "put_object",
+          "kind": "function",
+          "start_line": 299,
+          "end_line": 323,
+          "args": [
+            "bucket",
+            "key",
+            "body"
+          ],
+          "doc": "Module-level helper for tenant-scoped SSE-KMS S3 uploads.",
+          "calls": [
+            "StorageClient",
+            "put_object"
+          ]
+        },
+        {
+          "name": "presign_upload",
+          "kind": "function",
+          "start_line": 326,
+          "end_line": 346,
+          "args": [
+            "bucket",
+            "key"
+          ],
+          "doc": "Module-level helper for tenant-scoped presigned `PUT` URLs.",
+          "calls": [
+            "StorageClient",
+            "presign_upload"
+          ]
+        },
+        {
+          "name": "presign_download",
+          "kind": "function",
+          "start_line": 349,
+          "end_line": 360,
+          "args": [
+            "bucket",
+            "key"
+          ],
+          "doc": "Module-level helper for tenant-scoped presigned `GET` URLs.",
+          "calls": [
+            "StorageClient",
+            "presign_download"
+          ]
+        },
+        {
+          "name": "_normalize_prefix",
+          "kind": "function",
+          "start_line": 363,
+          "end_line": 365,
+          "args": [
+            "prefix"
+          ],
+          "doc": "",
+          "calls": [
+            "strip"
+          ]
+        },
+        {
+          "name": "_prefixes_overlap",
+          "kind": "function",
+          "start_line": 368,
+          "end_line": 373,
+          "args": [
+            "prefix_a",
+            "prefix_b"
+          ],
+          "doc": "",
+          "calls": [
+            "_normalize_prefix",
+            "startswith"
+          ]
+        },
+        {
+          "name": "_as_str_mapping",
+          "kind": "function",
+          "start_line": 376,
+          "end_line": 380,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "isinstance",
+            "items",
+            "str"
+          ]
+        },
+        {
+          "name": "_extract_record_bucket_key",
+          "kind": "function",
+          "start_line": 383,
+          "end_line": 397,
+          "args": [
+            "record"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_str_mapping",
+            "get",
+            "str",
+            "unquote_plus"
+          ]
+        },
+        {
+          "name": "_is_truthy_generated",
+          "kind": "function",
+          "start_line": 400,
+          "end_line": 405,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance",
+            "lower",
+            "strip"
+          ]
+        },
+        {
+          "name": "_inspect_record_metadata_and_tags",
+          "kind": "function",
+          "start_line": 408,
+          "end_line": 441,
+          "args": [
+            "record",
+            "s3_client"
+          ],
+          "doc": "",
+          "calls": [
+            "_as_str_mapping",
+            "_extract_record_bucket_key",
+            "get",
+            "get_object_tagging",
+            "head_object",
+            "items",
+            "lower",
+            "str"
+          ]
+        },
+        {
+          "name": "_resolve_hop_count",
+          "kind": "function",
+          "start_line": 444,
+          "end_line": 457,
+          "args": [
+            "event",
+            "record",
+            "metadata"
+          ],
+          "doc": "",
+          "calls": [
+            "get",
+            "int"
+          ]
+        },
+        {
+          "name": "on_s3_event",
+          "kind": "function",
+          "start_line": 460,
+          "end_line": 540,
+          "args": [],
+          "doc": "Decorator for loop-safe S3 event handlers.",
+          "calls": [
+            "MaxHopsExceededError",
+            "PolicyViolationError",
+            "_as_str_mapping",
+            "_inspect_record_metadata_and_tags",
+            "_is_truthy_generated",
+            "_prefixes_overlap",
+            "_resolve_hop_count",
+            "append",
+            "cast",
+            "dict",
+            "func",
+            "get",
+            "isinstance",
+            "wraps"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps/src/onech/aiapps/validate/__init__.py",
       "module": "onech.aiapps.validate",
       "line_count": 15,
@@ -2882,7 +5902,8 @@
         "onech.aiapps.validate.checker"
       ],
       "imported_by": [
-        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py"
       ],
       "symbols": []
     },
@@ -2907,6 +5928,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/validate/__init__.py"
       ],
       "symbols": [
