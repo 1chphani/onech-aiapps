@@ -53,7 +53,7 @@ cdk = [
 # Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)
 cli = [
   "typer==0.29.2",
-  "rich==14.3.3",
+  "rich==15.0.0",
   "copier==9.19.1",
 ]
 # Phase 2/3 CLI tooling (deferred until needed)
@@ -75,11 +75,12 @@ test = [
 ]
 evals = [
   "strands-agents-evals==1.11.0",
-  "deepeval==4.3.4",
   "ragas==0.4.4",
   "inspect-ai==0.3.291",
   "scikit-learn==1.9.1",
 ]
+# Isolated optional OSS metric adapter: deepeval caps rich<15 while strands-agents-evals requires rich>=15
+evals-deepeval = ["deepeval==4.3.4"]
 redteam = ["garak==0.17.1", "pyrit==1.2.1"]
 quality = [
   "ruff==0.17.6",
@@ -97,6 +98,10 @@ quality = [
 
 [tool.uv]
 required-version = "==0.13.9"
+conflicts = [
+  [{ group = "evals" }, { group = "evals-deepeval" }],
+  [{ group = "cli" }, { group = "evals-deepeval" }],
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"
