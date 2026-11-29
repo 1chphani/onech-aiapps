@@ -6,5 +6,6 @@ k6=v2.4.0
 trivy=v0.76.2
 osv-scanner=v2.7.1
 cosign=v3.1.6
+checkov=3.4.6
 genai-idp-accelerator=v0.6.15
 fast-agentcore-template=v0.4.2

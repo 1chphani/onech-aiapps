@@ -87,7 +87,7 @@ quality = [
   "pyright==1.1.414",
   "sqlfluff==4.5.0",
   "cfn-lint==1.61.0",
-  "checkov==3.4.6",
+  # checkov==3.4.6 hard-pins boto3==1.35.49; pinned in tools.lock and invoked via `uvx checkov==3.4.6`
   "bandit==1.9.4",
   "pip-audit==2.10.1",
   "mutmut==3.9.0",
