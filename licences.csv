@@ -1,0 +1,24 @@
+licence,status,package_scope,notes
+MIT,allowed,*,Standard permissive licence
+MIT-0,allowed,*,MIT No Attribution
+Apache-2.0,allowed,*,Standard permissive licence
+BSD-2-Clause,allowed,*,Standard permissive licence
+BSD-3-Clause,allowed,*,Standard permissive licence
+ISC,allowed,*,Standard permissive licence
+MPL-2.0,allowed,*,Unmodified library use only
+HPND,allowed,*,Historical Permission Notice and Disclaimer
+PSF-2.0,allowed,*,Python Software Foundation License
+CNRI-Python,allowed,*,CNRI Python License (permissive PSF stack)
+ZPL-2.1,allowed,*,Zope Public License (permissive)
+0BSD,allowed,*,Zero-Clause BSD
+CC0-1.0,allowed,*,Public domain dedication
+Unlicense,allowed,*,Public domain dedication
+LGPL-3.0-only,exception,psycopg,Written LGPL exception: dynamic-linked / pure-Python psycopg 3 only (never psycopg[binary] static libpq)
+LGPL-3.0-or-later,exception,psycopg,Written LGPL exception: dynamic-linked / pure-Python psycopg 3 only (never psycopg[binary] static libpq)
+LGPL-3.0-only,exception,psycopg-pool,Companion pool for dynamic-linked / pure-Python psycopg 3
+LGPL-3.0-or-later,exception,psycopg-pool,Companion pool for dynamic-linked / pure-Python psycopg 3
+GPL-3.0-only,exception,jinja2-ansible-filters,CLI-only dev/template-generation transitive dep of copier (never bundled in Lambda runtime assets)
+AGPL-3.0-only,forbidden,*,Forbidden per AGENTS.md §5 (e.g. PyMuPDF / TruffleHog)
+AGPL-3.0-or-later,forbidden,*,Forbidden per AGENTS.md §5
+GPL-3.0-only,forbidden,*,Forbidden copyleft licence
+GPL-3.0-or-later,forbidden,*,Forbidden copyleft licence

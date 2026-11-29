@@ -1297,8 +1297,8 @@
       "heading": "Python: runtime (`onech.aiapps`)",
       "level": 2,
       "start_line": 13,
-      "end_line": 41,
-      "line_count": 29,
+      "end_line": 44,
+      "line_count": 32,
       "summary": "Core dependencies (thin Lambda runtime; stays under 250 MB / 1 s cold-start limits):"
     },
     {
@@ -1306,9 +1306,9 @@
       "file": "docs/versions.md",
       "heading": "Python: CDK, CLI and tooling",
       "level": 2,
-      "start_line": 42,
-      "end_line": 56,
-      "line_count": 15,
+      "start_line": 45,
+      "end_line": 60,
+      "line_count": 16,
       "summary": ""
     },
     {
@@ -1316,8 +1316,8 @@
       "file": "docs/versions.md",
       "heading": "Python: testing, quality and security",
       "level": 2,
-      "start_line": 57,
-      "end_line": 89,
+      "start_line": 61,
+      "end_line": 93,
       "line_count": 33,
       "summary": ""
     },
@@ -1326,8 +1326,8 @@
       "file": "docs/versions.md",
       "heading": "npm (Phase 1 static `onech Blueprint`, Phase 2 chat UIs, Phase 3 TypeScript packages)",
       "level": 2,
-      "start_line": 90,
-      "end_line": 134,
+      "start_line": 94,
+      "end_line": 138,
       "line_count": 45,
       "summary": ""
     },
@@ -1336,8 +1336,8 @@
       "file": "docs/versions.md",
       "heading": "Database & CI/CD (ARM64, checked 29 Nov 2026)",
       "level": 2,
-      "start_line": 135,
-      "end_line": 141,
+      "start_line": 139,
+      "end_line": 145,
       "line_count": 7,
       "summary": ""
     },
@@ -1346,8 +1346,8 @@
       "file": "docs/versions.md",
       "heading": "Binaries and upstream templates",
       "level": 2,
-      "start_line": 142,
-      "end_line": 154,
+      "start_line": 146,
+      "end_line": 158,
       "line_count": 13,
       "summary": ""
     },
@@ -1356,8 +1356,8 @@
       "file": "docs/versions.md",
       "heading": "Pending pins (verify & lock before Phase 2/3 CI)",
       "level": 2,
-      "start_line": 155,
-      "end_line": 160,
+      "start_line": 159,
+      "end_line": 164,
       "line_count": 6,
       "summary": "Phase 1 security/test tools (pytest-copie, bandit, pip-audit, osv-scanner, trivy, cosign, mutmut, scikit-learn, pnpm) are now locked above. Remaining deferred pins:"
     },
@@ -1366,8 +1366,8 @@
       "file": "docs/versions.md",
       "heading": "Models (Bedrock, by profile)",
       "level": 2,
-      "start_line": 161,
-      "end_line": 172,
+      "start_line": 165,
+      "end_line": 176,
       "line_count": 12,
       "summary": "global.* inference is rejected under data_residency: region_only and is off by default for BFSI."
     },

@@ -64,10 +64,10 @@
       "name": "Monorepo scaffold (uv, pnpm, parallel L0-L5 CI, tools.lock SHA-256 verification, AGENTS.md <=8KB)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "G0-PR1", "type": "hard"}, {"id": "G0-PY314", "type": "hard"}],
       "gates": ["L0 static green", "DAG check green"],
-      "evidence_ref": null
+      "evidence_ref": "feat/f0-monorepo (uv workspace, ADR 0002, licences.csv, offline PR CI)"
     },
     {
       "id": "F1-CONTRACTS",

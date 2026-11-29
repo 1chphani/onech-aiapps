@@ -22,6 +22,9 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | pydantic-settings | 2.16.3 |
 | jsonschema | 4.26.0 |
 | opentelemetry-sdk | 1.45.2 |
+| PyYAML | 6.0.4 |
+| PyJWT | 2.15.1 |
+| cryptography | 50.0.2 |
 
 **Phase 1 optional extras** (installed only when activated in `onech.yaml`; verified by orphan gate):
 
@@ -52,6 +55,7 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | copier | 9.19.1 |
 | libcst | 1.9.0 |
 | uv | 0.13.9 |
+| hatchling | 1.33.0 |
 | bedrock-agentcore-starter-toolkit | 0.3.14 |
 
 ## Python: testing, quality and security
