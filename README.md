@@ -17,12 +17,14 @@ The 1CloudHub AI apps SDK: a Python runtime (`onech.aiapps`), CDK constructs wit
 
 ## Phases at a glance
 
-1. **Lean core** (~4 weeks, 2 engineers): one Python package, the core CLI and the `doc-ai-erp` recipe, built on the AWS GenAI IDP Accelerator and FAST. Done when one existing Doc-AI repo is ported and the review passes after 3 deals.
-2. **Widen**: agents, chat and data recipes, feedback, multi_company tenancy. Each item needs 3 customer groups.
-3. **Platform**: jsii/TypeScript, UI packages, ontology, pooled tenancy, the hardened overlay.
+1. **Lean core** (~4 weeks, 2 engineers): one Python package, the core CLI, static schema-driven authoring UI (zero-backend BFSI mode), live AWS Pricing fetch-on-run (`pricing/<region>.json` fallback), and the `doc-ai-erp` recipe built on the AWS GenAI IDP Accelerator and FAST. Source-available to customers under the 3-bucket SOW IP schedule; done when one existing Doc-AI repo is ported and the review passes after 3 deals.
+2. **Widen**: agents, chat and data recipes (incl. Databricks Delta Sharing / SQL Warehouse), feedback, Pareto priors (`priors.yaml`) + cadenced production shadow replay + opt-in Bedrock cascades, optional hosted authoring workspace, and `multi_company` tenancy. Each item needs 3 customer groups. Public Apache-2.0 release of the customer build graph (including UI packages) follows once the 3 open-source gates pass.
+3. **Platform**: jsii/TypeScript, UI packages, ontology, pooled tenancy ControlPlane, and the hardened regulated overlay.
 
 ## Defaults worth knowing
 
-- Region ap-southeast-1, `data_residency: region_only`; `global.*` inference is rejected.
+- Region `ap-southeast-1`, `data_residency: region_only`; all foundation models and embeddings run exclusively through **AWS Bedrock** (non-Bedrock IDs and unapproved `global.*` inference are rejected).
 - Auth is Cognito native unless the requirements name Entra ID or another IdP.
-- Nothing is deployed without a requirement: `compose` builds the dependency tree from inputs and outputs, and the orphan check fails any resource with no requirement.
+- Nothing is deployed without a requirement: `compose` builds the dependency tree (`deps.json`) from inputs and outputs, and the orphan check fails any resource with no requirement.
+- 100% ejectable customer build graph: zero post-handover dependency on any 1CloudHub CodeArtifact mirror or runtime endpoint.
+

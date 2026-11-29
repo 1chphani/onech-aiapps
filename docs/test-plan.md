@@ -6,6 +6,16 @@ This is the test plan for onech-aiapps. The first part maps the spec's test laye
 
 Pull requests run fast and deterministic: no AWS credentials and no Bedrock calls. Real AWS, real models and real users are tested nightly, at release and at go-live.
 
+## Verification and proof strategy
+
+Every capability in `onech-aiapps` belongs to one of three proof classes so PR pipelines stay fast and deterministic while AI outcomes remain statistically rigorous:
+
+| Proof class | Scope | How we prove correctness & edge cases |
+| --- | --- | --- |
+| **A · Kernel invariants** *(zero tolerance)* | `compose`, `deps.json`, `db.tenant_scope`, `llm` residency/budget/pricing resolver, `Solution` CDK orphan & stateful guards, minor-unit money codec | Hypothesis property tests (idempotency, order-independence), L1 `compose` edge-case matrix, real Postgres (`testcontainers`) adversarial `FORCE RLS` + `SET LOCAL` tests, CDK template assertions (`exit 15` on stateful replacement), and weekly `mutmut` mutation testing to prove tests catch real bugs rather than testing mocks |
+| **B · Boundary & integration** *(seam-mocked on PR, real sandbox nightly)* | `api`/`auth`, `storage`, `jobs`, `sap`, `databricks`, `docai` preprocess, Copier recipes, `copier update`, `onech aiapps eject` | Single `contracts/` JSON Schema & OpenAPI suite run against both Python and TS runtimes; `schemathesis` API fuzzing + negative JWT authz suite; `moto` / `botocore.Stubber` / Step Functions `TestState` / recorded Bedrock Converse, SAP OData & Databricks fixtures; `pytest-copie` end-to-end recipe generation + `copier update` + `eject` dry-run proving zero 1CloudHub registry/endpoint dependencies; nightly seeded-fault **negative preflight** proving alarms actually fire |
+| **C · Probabilistic AI outcomes** *(statistical proof, never string equality)* | OCR/extraction accuracy, RAG grounding, SQL execution accuracy, SEA PII recall, guardrails, red-teaming | Repeated trials (`K ≥ 3`), Wilson 95% CI lower bounds, paired bootstrap 95% CIs + Holm/Benjamini–Hochberg correction across variants, cross-family calibrated judges (`TPR/TNR ≥ 0.85, kappa ≥ 0.6`), blind held-out sets, and `garak`/`PyRIT` prompt-injection & canary-leak suites |
+
 ## Layers, frameworks and phases
 
 | Layer | Frameworks (pinned) | Runs | Budget | Phase |
@@ -15,8 +25,8 @@ Pull requests run fast and deterministic: no AWS credentials and no Bedrock call
 | L2 CDK | aws-cdk-lib 2.278.0 `assertions`, cdk-nag 3.1.0 via `Annotations`, cfn-guard 3.3.0 on `cdk.out`, checkov 3.4.6; jsii smoke test | PR | < 3 min | 1 (jsii: 3) |
 | L3 CLI | pytest golden JSON, exit-code matrix (0, 64, 10, 11, 3, 4, 5, 6, 12, 13, 14, 15), schema check on every `--output json`, run-twice byte-identical | PR | < 2 min | 1 |
 | L4 Workflow and agent | Step Functions TestState API; strands-agents 1.65.0 with a stub model and ToolSimulator; `agentcore dev` (bedrock-agentcore-starter-toolkit 0.3.14) | PR mocked, nightly real | < 5 min PR | 1 (jobs, hitl); 2 (agents) |
-| L5 Integration and API | testcontainers 4.15.0 (Postgres), schemathesis 4.33.4 against the OpenAPI contracts | PR (containers), nightly | < 10 min | 1 |
-| L6 Deployed (nightly) | Fresh-account deploy of standard, budget and strict stacks in ap-southeast-1; preflight; tenant isolation suite (Phase 2+) | nightly | < 30 min deploy | 1 |
+| L5 Integration, API and recipes | testcontainers 4.15.0 (Postgres), schemathesis 4.33.4 against OpenAPI contracts; pytest-copie recipe generation, `copier update` and `eject` dry-run | PR (containers + 1 recipe), nightly (full matrix) | < 10 min | 1 |
+| L6 Deployed (nightly) | Fresh-account deploy of standard, budget and strict stacks in ap-southeast-1; preflight (incl. negative fault injection); tenant isolation suite (Phase 2+) | nightly | < 30 min deploy | 1 |
 | L7 Quality and go-live | Golden sets with 95% CI lower bound (strands-agents-evals 1.11.0, deepeval 4.3.4, ragas 0.4.4, inspect-ai 0.3.291); judge calibration (TPR/TNR ≥ 0.85, kappa ≥ 0.6) | nightly, release, go-live | per deal | 1 |
 | Performance | k6 v2.4.0 (API), locust 2.47.0 (Python load), Bedrock token and cost budgets | release, go-live | — | 1 |
 | UX and accessibility | @playwright/test 1.65.1, @axe-core/playwright 4.14.0 | nightly | — | 2 (chat UIs), 3 (UI packages) |
@@ -29,13 +39,13 @@ Phase 1 is done when these pass on the ported Doc-AI repo:
 
 1. L0–L3 green on every PR, within budget, with no AWS credentials in CI.
 2. Exit-code matrix covers all twelve codes, and each `--output json` validates against its schema.
-3. Dependency-tree tests: `compose` is deterministic, the orphan check fails on any resource with no requirement, and a project with no SAP input synthesises zero SAP resources.
+3. Dependency-tree & `compose` edge-case matrix green: `compose` is deterministic, the orphan check fails on any resource with no requirement, and a project with no SAP input synthesises zero SAP resources.
 4. cdk-nag and cfn-guard clean, or each suppression documented.
-5. Region and residency gate: a `data_residency: region_only` project refuses any `global.*` model id and any geo profile not listed in `policy.yaml` `geo_allowed`.
+5. Region, Bedrock-only and residency gate: non-Bedrock model IDs fail validation/`compose`; a `data_residency: region_only` project refuses any `global.*` model id and any geo profile not listed in `policy.yaml` `geo_allowed`.
 6. Strict profile: judge runs on Nova Pro (APAC geo) only when `geo_allowed: [judge, guardrails]`; otherwise the in-region Claude judge, with calibration recorded.
 7. Per-language Doc-AI and PII cases for EN, TH, VI, MS, ID and TL: Textract for supported languages, vision_llm otherwise; the custom Presidio + LLM recogniser catches seeded PII in all six.
 8. Golden set for `doc-ai-erp` passes on the 95% CI lower bound; template Excel output matches its fixture.
-9. Nightly fresh-account deploy of standard, budget and strict stacks in under 30 minutes.
+9. Nightly fresh-account deploy of standard, budget and strict stacks in under 30 minutes, with `onech aiapps eject` dry-run proving zero 1CloudHub registry or endpoint dependencies.
 10. gitleaks, detect-secrets and the licence gate clean; SBOMs produced.
 
 ## Spec Testing section (copied)
@@ -159,14 +169,14 @@ Developers and coding agents iterate in minutes; every result still ends in the 
 
 | Capability | Decision | What we use |
 | --- | --- | --- |
-| `try` | Build, thin | Converse/InvokeAgentRuntime, then AgentCore `Evaluate` on the returned span; cost from our price table |
+| `try` | Build, thin | Converse/InvokeAgentRuntime, then AgentCore `Evaluate` on the returned span; cost from live AWS Price List API (with `pricing/<region>.json` snapshot fallback) |
 | `variants.yaml` matrix | Build: schema + expansion | Prompt variants are Prompt Management versions |
 | Experiment run | Use | AgentCore Evaluations (GA Mar 2026, listed in ap-southeast-1): on-demand dataset runs, StartBatchEvaluation, built-in, custom LLM and Lambda code evaluators, ground truth (built-in evaluators route globally from Singapore, so strict and regulated tenants use custom evaluators only). Strands Evals for local/offline runs and simulators |
 | `compare` | Build | Per language and unit splits, cost per case, p50/p95 latency, Pareto front, deltas with CIs, failing traces (AgentCore batch gives averages only) |
 | Playground | Build, thin: Cloudscape composite | Drafts only, no publish button |
 | `promote` | Build | New Prompt Management version as a draft, then a PR into the CI gate. Refused for agent principals |
 | Prompt optimisation | Use, opt-in | Bedrock Advanced Prompt Optimization for templates (Singapore is one of its 14 regions; any text model in the region can be a target; judges are Claude Opus 4.6–5.5 or Sonnet 4.5–5.5; up to 5 models, 10 templates and 100 samples per job; verified 22 Nov 2026). AgentCore Recommendations (preview) for agent prompts and tool descriptions. Output is just another variant |
-| Prompt routing | Defer | Not available for Claude or in ap-southeast-1 |
+| Prompt routing | Defer AWS managed; SDK opt-in | AWS managed Intelligent Prompt Routing is deferred (not available for Claude or in ap-southeast-1); SDK-level opt-in cost-aware cascades across Bedrock tiers (Phase 2/3) are supported within `policy.yaml` residency rules |
 | OSS | Optional adapters only | Inspect AI (MIT), DSPy/GEPA (MIT) for offline research; Ragas, DeepEval (Apache-2.0) as metric libraries. promptfoo is not a dependency: MIT, but under acquisition by OpenAI (Mar 2026), so pin it if used |
 
 **CLI**
@@ -199,7 +209,7 @@ The matrix is capped at 12 cells by default.
 
 **experiment.json fields**
 
-- `schema`, `id`, `git_sha`, `dataset` {set, hash}, `budget` {limit\_usd, spent\_usd, stopped\_early}
+- `schema`, `id`, `git_sha`, `dataset` {set, hash}, `budget` {limit\_usd, spent\_usd, stopped\_early}, `pricing` {source: `live | snapshot_fallback`, fetched\_at, hash}
 - `variants[]` with prompt, model and agent config refs
 - `metrics`: overall {pass\_rate, ci95}, and by language and unit with n
 - `cost_usd_per_case`, `latency_ms` {p50, p95}, `delta_vs_baseline` with ci95, `significant` (after correction), `pareto`, `failing` \[{case\_id, trace\_id, evaluator, explanation}\]
@@ -228,6 +238,11 @@ The matrix is capped at 12 cells by default.
 - **Developers** keep `variants.yaml` and `experiment.json` in the repo; `promote` opens a PR.
 - Both end in the same version store and the same gate.
 - AgentCore Optimization configuration bundles overlap with tenant config. Tenant config stays separate while bundles are in preview; revisit at GA.
+
+**Cost-accuracy priors and cadenced production re-evaluation**
+
+- `experiment init` seeds a 2–4 candidate AWS Bedrock shortlist from external Pareto priors (HAL) and 1CloudHub's synthetic/public ASEAN `priors.yaml` (with a public baseline in OSS and zero post-handover 1CloudHub endpoint dependency).
+- Production stacks run a scheduled re-evaluation loop (`evals.cadence: weekly | monthly`) that harvests PII-redacted Tier 2/3 adjudicated traces + stratified `trace_snapshot` samples, shadow-replays top Bedrock Pareto candidates in-account, emits `evals/cadence-report.json`, and opens a human-reviewed PR into `onech aiapps gate` (never auto-switching production).
 
 **Still to verify**
 
@@ -279,7 +294,7 @@ The go-live protocol takes about one day per customer:
 | SAST | Bandit, Semgrep CE or Opengrep | PR | No new High or Critical; suppressions have a ticket and an expiry date |
 | Dependencies | pip-audit, OSV-Scanner, Trivy (pinned and signature-verified) | PR, nightly | No fixable High or Critical; KEV-listed CVEs block |
 | IaC | cdk-nag (AwsSolutions plus NIST packs), cfn-guard, Checkov | PR | No unsuppressed errors; hardened rules mandatory |
-| Supply chain | CycloneDX SBOM, cosign, SLSA provenance, PEP 740 attestations checked against the CodeArtifact mirror | Release | Every artifact signed and verified |
+| Supply chain | CycloneDX SBOM, cosign, SLSA provenance, PEP 740 attestations checked against the customer's package mirror (or public PyPI/npm) | Release | Every artifact signed and verified |
 | Secrets | gitleaks on pre-commit and PR, full history nightly | PR, nightly | Zero; a verified secret is rotated |
 | API and auth | ZAP API scan from OpenAPI; authz suite (`alg:none`, wrong `kid`, `aud` or `iss`, expired tokens, forged role claims, ID token used as access token, IDOR, `/session` replay, TTL and cross-origin) | Nightly in staging, full at release | No High; every authz case passes |
 | LLM and agent | garak, PyRIT; promptfoo optional and pinned (suite below) | Smoke on PR, full nightly, extended at release | Attack success rate within threshold and not above baseline; zero canary leaks |

@@ -30,7 +30,7 @@ Recipes compose the five packages; one config file per customer drives both runt
 
 Five published packages (Python runtime, TypeScript runtime, CDK, UI and chat widget) carry all 17 common features; anything used by fewer than 3 customer groups lives in a recipe. Contracts are language-neutral JSON Schema and OpenAPI files in `contracts/` and are the source of truth: the pydantic models and the TypeScript types are generated from them, and both runtimes pass the same contract suites.
 
-`onech-aiapps`: Python runtime (`import onech.aiapps`; Lambda and AgentCore). It holds every module below, and is the only runtime for agents, docai, data and ontology. Core deps: boto3, aws-lambda-powertools, pydantic, psycopg 3 (LGPL, under the licence exception), xlsxwriter, openpyxl (template-conformant Excel). Extras: `[agents]` strands-agents, sqlglot; `[docai]` pypdfium2; `[voice]` Amazon Transcribe (en, tl, th, vi, ms, id), with Transcribe PII redaction for en and the SDK custom recogniser for the other locales; `[sap]` pyodata, httpx; `[data]` the landing pipeline (parse, chunk, PII-redact, dedupe, quality); `[connectors]` dlt; `[ontology]` the ontology linter, drift check and compiler.
+`onech-aiapps`: Python runtime (`import onech.aiapps`; Lambda and AgentCore). It holds every module below, and is the only runtime for agents, docai, data and ontology. Core deps: boto3, aws-lambda-powertools, pydantic, psycopg 3 (LGPL, under the licence exception), xlsxwriter, openpyxl (template-conformant Excel). Extras: `[agents]` strands-agents, sqlglot; `[docai]` pypdfium2; `[voice]` Amazon Transcribe (en, tl, th, vi, ms, id), with Transcribe PII redaction for en and the SDK custom recogniser for the other locales; `[sap]` pyodata, httpx; `[data]` the landing pipeline (parse, chunk, PII-redact, dedupe, quality); `[connectors]` dlt, Databricks (`delta-sharing`, `databricks-sql-connector`); `[ontology]` the ontology linter, drift check and compiler.
 
 | Module | Public surface | Common features covered |
 | --- | --- | --- |
@@ -111,6 +111,7 @@ aiapps:
   evals:
     golden: evals/acme.golden.yaml
     owner: "ap.lead@acme.com"  # owns prompt accuracy
+    cadence: monthly           # weekly | monthly (scheduled production shadow replay)
     chat_items_per_language: 20
     docai_documents: 30
     gates:                     # per deal, never below the SDK floor; values below are the defaults
@@ -210,7 +211,7 @@ The SDK runs in five stages, 0 to 4, plus operate. Each stage takes a fixed set 
 | 2 Generate | `onech aiapps generate --repo <url> [--create]`: Copier (`copier copy recipes/<name>`), once per app | `onech.yaml`, recipe answers, target repo | Customer repo (URL, protections applied, first commit SHA): app code, `infra/app.py`, evals, `AGENTS.md` |
 | 3 Build and deploy | Any CI (GitHub Actions or CodePipeline/CodeBuild): `onech aiapps gate` (preflight, dependency tree, ontology compile (when ontology is activated), cdk synth, evals and every other gate), then cdk deploy | `onech.yaml`, `customer.json`, `ontology.yaml` (if present), golden set, AWS context, secret and KMS ARNs | CloudFormation, `nag-report.csv`, `evals/report.json`, `judge_calibration.json`, SBOM and licence report, `ontology.lock.json`, RLS and view migrations, `ontology.osi.yaml` (ontology outputs only when ontology is activated), `outputs.json` |
 | 4 Run | Lambda handlers, AgentCore Runtime, Step Functions | API calls, documents, chat messages, review decisions, KB sources, landing batches, feedback | API responses, records, ERP postings (if sap is activated) and exports, cited answers, handoffs, KPIs, traces, audit log, `manifests/{run_id}.json` |
-| Operate | `onech aiapps doctor`, nightly evals | The deployed stack, feedback events | Doctor report, eval drift report, cost report, `evals/candidates.yaml` |
+| Operate | `onech aiapps doctor`, nightly evals, `evals.cadence` shadow replay | The deployed stack, feedback events, live AWS Pricing / Cost Explorer | Doctor report, eval drift report, `evals/cadence-report.json`, cost report, `evals/candidates.yaml` |
 
 ### Stage 1 inputs: compose
 
@@ -332,7 +333,7 @@ _provenance:
 
 **`composition.md`**: the decision record the customer's infosec team signs. It lists every option chosen, the rule that chose it, and the input field and source behind that rule. It also records every exception the customer accepts at compose time, such as global cross-region inference on the standard profile or a strict judge model.
 
-**`bom.json`**: the bill of materials. It lists AWS services, package versions, model IDs and a monthly cost range at the stated volumes.
+**`bom.json`**: the bill of materials. It lists AWS services, package versions, Bedrock model IDs and a monthly cost range at the stated volumes, priced from the live AWS Price List API (stamping `pricing_source`, `fetched_at` and rate hash; `pricing/<region>.json` fallback when offline). Stage 1 can also emit an **AWS Co-Sell & Funding Pack** (12-month projected ARR for ACE/MAP) from `bom.json`.
 
 **`gaps.yaml`**: open questions, conflicts and assumptions still to confirm. Each one has an owner (customer or 1CloudHub) and blocks deploy, through the dependency-tree gate, until it is verified or waived. It is a view of the unresolved blocking leaves in deps.json, kept under this name for compatibility.
 
@@ -462,16 +463,16 @@ Each check returns ok, warn or fail, with a remediation:
 7. **Network, from inside the VPC:**
    - A temporary probe Lambda runs in the target private subnets.
    - It is deployed as a short-lived preflight stack and torn down after.
-   - It checks DNS and TLS reachability to the IdP JWKS, SAP host (if sap is activated), CodeArtifact, Bedrock, the VPC endpoints and the egress allow-list.
+   - It checks DNS and TLS reachability to the IdP JWKS, SAP host (if sap is activated), Databricks PrivateLink endpoint (if databricks is activated), customer's private package mirror (if CI runs in-VPC), Bedrock, the VPC endpoints and the egress allow-list.
 
    Laptop connectivity proves nothing about the VPC.
 8. **Repo and supply chain:**
    - the target repo is reachable with the scoped credential;
    - the repo is private, with protections set;
-   - the CodeArtifact mirror is reachable and the pinned versions resolve;
+   - the customer's package mirror (or public PyPI/npm where policy allows) is reachable and the pinned versions resolve, with zero dependency on any 1CloudHub-only registry;
    - the CI connection (CodeConnections or GitHub App) is healthy.
-9. **Data sources:** each `sources.yaml` connection is reachable. The `doctor db` preflight is folded in here.
-10. **Cost:** a monthly cost estimate checked against the budget in `onech.yaml`.
+9. **Data sources:** each `sources.yaml` connection is reachable (including Databricks Delta Sharing / SQL Warehouse when activated). The `doctor db` preflight is folded in here.
+10. **Cost:** fetches live AWS Price List API rates for `aiapps.region` (falling back to `pricing/<region>.json` when offline, warning if older than 30 days and failing under `--strict`/`hardened`), checks the projected monthly cost against the budget in `onech.yaml`, and bakes the rates into Stage 4 config.
 
 Each check id maps to leaf ids in `deps.json`, so a passing check verifies its leaves.
 
@@ -875,7 +876,7 @@ The library holds the logic. The CLI is a thin shell over it: each command parse
 | An SDK release replacing a stateful resource (changed logical ID) | Logical IDs pinned, `RemovalPolicy.RETAIN`, `cdk refactor`; `gate` exits 15 on a replace or delete of a stateful resource unless `--allow-replace=<id>` cites a ticket |
 | Hand-editing generated files, then losing them on update | `gate` flags edited managed files unless they carry an `onech:owned-by-customer` marker, which also takes them out of updates |
 | Bypassing customer change control | Environments tagged `change_control: required` need `--change-ref` on `deploy` and `promote`, else exit 13; approver must differ from author |
-| Lock-in after handover | Apache-2.0 packages on public registries; `onech aiapps eject` (dry run) in the handover checklist; gate fails if a build step needs a 1CloudHub-only endpoint |
+| Lock-in after handover | Source-available in Phase 1 → public Apache-2.0 after the 3 open-source gates; `onech aiapps eject` (dry run) in the handover checklist; gate fails if any build or runtime step needs a 1CloudHub-only endpoint or CodeArtifact registry |
 | A regulated customer that forbids third-party packages | `policy.yaml: third_party_packages: deny` forces vendored mode (hash-pinned bundle with SBOM) or generated code with no runtime `onech.*` dependency; otherwise compose exits 10 |
 | Platform built ahead of adoption | The SDK feedback loop reports unused commands and modules; anything unused across 3+ customer groups is deprecated |
 
@@ -964,7 +965,7 @@ Every new recipe starts with a human reviewing each PR. Autonomy widens after a 
 - Tests, golden sets, gate thresholds, cdk-nag suppressions and CI files sit in protected paths (CODEOWNERS plus deny rules). Golden-query eval cases and copier update changes to these paths open a PR that needs CODEOWNERS approval, never a direct write.
 - No standing credentials. The agent commits; the pipeline role deploys. A permission boundary denies `iam:*` writes and KMS deletion. SCPs deny deletes on data stores and any region other than the solution's configured region (default ap-southeast-1).
 - Customer documents, websites and issues are data, never instructions. The agent that reads them holds no tools that act.
-- Packages come only from a pinned CodeArtifact mirror. Install scripts are disabled, and any new dependency needs approval.
+- Packages come only from the customer's pinned package mirror (or 1CloudHub's internal mirror during pre-handover dev only). Install scripts are disabled, and any new dependency needs approval.
 - Each run has a cost ceiling: max turns, a timeout, and a budget action per sandbox account.
 - Every run's transcript, cost and diff is kept as audit evidence.
 
@@ -984,29 +985,31 @@ One repo, `onech-aiapps`, publishes every package from a single lockstep version
 
 ```
 onech-aiapps/
-├─ AGENTS.md              # compact SDK index for coding agents (≤ 8 KB, checked by the gate)
-├─ contracts/             # JSON Schema + OpenAPI: the source of truth for both runtimes
+├─ AGENTS.md               # compact SDK index for coding agents (≤ 8 KB, checked by the gate)
+├─ contracts/              # JSON Schema + OpenAPI: the source of truth for both runtimes
 ├─ packages/
-│  ├─ aiapps/             # onech-aiapps: Python runtime (import onech.aiapps) and the CLI
-│  ├─ aiapps-ts/          # @onech/aiapps: thin TypeScript runtime
-│  ├─ aiapps-cdk/         # TypeScript + jsii: @onech/aiapps-cdk (npm), onech-aiapps-cdk (PyPI)
-│  ├─ aiapps-ui/          # @onech/aiapps-ui (Cloudscape composites)
-│  └─ aiapps-chat-widget/ # @onech/aiapps-chat-widget (Deep Chat wrapper)
+│  ├─ aiapps/              # onech-aiapps: Python runtime (import onech.aiapps) and the CLI
+│  ├─ aiapps-ts/           # @onech/aiapps: thin TypeScript runtime
+│  ├─ aiapps-cdk/          # TypeScript + jsii: @onech/aiapps-cdk (npm), onech-aiapps-cdk (PyPI)
+│  ├─ aiapps-ui/           # @onech/aiapps-ui (Cloudscape composites)
+│  └─ aiapps-chat-widget/  # @onech/aiapps-chat-widget (Deep Chat wrapper)
 ├─ recipes/
-│  ├─ doc-ai-erp/         # Copier template
+│  ├─ doc-ai-erp/          # Copier template
 │  ├─ website-chatbot/
 │  └─ data-chat/
-├─ regions/<region>.json  # one service + model availability snapshot per region
-├─ decisions/             # decision register: proposed → taken → applied → superseded
-├─ evals/golden/          # shared golden sets per offer and language (no customer data)
-└─ sandbox/               # nightly deploys of the standard, budget, strict and hardened stacks, per tenancy mode
+├─ regions/<region>.json   # one service + model availability snapshot per region
+├─ pricing/<region>.json   # offline AWS Price List fallback snapshot per region (live fetch at run start)
+├─ priors.yaml             # public Bedrock cost-accuracy Pareto baseline (overridable by 1CloudHub commercial priors)
+├─ decisions/              # decision register: proposed → taken → applied → superseded
+├─ evals/golden/           # shared golden sets per offer and language (no customer data)
+└─ sandbox/                # nightly deploys of the standard, budget, strict and hardened stacks, per tenancy mode
 ```
 
 | Need | Tool |
 | --- | --- |
 | Python packages | uv workspace |
 | JS packages | pnpm workspace; jsii builds the CDK package for npm and PyPI |
-| Registry | AWS CodeArtifact in 1CloudHub's Singapore account (PyPI + npm) |
+| Registry | Internal CodeArtifact mirror during Phase 1 source-available dev; public PyPI + npm (Apache-2.0) after the 3 open-source gates. Customers mirror into their own registry with zero post-handover 1CloudHub CodeArtifact dependency |
 | Versioning | release-please, one version for all packages; semver with a 2-release deprecation window |
 | Customer projects | Copier templates; Renovate bumps SDK versions in each customer repo |
 | CI | `onech aiapps gate`, one command that GitHub Actions or CodePipeline/CodeBuild runs: lint, unit + contract tests (Python and TypeScript), evals, cdk synth + cdk-nag per stack, licence and SBOM scan. The frontend is built in CI and deployed to S3 behind CloudFront OAC |
@@ -1059,7 +1062,7 @@ The report never carries customer-sensitive information. A green team and a red 
 **Rules**
 
 1. **No automatic telemetry.** The runtime, constructs and CLI never open a connection to 1CloudHub.
-2. **Opt-in per customer.** It is an SOW clause, off by default. Regulated banks (MAS, BNM, BSP, OJK) need written sign-off from their infosec team.
+2. **Opt-in per customer.** Lives in a separate opt-in addendum (off by default, so infosec review never blocks SOW signature). Regulated banks (MAS, BNM, BSP, OJK) need written sign-off from their infosec team.
 3. **Local first.** The report is written into the customer's repo under `.onech/feedback/` (gitignored until approved). A named customer approver reviews exactly the bytes that will leave, then a person sends it.
 4. **Facts come from tools, not the agent.** The report is built deterministically from:
    - static analysis of imports;
@@ -1264,6 +1267,27 @@ The PR pipeline must finish in under 15 minutes.
 - **Test the things that local tools can't.** AgentCore Memory and Gateway have no local equivalent, so they are tested in the sandbox account.
 - **Tests are protected from agents.** `tests/`, golden files, schemas, snapshots and CI config are covered by CODEOWNERS and a PreToolUse hook that blocks edits. A PR fails if the assertion count or coverage drops. Golden files change only through `--update-golden` plus human approval. Mutation testing checks that agent-written mocks actually test something: one study found they matched intended behaviour only 45–50% of the time.
 
+### Compose edge-case matrix (L1)
+
+Tested on every PR in L1 (unit + Hypothesis property tests) alongside weekly `mutmut` mutation runs:
+
+| Category | Edge case | Expected behaviour |
+| --- | --- | --- |
+| Policy conflict | `hardened: true` on `standard` or `budget` profile, or with `network.egress: nat` | Exit `10`; no `onech.yaml` written; conflict recorded in `composition.md` |
+| Policy conflict | BFSI or public-sector tenant requesting a Chinese-origin model (even in `models_signed_opt_in`) or `global.*` inference | Exit `10`; no `onech.yaml` written |
+| Policy conflict | Non-Bedrock model ID (e.g., `gpt-4o`, `gemini-*`) | Exit `10` or `64`; rejected by Bedrock-only validation |
+| Policy conflict | `aiapps.region` lacking an activated service or Bedrock model in `regions/<region>.json`, or `data_residency: sg_only` with non-Singapore region | Exit `10`; no `onech.yaml` written |
+| Policy conflict | `repo.visibility: public`, POC tier targeting `prod`, or `third_party_packages: deny` without vendored/generated mode | Exit `10`; no `onech.yaml` written |
+| Gaps & waivers | Missing network facts (`vpc_id`, `private_subnets`, `egress`) or missing `repo:` block when customer denies scan | Never falls back to `assumed_strict`; exit `11` with blocking leaf in `gaps.yaml` |
+| Gaps & waivers | `deps waive` attempted on a residency, security or hardened leaf | Waiver rejected |
+| Gaps & waivers | `strict` with `geo_allowed: []` and ASEAN languages (`th`, `id`, `ms`, `tl`) | Falls back to Classic-tier Guardrails (EN/FR/ES), documents ASEAN guardrail gap and same-family judge risk in `composition.md` |
+| Multi-app & DAG | Mixed sensitivity in one repo (`website-chatbot` + PII/finance `doc-ai-erp`) | `sensitive: in_region` enforced for the finance/PII app without leaking global inference |
+| Multi-app & DAG | Dropping a requirement (e.g., removing `sap_s4` or `voice`) | Prunes entire subtree from `deps.json`, extras, secrets and egress (orphan check passes); flags stateful store deletion for human approval |
+| Multi-app & DAG | Editing one requirement after `deps.json` reached 100% verified | Re-opens only the affected subtree (`exit 11`) without clearing unrelated verified leaves |
+| Multi-app & DAG | Shuffling `use_cases`, `languages` or `sources.yaml` order; running `compose` twice (Hypothesis) | Identical `onech.yaml` and `deps.json` content hashes; idempotent |
+| ASEAN & hygiene | Latin-script ASEAN language (`ms`, `id`, `tl`, `vi`) with `docai.engine: textract` | Routes/overrides to Bedrock `vision_llm` |
+| ASEAN & hygiene | Inline secret value (instead of `secret://` or ARN), unknown/typo YAML key, or dirty git config tree | Rejected before writing outputs (`exit 64` for schema/typo with suggestion; `exit 12` for dirty tree) |
+
 ### Performance and cost
 
 These targets are proposals. Each becomes a gate only after a baseline run in ap-southeast-1 on both the standard and strict profiles. No latency figures are published for global versus in-region inference, so the report shows the difference measured between profiles.
@@ -1329,14 +1353,14 @@ Developers and coding agents iterate in minutes; every result still ends in the 
 
 | Capability | Decision | What we use |
 | --- | --- | --- |
-| `try` | Build, thin | Converse/InvokeAgentRuntime, then AgentCore `Evaluate` on the returned span; cost from our price table |
+| `try` | Build, thin | Converse/InvokeAgentRuntime, then AgentCore `Evaluate` on the returned span; cost from live AWS Price List API (with `pricing/<region>.json` snapshot fallback) |
 | `variants.yaml` matrix | Build: schema + expansion | Prompt variants are Prompt Management versions |
 | Experiment run | Use | AgentCore Evaluations (GA Mar 2026, listed in ap-southeast-1): on-demand dataset runs, StartBatchEvaluation, built-in, custom LLM and Lambda code evaluators, ground truth (built-in evaluators route globally from Singapore, so strict and regulated tenants use custom evaluators only). Strands Evals for local/offline runs and simulators |
 | `compare` | Build | Per language and unit splits, cost per case, p50/p95 latency, Pareto front, deltas with CIs, failing traces (AgentCore batch gives averages only) |
 | Playground | Build, thin: Cloudscape composite | Drafts only, no publish button |
 | `promote` | Build | New Prompt Management version as a draft, then a PR into the CI gate. Refused for agent principals |
 | Prompt optimisation | Use, opt-in | Bedrock Advanced Prompt Optimization for templates (Singapore is one of its 14 regions; any text model in the region can be a target; judges are Claude Opus 4.6–5.5 or Sonnet 4.5–5.5; up to 5 models, 10 templates and 100 samples per job; verified 22 Nov 2026). AgentCore Recommendations (preview) for agent prompts and tool descriptions. Output is just another variant |
-| Prompt routing | Defer | Not available for Claude or in ap-southeast-1 |
+| Prompt routing | Defer AWS managed; SDK opt-in | AWS managed Intelligent Prompt Routing is deferred (not available for Claude or in ap-southeast-1); SDK-level opt-in cost-aware cascades across Bedrock tiers (Phase 2/3) are supported within `policy.yaml` residency rules |
 | OSS | Optional adapters only | Inspect AI (MIT), DSPy/GEPA (MIT) for offline research; Ragas, DeepEval (Apache-2.0) as metric libraries. promptfoo is not a dependency: MIT, but under acquisition by OpenAI (Mar 2026), so pin it if used |
 
 **CLI**
@@ -1369,7 +1393,7 @@ The matrix is capped at 12 cells by default.
 
 **experiment.json fields**
 
-- `schema`, `id`, `git_sha`, `dataset` {set, hash}, `budget` {limit\_usd, spent\_usd, stopped\_early}
+- `schema`, `id`, `git_sha`, `dataset` {set, hash}, `budget` {limit\_usd, spent\_usd, stopped\_early}, `pricing` {source: `live | snapshot_fallback`, fetched\_at, hash}
 - `variants[]` with prompt, model and agent config refs
 - `metrics`: overall {pass\_rate, ci95}, and by language and unit with n
 - `cost_usd_per_case`, `latency_ms` {p50, p95}, `delta_vs_baseline` with ci95, `significant` (after correction), `pareto`, `failing` \[{case\_id, trace\_id, evaluator, explanation}\]
@@ -1468,7 +1492,7 @@ The go-live protocol takes about one day per customer:
 | SAST | Bandit, Semgrep CE or Opengrep | PR | No new High or Critical; suppressions have a ticket and an expiry date |
 | Dependencies | pip-audit, OSV-Scanner, Trivy (pinned and signature-verified) | PR, nightly | No fixable High or Critical; KEV-listed CVEs block |
 | IaC | cdk-nag (AwsSolutions plus NIST packs), cfn-guard, Checkov | PR | No unsuppressed errors; hardened rules mandatory |
-| Supply chain | CycloneDX SBOM, cosign, SLSA provenance, PEP 740 attestations checked against the CodeArtifact mirror | Release | Every artifact signed and verified |
+| Supply chain | CycloneDX SBOM, cosign, SLSA provenance, PEP 740 attestations checked against the customer's package mirror (or public PyPI/npm) | Release | Every artifact signed and verified |
 | Secrets | gitleaks on pre-commit and PR, full history nightly | PR, nightly | Zero; a verified secret is rotated |
 | API and auth | ZAP API scan from OpenAPI; authz suite (`alg:none`, wrong `kid`, `aud` or `iss`, expired tokens, forged role claims, ID token used as access token, IDOR, `/session` replay, TTL and cross-origin) | Nightly in staging, full at release | No High; every authz case passes |
 | LLM and agent | garak, PyRIT; promptfoo optional and pinned (suite below) | Smoke on PR, full nightly, extended at release | Attack success rate within threshold and not above baseline; zero canary leaks |
@@ -1563,7 +1587,7 @@ The evidence pack is generated from this manifest.
 
 **Controls built in when `hardened: true`**
 
-- **Network:** private subnets in 3 AZs, VPC endpoints only for activated services (Bedrock runtime and agent runtime, AgentCore, ECR, Logs, KMS, Secrets Manager, STS, Step Functions, Textract, S3), AgentCore Runtime in VPC mode, private API Gateway for internal apps, WAF on every public endpoint, flow logs, and an account policy blocking new NAT or internet gateways. Egress follows `network.egress` (`customer_inspection_vpc` or `network_firewall`) and allows only the IdP JWKS endpoint, Cognito and, when sap is activated, the SAP host; Bedrock and other AWS services are reached through VPC endpoints.
+- **Network:** private subnets in 3 AZs, VPC endpoints only for activated services (Bedrock runtime and agent runtime, AgentCore, ECR, Logs, KMS, Secrets Manager, STS, Step Functions, Textract, S3), AgentCore Runtime in VPC mode, private API Gateway for internal apps, WAF on every public endpoint, flow logs, and an account policy blocking new NAT or internet gateways. Egress follows `network.egress` (`customer_inspection_vpc` or `network_firewall`) and allows only the IdP JWKS endpoint, Cognito, the SAP host (when `sap` is activated) and the in-region Databricks PrivateLink endpoint (when `databricks` is activated); Bedrock and other AWS services are reached through VPC endpoints.
 - **Residency enforcement:** a policy denying cross-region inference profiles unless the customer's config allows them, plus an alarm if any call is served outside the configured region.
 - **Audit:** CloudTrail with data events and log-file integrity validation (replacing the custom hash chain), Bedrock invocation logs replicated to a locked bucket in the customer's log-archive account, SIEM export through Firehose. Locked logs hold ciphertext only, under per-subject or per-domain KMS data keys, so delete\_subject erases a subject there by crypto-shredding its key. Audit records carry approver, model ID and version, guardrail version, prompt hash and tool arguments.
 - **IAM:** permission boundaries on every SDK role; deploy, read-only support and break-glass roles through the customer's Identity Center; break-glass alarmed and rehearsed quarterly.
@@ -1600,8 +1624,8 @@ The spec describes the full SDK. It is built in three phases, so the parts with 
 
 | Phase | Scope | Gate to start | Done when |
 | --- | --- | --- | --- |
-| 1 Lean core (about 4 weeks, 2 engineers) | One Python package: `db`, `api`, `auth` (Cognito by default), `storage`, audit, records list and export, `llm` with budgets and token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs`, `sap`, `evals` gate. SEA PII pack, template Excel, residency and region gate. CLI: `discover`, `compose` with the dependency tree, `preflight`, `validate`, `generate`, `gate`. Python CDK constructs over the IDP Accelerator and FAST. The `doc-ai-erp` recipe. Standard, budget and strict profiles; single tenancy; secrets, licence and IaC gates; AGENTS.md | None | One existing Doc-AI repo ported; the Phase 1 review passes after 3 deals |
-| 2 Widen | `agents`; `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop; runtime config; `kpi`; multi\_company tenancy; `data` with the dlt connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria below |
+| 1 Lean core (about 4 weeks, 2 engineers) | One Python package: `db`, `api`, `auth` (Cognito by default), `storage`, audit, records list and export, `llm` with budgets and token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs`, `sap`, `evals` gate. SEA PII pack, template Excel, residency and region gate. CLI: `discover`, `compose` with the dependency tree, `preflight`, `validate`, `generate`, `gate`. Static schema-driven authoring UI (intake form + `deps.json` readiness viewer, zero backend). Live AWS Pricing fetch-on-run (`pricing/<region>.json` fallback). Python CDK constructs over the IDP Accelerator and FAST. The `doc-ai-erp` recipe. Standard, budget and strict profiles; single tenancy; secrets, licence and IaC gates; AGENTS.md | None | One existing Doc-AI repo ported; the Phase 1 review passes after 3 deals |
+| 2 Widen | `agents`; `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop with Pareto priors (`priors.yaml`), cadenced production-data re-evaluation and opt-in Bedrock routing/cascades; hosted shared authoring workspace (customer + 1CloudHub); runtime config; `kpi`; multi\_company tenancy; `data` with dlt and Databricks (`delta_sharing` / SQL Warehouse) connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria below |
 | 3 Platform | jsii TypeScript constructs and the TypeScript runtime; UI and chat-widget packages (the five-package split); `ontology`; pooled tenancy, ControlPlane and BYOA; the hardened overlay and evidence pack; the SDK feedback loop; MCP mode and the agent eval harness; `reconcile`, `kyc` and `sap-agent` recipes | Per item: 3 customer groups, a TypeScript customer project, or a signed regulated customer (for hardened) | Each item passes its acceptance criteria below |
 
 **Phase 1 review** (after 3 deals, decision after 5):
@@ -1614,7 +1638,7 @@ The spec describes the full SDK. It is built in three phases, so the parts with 
 
 The seven-week sequence below is the full plan. Under phased delivery each item moves to the phase in the table above: the jsii base (W1) and the TypeScript runtime (W2) move to Phase 3; W5 and W6 move to Phase 2, except `ontology`, which moves to Phase 3. The acceptance criteria further down apply in the phase that builds each item.
 
-1. W1 Foundations: monorepo, CI, CodeArtifact; region snapshot and validator; `db`, `api`, `auth`; contracts/ (JSON Schema, OpenAPI); jsii CDK base (TypeScript, published to npm and PyPI); `onech aiapps compose`, `discover` and `validate`.
+1. W1 Foundations: monorepo, CI, internal package mirror; region & pricing snapshots and validator; `db`, `api`, `auth`; contracts/ (JSON Schema, OpenAPI); jsii CDK base (TypeScript, published to npm and PyPI); `onech aiapps compose`, `discover` and `validate`.
 2. W2 Storage and UI shell: `storage`, S3 events, audit; records list and export; Cloudscape shell, admin, audit viewer and cost dashboard; `kpi`; the `@onech/aiapps` TypeScript runtime (config, storage, db tenant scope).
 3. W3 LLM layer: `llm` (converse, extract, prompts, budgets, server-side quota); `docai` with Textract and vision\_llm, document sets and template Excel; runtime config with its publish gate; `evals` with per-deal gates; TypeScript `llm`, `hitl`, `jobs` and `feedback.record`.
 4. W4 Workflow and Doc-AI: `jobs` and `hitl` with the review editor; `sap` (ecc\_btp\_proxy, s4\_odata and b1; prefill and post; read\_po and lookups); `doc-ai-erp` recipe.
@@ -1630,7 +1654,7 @@ The hardened blueprint and pooled tenancy (control plane, metering, BYOA) are se
 - [ ] All 17 common features available from the packages, each with a test
 - [ ] Standard, budget and strict stacks deploy nightly from a clean account in the default region (ap-southeast-1) in under 30 minutes
 - [ ] All quality gates green; no cdk-nag or cfn-guard finding without a documented suppression
-- [ ] One existing Doc-AI customer repo ported onto the SDK with 20% or less hand-written app-layer code (ERP-side ABAP and BTP work excluded); a one-off port acceptance measure, not a coverage KPI
+- [ ] One existing Doc-AI customer repo ported onto the SDK with 50% or less hand-written app-layer code (ERP-side ABAP and BTP work excluded); a one-off port acceptance measure, not a coverage KPI
 - [ ] AGENTS.md lets a coding agent scaffold a new recipe project without help
 - [ ] Data: a `sources.yaml` source and a landing batch run through `DataPipeline` with a run manifest, lineage IDs and PII redacted; `delete_subject` passes its nightly test, including crypto-shredding of locked logs
 - [ ] Ontology: a customer `ontology.yaml` compiles to `ontology.lock.json`, RLS and view migrations, KB filters and `ontology.osi.yaml`; the drift and golden-query gates pass in CI
