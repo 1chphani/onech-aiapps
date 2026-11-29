@@ -32,7 +32,7 @@ Every screen strictly separates state into four buckets:
 | Surface | Primary Users | Core Navigation Pattern |
 | --- | --- | --- |
 | **Surface 1 · `onech Blueprint`** *(Shared Authoring & Deal-Readiness)* | Customer Architect + 1CloudHub SA | Top Chrome Bar (project switcher, live Hexel pill, Notifications bell popover, Hexagonal Avatar menu) + Collapsible Left Sidebar (`1. Requirements` → `2. Discovery` → `3. Blocker Board` → `4. BOM & Sign-Off`, plus `Drift State` & `Export PR Pack`) + Role toggle (`Both` / `Customer` / `1CloudHub`). Zero-TPRM static/offline mode supported permanently. |
-| **Surface 2 · Back-Office Ops & HITL Console** | Finance / Ops Reviewers, Admins | Left rail (`Queue`, `Records`, `Audit`, `Cost & Usage`, `Admin`) + Split-screen HITL review (`Source PDF` \| `Extracted Fields`) with zero-mouse `j`/`k`/`a`/`e` triage. |
+| **Surface 2 · `onech Desk`** *(Back-Office Ops & HITL Console)* | Finance / Ops Reviewers, Admins | Top Chrome Bar (live ERP/Hexel status pill, Notifications bell popover, Hexagonal Avatar menu) + Collapsible Left Sidebar (`Review queue`, `All records`, `Cost & usage`, `Audit trail`) + 3-column split-screen HITL workbench (`Queue rail` \| `Source PDF with pulsing bounding boxes` \| `Extracted fields & rules`), extensible multi-select hold/return reasons, and zero-mouse `j`/`k`/`a`/`r`/`/` triage. |
 | **Surface 3 · Branded Chat Widget** | Customer End-Users / Employees | Customer white-labeled launcher + grounded Vercel AI Elements composer with clickable citation chips and AWS region provenance. |
 | **Surface 4 · Runtime-Config & SME Calibration Playground** | Business SMEs / Ops Leads | Draft-only prompt/threshold/eval sandbox (no publish button; exports PRs for Git review). |
 | **Surface 5 · CLI UX (`onech`)** | Platform / Cloud Engineers | Deterministic exit codes (`0` Ready, `10` Conflict, `11` Blockers), tabular stdout, `--json` canonical output (`onech.state/1`). |
@@ -42,7 +42,7 @@ Every screen follows a **3-tier disclosure model** paired with **System-1 fast i
 - **Tier 1 (Single Focal Entry):** One calm focal region per screen (e.g., horizontal 4-Step Hexel Stepper + single centered `max-w-3xl` input in `onech Blueprint`), never competing multi-column walls.
 - **Tier 2 (Event-Based Action Cards — System-1 Autocomplete for Actions):**
   - **Surface 1 (`onech Blueprint`):** As the customer describes their workflow in plain English, **Hexel System-1** dynamically surfaces and pre-fills *only* the relevant discovery cards (`Systems`, `Volume & Languages`, `InfoSec & Residency`) with live match probabilities (`94–98%`). Behind the scenes, **Hexel Technical Translation** (visible to **1CloudHub Staff Only**) translates those presales answers into recipes, Singapore Bedrock model tiers, and `requirements.yaml` / `onech.state/1`.
-  - **Surface 2 (Ops & HITL Console):** Fast System-1 probability scoring filters and ranks queue records directly over structured data (e.g., *"Thai vendor invoices with tax mismatch > 10k"*) without requiring an embedding pipeline or slow LLM loop.
+  - **Surface 2 (`onech Desk`):** Fast System-1 probability scoring filters and ranks queue records directly over structured data (e.g., *"Thai vendor invoices with tax mismatch > 10k"*) in ~15ms without requiring an embedding pipeline or slow LLM loop.
   - **Surface 3 (Branded Chat Widget):** Predicts user action intent as they type to surface interactive **Action Cards** above the composer, falling back to System-2 Bedrock Claude RAG only for open-ended questions.
 - **Tier 3 (Technical Escape Hatch):** Raw YAML, `onech.state/1` JSON, ARNs, and rule traces live inside collapsed `Details ▾` rows or slide-out **1CloudHub Staff** drawers — never on the customer's primary canvas.
 
@@ -85,7 +85,7 @@ Final wording is refined during implementation, but discovery intake MUST captur
 - **Text Casing Rules:**
   - **Sentence case (default):** All page titles, section headings, card titles, form labels, buttons, navigation items, and notifications (e.g., `Tell us about your workflow`, `Resolve open prerequisites`, `Approve and post`). Faster to scan and calmer than Title Case.
   - **UPPERCASE (micro-labels only):** Strictly `10–12px` tracked (`+0.05em`) table column headers, sidebar group kickers (`WORKSPACE`), acronyms (`AWS`, `MAS TRM`), and ISO currency codes (`SGD`, `USD`). Never use ALL-CAPS for sentences or error banners.
-  - **Proper / Brand Case:** Official product, company, and partner names only (`onech Blueprint`, `Hexel`, `1CloudHub`, `Amazon Bedrock`, `SAP S/4HANA`).
+  - **Proper / Brand Case:** Official product, company, and partner names only (`onech Blueprint`, `onech Desk`, `Hexel`, `1CloudHub`, `Amazon Bedrock`, `SAP S/4HANA`).
   - **`lowercase` / `snake_case` / `camelCase` / `kebab-case` (monospace only):** Reserved exclusively for code, filenames, schema keys, regions, and CLI flags (`requirements.yaml`, `data_residency`, `threadId`, `ap-southeast-1`).
 - **Do:** Right-align numeric table columns with `tabular-nums`; default to sentence case everywhere.
 - **Don't:** No Title Case on headings or button labels, no proportional digits in financial tables, no ALL-CAPS error paragraphs, no `< 4.5:1` gray helper text.
