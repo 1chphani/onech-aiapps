@@ -599,15 +599,17 @@ Two runtime modules cover this: `onech.aiapps.data` and `onech.aiapps.ontology`.
 | Landing into Postgres (`raw_`, `stg_`, `core_`), S3 `curated/` and the Bedrock KB | SAP licensing, which the customer owns in the SOW |
 | Lineage IDs and `delete_subject()` across every store |  |
 | Ontology schema, linter, drift check, compiler, golden-query evals |  |
-| Optional `[connectors]` extra built on dlt: SQL by cursor, REST, SFTP/CSV/Excel, SharePoint and Drive via API to S3 |  |
+| Optional `[connectors]` extra built on dlt: SQL by cursor, REST, SFTP/CSV/Excel, SharePoint, Drive and Databricks (SQL Warehouse / Delta Sharing) to S3 or Postgres | Databricks workspace licensing and Unity Catalog administration |
 
 Extraction paths in order of preference:
 
-1. The customer's existing ETL (Informatica, ADF, Talend, Fivetran) writing to the landing contract.
-2. AWS managed services: DMS Serverless for log-based CDC, run by the customer's DBA; AppFlow for Salesforce and SaaS (its SharePoint Online connector is current, with no deprecation, verified 22 Nov 2026); Glue zero-ETL for SAP, which reads ODP via OData (not RFC): SAP OData V2 through Gateway (ODP\_SAP, ODP\_CDS, SLT and non-ODP OData), NetWeaver 7.50 SP02 or later. AWS doesn't cite SAP Note 3255746; that this path complies with it is our inference, not AWS-attested.
-3. The dlt extra, only where neither of those exists.
+1. The customer's existing ETL (Informatica, ADF, Talend, Fivetran, or Databricks Workflows writing directly to the S3 landing contract).
+2. AWS managed services and open sharing: DMS Serverless for log-based CDC, run by the customer's DBA; AppFlow for Salesforce and SaaS (its SharePoint Online connector is current, with no deprecation, verified 22 Nov 2026); Glue zero-ETL for SAP, which reads ODP via OData (not RFC): SAP OData V2 through Gateway (ODP\_SAP, ODP\_CDS, SLT and non-ODP OData), NetWeaver 7.50 SP02 or later (AWS doesn't cite SAP Note 3255746; that this path complies with it is our inference, not AWS-attested); and **Databricks Delta Sharing** (open Apache-2.0 protocol) for zero-copy reads from Unity Catalog tables in the same AWS region.
+3. The dlt extra (including the **Databricks SQL Warehouse** connector via Apache-2.0 `databricks-sql-connector`), only where neither of those exists.
 
 SAP is reached through `sap.kind`: `ecc_btp_proxy` (ECC behind the customer's BTP, writing to Z tables), `s4_odata` or `b1`. `write_mode` is `prefill` (a parked document a user confirms in SAP) or `post`. The contract covers `read_po()` and lookup reads as well as writes. ODP-RFC extraction is not supported, per SAP Note 3255746. ABAP and BTP work stays customer or SAP-team scope, is called out in the SOW, and is outside SDK savings.
+
+**Databricks connector (`kind: databricks`).** Activated only when `sources.yaml` (or a recipe) names a Databricks source or sink — zero Databricks dependencies, secrets or egress exist otherwise. Supports reading Unity Catalog tables/views via `via: delta_sharing` (preferred) or `via: dlt` (Databricks SQL Warehouse), and landing curated outputs back to customer-managed S3/Delta paths. Auth uses an OAuth M2M service principal stored as a Secrets Manager ARN (never inline PATs). The customer's Databricks workspace must be in `aiapps.region` (over AWS PrivateLink when `hardened: true`), checked by `preflight` Check 9; foundation models and embeddings remain exclusively on **AWS Bedrock**.
 
 Since 30 Sep 2026, Bedrock customer-managed knowledge bases can no longer add SharePoint, Salesforce or Confluence connectors, and Managed KB has not launched in ap-southeast-1. `Knowledge` uses the S3 and Web Crawler data sources only. Web-crawled content is public and is not PII-redacted; SaaS sources land in S3 first.
 
@@ -618,8 +620,8 @@ Since 30 Sep 2026, Bedrock customer-managed knowledge bases can no longer add Sh
 ```yaml
 sources:
   - id: sap_invoices
-    kind: sap_odata          # landing | s3 | sql | sap_odata | sharepoint | gdrive | rest | sftp
-    via: dlt                 # customer_etl | dms | appflow | dlt
+    kind: sap_odata          # landing | s3 | sql | sap_odata | databricks | sharepoint | gdrive | rest | sftp
+    via: dlt                 # customer_etl | dms | appflow | delta_sharing | dlt
     connection: secret://onech/sap
     entity_set: A_BillingDocument
     mode: incremental        # batch | incremental | cdc | event
@@ -628,6 +630,16 @@ sources:
     process: [normalise, dedupe, pii_redact, quality]
     land: {postgres: core.invoice, s3: curated/invoices}
     maps_to: Invoice
+  - id: lakehouse_orders
+    kind: databricks
+    via: delta_sharing       # delta_sharing | dlt (SQL Warehouse)
+    connection: secret://onech/databricks_oauth
+    table: prod_catalog.finance.orders
+    mode: incremental
+    cursor: updated_at
+    process: [normalise, dedupe, pii_redact, quality]
+    land: {postgres: core.order, s3: curated/orders}
+    maps_to: Order
   - id: hr_policies
     kind: landing            # files dropped by the customer's ETL
     prefix: landing/hr/
