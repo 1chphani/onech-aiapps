@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 16,
+  "module_count": 23,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -10,8 +10,861 @@
       "imports": [
         "__future__"
       ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/__init__.py",
+        "packages/aiapps/src/onech/aiapps/compose/pricing.py",
+        "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/config/profiles.py",
+        "packages/aiapps/src/onech/aiapps/config/region.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/compose/__init__.py",
+      "module": "onech.aiapps.compose",
+      "line_count": 21,
+      "summary": "Stage 1 compose and pricing helpers.",
+      "imports": [
+        "__future__",
+        "onech.aiapps.compose.pricing"
+      ],
       "imported_by": [],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/compose/pricing.py",
+      "module": "onech.aiapps.compose.pricing",
+      "line_count": 147,
+      "summary": "Live AWS Price List resolver with offline snapshot fallback and 30-day staleness gate.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "pathlib",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "PricingClient",
+          "kind": "class",
+          "start_line": 26,
+          "end_line": 29,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Protocol for live AWS Price List API fetcher (`pricing:GetProducts`).",
+          "methods": [
+            {
+              "name": "fetch_live_rates",
+              "start_line": 29,
+              "end_line": 29,
+              "args": [
+                "region"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PricingResolution",
+          "kind": "class",
+          "start_line": 33,
+          "end_line": 41,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "default_pricing_dir",
+          "kind": "function",
+          "start_line": 44,
+          "end_line": 50,
+          "args": [],
+          "doc": "Locate the repository-level `pricing/` directory.",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_canonical_hash",
+          "kind": "function",
+          "start_line": 53,
+          "end_line": 55,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_parse_date",
+          "kind": "function",
+          "start_line": 58,
+          "end_line": 60,
+          "args": [
+            "iso_ts"
+          ],
+          "doc": "",
+          "calls": [
+            "date",
+            "fromisoformat",
+            "replace"
+          ]
+        },
+        {
+          "name": "resolve_pricing",
+          "kind": "function",
+          "start_line": 63,
+          "end_line": 128,
+          "args": [
+            "region"
+          ],
+          "doc": "Resolve pricing from live AWS Price List API or offline `pricing/<region>.json` snapshot.",
+          "calls": [
+            "OnechError",
+            "PolicyViolationError",
+            "PricingResolution",
+            "_canonical_hash",
+            "_parse_date",
+            "default_pricing_dir",
+            "fetch_live_rates",
+            "get",
+            "is_file",
+            "loads",
+            "max",
+            "read_text",
+            "str",
+            "today"
+          ]
+        },
+        {
+          "name": "estimate_monthly_cost",
+          "kind": "function",
+          "start_line": 131,
+          "end_line": 147,
+          "args": [
+            "services",
+            "pricing"
+          ],
+          "doc": "Compute deterministic monthly USD cost range `{low, high, basis}` for `bom.json`.",
+          "calls": [
+            "float",
+            "get",
+            "round",
+            "set",
+            "sorted"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/config/__init__.py",
+      "module": "onech.aiapps.config",
+      "line_count": 89,
+      "summary": "Strict configuration models, profile defaults, region validator, and YAML loader.",
+      "imports": [
+        "__future__",
+        "onech.aiapps.config.loader",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.profiles",
+        "onech.aiapps.config.region"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/config/loader.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/config/loader.py",
+      "module": "onech.aiapps.config.loader",
+      "line_count": 172,
+      "summary": "Configuration loader with YAML safe_load, environment overlays, and residency validation.",
+      "imports": [
+        "__future__",
+        "copy",
+        "datetime",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.profiles",
+        "onech.aiapps.config.region",
+        "onech.aiapps.errors",
+        "pathlib",
+        "pydantic",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/config/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "deep_merge",
+          "kind": "function",
+          "start_line": 29,
+          "end_line": 40,
+          "args": [
+            "base",
+            "overlay"
+          ],
+          "doc": "Pure recursive dict merge where `overlay` overrides `base`.",
+          "calls": [
+            "cast",
+            "deep_merge",
+            "deepcopy",
+            "isinstance",
+            "items"
+          ]
+        },
+        {
+          "name": "validate_config",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 134,
+          "args": [
+            "raw"
+          ],
+          "doc": "Apply optional `environments.<env>` overlay, validate Pydantic schema, and check region/policy rules.",
+          "calls": [
+            "ConfigError",
+            "PolicyConfig",
+            "cast",
+            "deep_merge",
+            "deepcopy",
+            "error_count",
+            "errors",
+            "get",
+            "isinstance",
+            "items",
+            "load_region_snapshot",
+            "model_validate",
+            "pop",
+            "sorted",
+            "str",
+            "validate_guardrail_policy",
+            "validate_model_policy",
+            "validate_profile_rules"
+          ]
+        },
+        {
+          "name": "load",
+          "kind": "function",
+          "start_line": 137,
+          "end_line": 172,
+          "args": [
+            "path"
+          ],
+          "doc": "Load and strictly validate `onech.yaml` from disk.",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "Path",
+            "cast",
+            "is_file",
+            "isinstance",
+            "read_text",
+            "safe_load",
+            "validate_config"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/config/models.py",
+      "module": "onech.aiapps.config.models",
+      "line_count": 268,
+      "summary": "Strict frozen Pydantic v2 models (`extra=\"forbid\"`) mirroring `contracts/v1/`.",
+      "imports": [
+        "__future__",
+        "decimal",
+        "pydantic",
+        "re",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 42,
+          "end_line": 43,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "Money",
+          "kind": "class",
+          "start_line": 46,
+          "end_line": 66,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Integer minor-unit money representation with ISO-4217 currency code.",
+          "methods": [
+            {
+              "name": "decimals",
+              "start_line": 53,
+              "end_line": 54,
+              "args": []
+            },
+            {
+              "name": "to_major",
+              "start_line": 56,
+              "end_line": 58,
+              "args": []
+            },
+            {
+              "name": "from_major",
+              "start_line": 61,
+              "end_line": 66,
+              "args": [
+                "cls",
+                "amount",
+                "currency"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "TenancyConfig",
+          "kind": "class",
+          "start_line": 69,
+          "end_line": 76,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Pooled ControlPlane is the default tenancy mode (ADR 0001).",
+          "methods": []
+        },
+        {
+          "name": "LlmModelSpec",
+          "kind": "class",
+          "start_line": 79,
+          "end_line": 81,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "LlmBudgets",
+          "kind": "class",
+          "start_line": 84,
+          "end_line": 87,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "LlmQuota",
+          "kind": "class",
+          "start_line": 90,
+          "end_line": 92,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "LlmConfig",
+          "kind": "class",
+          "start_line": 95,
+          "end_line": 100,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "IdpConfig",
+          "kind": "class",
+          "start_line": 103,
+          "end_line": 105,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "AuthConfig",
+          "kind": "class",
+          "start_line": 108,
+          "end_line": 116,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "DbConfig",
+          "kind": "class",
+          "start_line": 119,
+          "end_line": 125,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "StorageConfig",
+          "kind": "class",
+          "start_line": 128,
+          "end_line": 130,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "KnowledgeConfig",
+          "kind": "class",
+          "start_line": 133,
+          "end_line": 136,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "GuardrailsConfig",
+          "kind": "class",
+          "start_line": 139,
+          "end_line": 141,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "DocAiConfig",
+          "kind": "class",
+          "start_line": 144,
+          "end_line": 147,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "HitlConfig",
+          "kind": "class",
+          "start_line": 150,
+          "end_line": 152,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "JobsConfig",
+          "kind": "class",
+          "start_line": 155,
+          "end_line": 159,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "SapConfig",
+          "kind": "class",
+          "start_line": 162,
+          "end_line": 166,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "EvalsConfig",
+          "kind": "class",
+          "start_line": 169,
+          "end_line": 176,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "NetworkConfig",
+          "kind": "class",
+          "start_line": 179,
+          "end_line": 192,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": [
+            {
+              "name": "_validate_subnet_ids",
+              "start_line": 186,
+              "end_line": 192,
+              "args": [
+                "cls",
+                "v"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ObservabilityConfig",
+          "kind": "class",
+          "start_line": 195,
+          "end_line": 197,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "EscapeHatch",
+          "kind": "class",
+          "start_line": 200,
+          "end_line": 204,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "AppEntry",
+          "kind": "class",
+          "start_line": 207,
+          "end_line": 210,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "AiAppsConfig",
+          "kind": "class",
+          "start_line": 213,
+          "end_line": 233,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "OnechConfig",
+          "kind": "class",
+          "start_line": 236,
+          "end_line": 246,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": [
+            {
+              "name": "export_json_schema",
+              "start_line": 244,
+              "end_line": 246,
+              "args": [
+                "cls"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PolicyConfig",
+          "kind": "class",
+          "start_line": 249,
+          "end_line": 255,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "CustomerConfig",
+          "kind": "class",
+          "start_line": 258,
+          "end_line": 268,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "",
+          "methods": [
+            {
+              "name": "_non_empty_region",
+              "start_line": 267,
+              "end_line": 268,
+              "args": [
+                "cls",
+                "v"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/config/profiles.py",
+      "module": "onech.aiapps.config.profiles",
+      "line_count": 92,
+      "summary": "Profile defaults (`standard`, `budget`, `strict`) and hardened overlay guard.",
+      "imports": [
+        "__future__",
+        "copy",
+        "onech.aiapps.errors",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py"
+      ],
+      "symbols": [
+        {
+          "name": "profile_defaults",
+          "kind": "function",
+          "start_line": 71,
+          "end_line": 80,
+          "args": [
+            "profile"
+          ],
+          "doc": "Return a fresh copy of defaults for `standard`, `budget`, or `strict`.",
+          "calls": [
+            "PolicyViolationError",
+            "deepcopy",
+            "keys",
+            "sorted"
+          ]
+        },
+        {
+          "name": "validate_profile_rules",
+          "kind": "function",
+          "start_line": 83,
+          "end_line": 92,
+          "args": [
+            "profile",
+            "hardened"
+          ],
+          "doc": "Reject `hardened: true` unless `profile == 'strict'` (exit 10).",
+          "calls": [
+            "PolicyViolationError"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/config/region.py",
+      "module": "onech.aiapps.config.region",
+      "line_count": 293,
+      "summary": "Region snapshot loading and Bedrock-only / residency / EOL validation.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "json",
+        "onech.aiapps.errors",
+        "pathlib",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py"
+      ],
+      "symbols": [
+        {
+          "name": "ModelEntry",
+          "kind": "class",
+          "start_line": 43,
+          "end_line": 49,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "GuardrailEntry",
+          "kind": "class",
+          "start_line": 53,
+          "end_line": 58,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "RegionSnapshot",
+          "kind": "class",
+          "start_line": 62,
+          "end_line": 67,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "default_regions_dir",
+          "kind": "function",
+          "start_line": 70,
+          "end_line": 76,
+          "args": [],
+          "doc": "Locate the repository-level `regions/` directory.",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_parse_optional_date",
+          "kind": "function",
+          "start_line": 79,
+          "end_line": 82,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "fromisoformat"
+          ]
+        },
+        {
+          "name": "load_region_snapshot",
+          "kind": "function",
+          "start_line": 85,
+          "end_line": 127,
+          "args": [
+            "region"
+          ],
+          "doc": "Load `regions/<region>.json` into a typed immutable `RegionSnapshot`.",
+          "calls": [
+            "GuardrailEntry",
+            "ModelEntry",
+            "OnechError",
+            "RegionSnapshot",
+            "_parse_optional_date",
+            "bool",
+            "default_regions_dir",
+            "frozenset",
+            "get",
+            "is_file",
+            "items",
+            "loads",
+            "read_text",
+            "str",
+            "tuple"
+          ]
+        },
+        {
+          "name": "normalize_data_residency",
+          "kind": "function",
+          "start_line": 130,
+          "end_line": 148,
+          "args": [
+            "data_residency",
+            "region"
+          ],
+          "doc": "Normalize legacy `sg_only` alias to `region_only` when `region == 'ap-southeast-1'`.",
+          "calls": [
+            "ResidencyError"
+          ]
+        },
+        {
+          "name": "validate_bedrock_only",
+          "kind": "function",
+          "start_line": 151,
+          "end_line": 169,
+          "args": [
+            "model_id",
+            "snapshot"
+          ],
+          "doc": "Enforce AWS Bedrock-only runtime models present in the verified region snapshot.",
+          "calls": [
+            "ResidencyError",
+            "any",
+            "get",
+            "keys",
+            "lower",
+            "sorted",
+            "startswith"
+          ]
+        },
+        {
+          "name": "validate_model_policy",
+          "kind": "function",
+          "start_line": 172,
+          "end_line": 253,
+          "args": [
+            "task",
+            "model_id"
+          ],
+          "doc": "Validate a task's Bedrock model against region snapshot, residency, sector, and 60-day EOL gate.",
+          "calls": [
+            "PolicyViolationError",
+            "ResidencyError",
+            "isoformat",
+            "items",
+            "list",
+            "load_region_snapshot",
+            "normalize_data_residency",
+            "sorted",
+            "today",
+            "validate_bedrock_only"
+          ]
+        },
+        {
+          "name": "validate_guardrail_policy",
+          "kind": "function",
+          "start_line": 256,
+          "end_line": 293,
+          "args": [
+            "tier"
+          ],
+          "doc": "Validate Bedrock Guardrails tier (`classic` vs `standard` APAC geo) against residency and EOL.",
+          "calls": [
+            "PolicyViolationError",
+            "ResidencyError",
+            "get",
+            "isoformat",
+            "keys",
+            "load_region_snapshot",
+            "normalize_data_residency",
+            "sorted",
+            "today"
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps/src/onech/aiapps/errors.py",
@@ -23,7 +876,12 @@
         "enum",
         "typing"
       ],
-      "imported_by": [],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/pricing.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/config/profiles.py",
+        "packages/aiapps/src/onech/aiapps/config/region.py"
+      ],
       "symbols": [
         {
           "name": "ExitCode",
