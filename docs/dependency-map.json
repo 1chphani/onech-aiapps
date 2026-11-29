@@ -4,8 +4,18 @@
   "updated_at": "2026-11-29",
   "execution_model": "agent-parallel-tracks",
   "rules": {
-    "status_enum": ["pending", "in_progress", "blocked", "done"],
-    "dep_types": ["hard", "soft", "external", "test"],
+    "status_enum": [
+      "pending",
+      "in_progress",
+      "blocked",
+      "done"
+    ],
+    "dep_types": [
+      "hard",
+      "soft",
+      "external",
+      "test"
+    ],
     "update_policy": "Every build PR implementing, unblocking, or discovering dependencies MUST update affected node statuses, evidence_ref, updated_at, and edges in docs/dependency-map.json (and sync docs/dependency-map.md if topology changes). CI validates DAG acyclicity and hard-dependency ordering."
   },
   "nodes": [
@@ -16,7 +26,9 @@
       "track": "B",
       "status": "done",
       "depends_on": [],
-      "gates": ["PR #1 merged to main"],
+      "gates": [
+        "PR #1 merged to main"
+      ],
       "evidence_ref": "PR #6 (1abf794)"
     },
     {
@@ -26,7 +38,10 @@
       "track": "ops",
       "status": "done",
       "depends_on": [],
-      "gates": ["docs/verified-facts.md updated", "regions/ap-southeast-1.json seeded"],
+      "gates": [
+        "docs/verified-facts.md updated",
+        "regions/ap-southeast-1.json seeded"
+      ],
       "evidence_ref": "gate0-probe run 46253261813 (PR #10)"
     },
     {
@@ -35,8 +50,16 @@
       "phase": "gate0",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "G0-PR1", "type": "hard"}],
-      "gates": ["uv lock --python 3.14.10 passes", "cdk-nag clean on genai-idp spike"],
+      "depends_on": [
+        {
+          "id": "G0-PR1",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "uv lock --python 3.14.10 passes",
+        "cdk-nag clean on genai-idp spike"
+      ],
       "evidence_ref": "gate0-probe run 46253261813 (PR #10)"
     },
     {
@@ -46,7 +69,10 @@
       "track": "legal",
       "status": "pending",
       "depends_on": [],
-      "gates": ["Legal sign-off before Deal 1", "licences.csv committed"],
+      "gates": [
+        "Legal sign-off before Deal 1",
+        "licences.csv committed"
+      ],
       "evidence_ref": null
     },
     {
@@ -56,7 +82,9 @@
       "track": "ops",
       "status": "pending",
       "depends_on": [],
-      "gates": ["3 parallel L6 accounts ready"],
+      "gates": [
+        "3 parallel L6 accounts ready"
+      ],
       "evidence_ref": null
     },
     {
@@ -65,8 +93,20 @@
       "phase": "phase1",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "G0-PR1", "type": "hard"}, {"id": "G0-PY314", "type": "hard"}],
-      "gates": ["L0 static green", "DAG check green"],
+      "depends_on": [
+        {
+          "id": "G0-PR1",
+          "type": "hard"
+        },
+        {
+          "id": "G0-PY314",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L0 static green",
+        "DAG check green"
+      ],
       "evidence_ref": "feat/f0-monorepo (uv workspace, ADR 0002, licences.csv, offline PR CI)"
     },
     {
@@ -75,8 +115,15 @@
       "phase": "phase1",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "F0-MONOREPO", "type": "hard"}],
-      "gates": ["JSON Schema & OpenAPI lint clean"],
+      "depends_on": [
+        {
+          "id": "F0-MONOREPO",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "JSON Schema & OpenAPI lint clean"
+      ],
       "evidence_ref": "feat/f1-contracts (12 Draft 2020-12 schemas + onech.aiapps.errors + L1 contract tests)"
     },
     {
@@ -85,8 +132,19 @@
       "phase": "phase1",
       "track": "B",
       "status": "done",
-      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
-      "gates": ["L1 residency/Bedrock-only tests"],
+      "depends_on": [
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "G0-MODELS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 residency/Bedrock-only tests"
+      ],
       "evidence_ref": "feat/f2-regions-pricing (regions/ap-southeast-1.json + config/region.py + L1 tests)"
     },
     {
@@ -95,8 +153,19 @@
       "phase": "phase1",
       "track": "B",
       "status": "done",
-      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
-      "gates": ["L1 offline fallback & staleness tests"],
+      "depends_on": [
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "G0-MODELS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 offline fallback & staleness tests"
+      ],
       "evidence_ref": "feat/f2-regions-pricing (pricing/ap-southeast-1.json + compose/pricing.py + L1 tests)"
     },
     {
@@ -105,8 +174,19 @@
       "phase": "phase1",
       "track": "B",
       "status": "done",
-      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F2-REGIONS", "type": "hard"}],
-      "gates": ["L1 config contract tests"],
+      "depends_on": [
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "F2-REGIONS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 config contract tests"
+      ],
       "evidence_ref": "feat/f2-regions-pricing (config/models.py, profiles.py, loader.py + L1 tests)"
     },
     {
@@ -115,8 +195,15 @@
       "phase": "phase1",
       "track": "B",
       "status": "done",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
-      "gates": ["L3 CLI golden JSON & exit-code matrix"],
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L3 CLI golden JSON & exit-code matrix"
+      ],
       "evidence_ref": "feat/track-b-f4-f5-f6 (onech-aiapps-cli, 15-code exit matrix, <100ms --help)"
     },
     {
@@ -125,8 +212,15 @@
       "phase": "phase1",
       "track": "B",
       "status": "done",
-      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}],
-      "gates": ["L3 CLI discover tests"],
+      "depends_on": [
+        {
+          "id": "F4-CLI-CORE",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L3 CLI discover tests"
+      ],
       "evidence_ref": "feat/track-b-f4-f5-f6 (discover/scanner.py + L3 CLI tests)"
     },
     {
@@ -136,12 +230,28 @@
       "track": "B",
       "status": "done",
       "depends_on": [
-        {"id": "F3-CONFIG", "type": "hard"},
-        {"id": "F2-REGIONS", "type": "hard"},
-        {"id": "F2b-PRICING", "type": "hard"},
-        {"id": "F5-DISCOVER", "type": "soft"}
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "F2-REGIONS",
+          "type": "hard"
+        },
+        {
+          "id": "F2b-PRICING",
+          "type": "hard"
+        },
+        {
+          "id": "F5-DISCOVER",
+          "type": "soft"
+        }
       ],
-      "gates": ["L1 14-case compose matrix", "Hypothesis idempotency", "weekly mutmut"],
+      "gates": [
+        "L1 14-case compose matrix",
+        "Hypothesis idempotency",
+        "weekly mutmut"
+      ],
       "evidence_ref": "feat/track-b-f4-f5-f6 (deps/, compose/engine.py, validate/, 14-case matrix + Hypothesis + L3 determinism)"
     },
     {
@@ -150,8 +260,19 @@
       "phase": "phase1",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "G0-LEGAL", "type": "soft"}],
-      "gates": ["L5a testcontainers Postgres suite"],
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "G0-LEGAL",
+          "type": "soft"
+        }
+      ],
+      "gates": [
+        "L5a testcontainers Postgres suite"
+      ],
       "evidence_ref": "feat/track-a-m1-m2-m3 (db/connection.py, db/migrations.py, FORCE RLS + NOBYPASSRLS testcontainer)"
     },
     {
@@ -160,8 +281,19 @@
       "phase": "phase1",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}],
-      "gates": ["L1 negative JWT authz suite"],
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 negative JWT authz suite"
+      ],
       "evidence_ref": "feat/track-a-m1-m2-m3 (auth/principal.py, jwt_verifier.py, cognito.py + 17 negative JWT/moto tests)"
     },
     {
@@ -170,8 +302,23 @@
       "phase": "phase1",
       "track": "A",
       "status": "done",
-      "depends_on": [{"id": "M2-AUTH", "type": "hard"}, {"id": "M1-DB", "type": "soft"}, {"id": "F1-CONTRACTS", "type": "hard"}],
-      "gates": ["L5a schemathesis OpenAPI fuzzing"],
+      "depends_on": [
+        {
+          "id": "M2-AUTH",
+          "type": "hard"
+        },
+        {
+          "id": "M1-DB",
+          "type": "soft"
+        },
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L5a schemathesis OpenAPI fuzzing"
+      ],
       "evidence_ref": "feat/track-a-m1-m2-m3 (api/resolver.py, problem.py, pagination.py + L1 RFC 7807/RBAC tests)"
     },
     {
@@ -179,35 +326,64 @@
       "name": "onech.aiapps.storage (presign upload/download, @on_s3_event, KMS metadata)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
-      "gates": ["L1 moto S3/KMS suite"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 moto S3/KMS suite"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (storage/s3.py: tenant prefix, KMS context, loop-safe @on_s3_event)"
     },
     {
       "id": "M5a-PII-DET",
       "name": "Deterministic zero-spaCy SEA PII log scrubber (NRIC/FIN, MyKad, PhilSys, PH TIN, NIK; zero LLM calls)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
-      "gates": ["L1 ASEAN PII unit tests", "zero M6-LLM import check"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1 ASEAN PII unit tests",
+        "zero M6-LLM import check"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (pii/deterministic.py: zero-spaCy/zero-LLM ASEAN PII scrubber + 36 tests)"
     },
     {
       "id": "M6-LLM",
       "name": "onech.aiapps.llm (Bedrock-only converse/extract/classify, residency, budgets/quota, Guardrails, M5a log scrubbing)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
-        {"id": "F3-CONFIG", "type": "hard"},
-        {"id": "F2-REGIONS", "type": "hard"},
-        {"id": "M1-DB", "type": "soft"},
-        {"id": "M5a-PII-DET", "type": "hard"}
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "F2-REGIONS",
+          "type": "hard"
+        },
+        {
+          "id": "M1-DB",
+          "type": "soft"
+        },
+        {
+          "id": "M5a-PII-DET",
+          "type": "hard"
+        }
       ],
-      "gates": ["L1 recorded Converse fixtures"],
-      "evidence_ref": null
+      "gates": [
+        "L1 recorded Converse fixtures"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (llm/client.py: Bedrock-only Converse, residency, quotas, Guardrails, M5a scrub)"
     },
     {
       "id": "M5b-PII-LLM",
@@ -215,8 +391,19 @@
       "phase": "phase1",
       "track": "A",
       "status": "pending",
-      "depends_on": [{"id": "M5a-PII-DET", "type": "hard"}, {"id": "M6-LLM", "type": "hard"}],
-      "gates": ["L7 6-language seeded PII recall"],
+      "depends_on": [
+        {
+          "id": "M5a-PII-DET",
+          "type": "hard"
+        },
+        {
+          "id": "M6-LLM",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L7 6-language seeded PII recall"
+      ],
       "evidence_ref": null
     },
     {
@@ -226,12 +413,26 @@
       "track": "A",
       "status": "pending",
       "depends_on": [
-        {"id": "F1-CONTRACTS", "type": "hard"},
-        {"id": "M4-STORAGE", "type": "hard"},
-        {"id": "M6-LLM", "type": "hard"},
-        {"id": "M5b-PII-LLM", "type": "hard"}
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "M4-STORAGE",
+          "type": "hard"
+        },
+        {
+          "id": "M6-LLM",
+          "type": "hard"
+        },
+        {
+          "id": "M5b-PII-LLM",
+          "type": "hard"
+        }
       ],
-      "gates": ["L1/L7 6-language Doc-AI & Excel fixture tests"],
+      "gates": [
+        "L1/L7 6-language Doc-AI & Excel fixture tests"
+      ],
       "evidence_ref": null
     },
     {
@@ -240,8 +441,19 @@
       "phase": "phase1",
       "track": "A",
       "status": "pending",
-      "depends_on": [{"id": "M6-LLM", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}],
-      "gates": ["L1/L7 Wilson CI & calibration tests"],
+      "depends_on": [
+        {
+          "id": "M6-LLM",
+          "type": "hard"
+        },
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L1/L7 Wilson CI & calibration tests"
+      ],
       "evidence_ref": null
     },
     {
@@ -249,35 +461,75 @@
       "name": "onech.aiapps.jobs (Step Functions start, wait_for_human task token, complete, status)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "M1-DB", "type": "hard"}],
-      "gates": ["L4 SFN TestState suite"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "M1-DB",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L4 SFN TestState suite"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (jobs/envelope.py, runner.py: StepEnvelope[T] + 4 circuit breakers + SFN)"
     },
     {
       "id": "M9-HITL",
       "name": "onech.aiapps.hitl (create/get/submit review field diff to audit, approve quorum + proposer != approver)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
-        {"id": "M8-JOBS", "type": "hard"},
-        {"id": "M1-DB", "type": "hard"},
-        {"id": "M2-AUTH", "type": "hard"},
-        {"id": "F1-CONTRACTS", "type": "hard"}
+        {
+          "id": "M8-JOBS",
+          "type": "hard"
+        },
+        {
+          "id": "M1-DB",
+          "type": "hard"
+        },
+        {
+          "id": "M2-AUTH",
+          "type": "hard"
+        },
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        }
       ],
-      "gates": ["L1/L4 HITL segregation & audit tests"],
-      "evidence_ref": null
+      "gates": [
+        "L1/L4 HITL segregation & audit tests"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (hitl/review.py: field-diff audit, proposer!=approver SoD, quorum)"
     },
     {
       "id": "M10-SAP",
       "name": "onech.aiapps.sap (ecc_btp_proxy, s4_odata, b1; read_po, lookup, prefill/post idempotent on document_id)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
-      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}, {"id": "M9-HITL", "type": "soft"}],
-      "gates": ["L1 mock OData idempotency suite"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F3-CONFIG",
+          "type": "hard"
+        },
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "M9-HITL",
+          "type": "soft"
+        }
+      ],
+      "gates": [
+        "L1 mock OData idempotency suite"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (sap/client.py: ecc_btp_proxy/s4_odata/b1 idempotent on document_id)"
     },
     {
       "id": "C1-CDK-PY",
@@ -285,8 +537,19 @@
       "phase": "phase1",
       "track": "B",
       "status": "pending",
-      "depends_on": [{"id": "F6-COMPOSE", "type": "hard"}, {"id": "G0-PY314", "type": "hard"}],
-      "gates": ["L2 cdk-nag + cfn-guard + orphan check"],
+      "depends_on": [
+        {
+          "id": "F6-COMPOSE",
+          "type": "hard"
+        },
+        {
+          "id": "G0-PY314",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L2 cdk-nag + cfn-guard + orphan check"
+      ],
       "evidence_ref": null
     },
     {
@@ -294,20 +557,47 @@
       "name": "onech aiapps preflight (10 checks; Check 7 conditional on vpc_id; Check 10 warn/override on deploy)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
-      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}, {"id": "F6-COMPOSE", "type": "hard"}, {"id": "F2b-PRICING", "type": "hard"}],
-      "gates": ["L3 preflight JSON tests", "L6 nightly negative fault injection"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F4-CLI-CORE",
+          "type": "hard"
+        },
+        {
+          "id": "F6-COMPOSE",
+          "type": "hard"
+        },
+        {
+          "id": "F2b-PRICING",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L3 preflight JSON tests",
+        "L6 nightly negative fault injection"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (preflight/checks.py: 10 checks, greenfield Check 7, non-deadlocking Check 10)"
     },
     {
       "id": "F9-GENERATE",
       "name": "Stage 2: onech aiapps generate (Copier render, branch protection, CODEOWNERS, gitleaks)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
-      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}, {"id": "F6-COMPOSE", "type": "hard"}],
-      "gates": ["L5b pytest-copie generation"],
-      "evidence_ref": null
+      "status": "done",
+      "depends_on": [
+        {
+          "id": "F4-CLI-CORE",
+          "type": "hard"
+        },
+        {
+          "id": "F6-COMPOSE",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L5b pytest-copie generation"
+      ],
+      "evidence_ref": "feat/w2-runtime-and-cli (generate/generator.py: pre_generate gate, CODEOWNERS, gitleaks, dry-run)"
     },
     {
       "id": "R1-DOC-AI-ERP",
@@ -316,14 +606,34 @@
       "track": "B",
       "status": "pending",
       "depends_on": [
-        {"id": "C1-CDK-PY", "type": "hard"},
-        {"id": "M7-DOCAI", "type": "hard"},
-        {"id": "M9-HITL", "type": "hard"},
-        {"id": "M10-SAP", "type": "hard"},
-        {"id": "M11-EVALS", "type": "hard"},
-        {"id": "F9-GENERATE", "type": "hard"}
+        {
+          "id": "C1-CDK-PY",
+          "type": "hard"
+        },
+        {
+          "id": "M7-DOCAI",
+          "type": "hard"
+        },
+        {
+          "id": "M9-HITL",
+          "type": "hard"
+        },
+        {
+          "id": "M10-SAP",
+          "type": "hard"
+        },
+        {
+          "id": "M11-EVALS",
+          "type": "hard"
+        },
+        {
+          "id": "F9-GENERATE",
+          "type": "hard"
+        }
       ],
-      "gates": ["L5b pytest-copie + copier update + cdk synth"],
+      "gates": [
+        "L5b pytest-copie + copier update + cdk synth"
+      ],
       "evidence_ref": null
     },
     {
@@ -332,8 +642,24 @@
       "phase": "phase1",
       "track": "B",
       "status": "pending",
-      "depends_on": [{"id": "F9-GENERATE", "type": "hard"}, {"id": "C1-CDK-PY", "type": "hard"}, {"id": "R1-DOC-AI-ERP", "type": "hard"}],
-      "gates": ["L5b PR eject dry-run", "L6 nightly eject dry-run"],
+      "depends_on": [
+        {
+          "id": "F9-GENERATE",
+          "type": "hard"
+        },
+        {
+          "id": "C1-CDK-PY",
+          "type": "hard"
+        },
+        {
+          "id": "R1-DOC-AI-ERP",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "L5b PR eject dry-run",
+        "L6 nightly eject dry-run"
+      ],
       "evidence_ref": null
     },
     {
@@ -342,8 +668,20 @@
       "phase": "phase1",
       "track": "C",
       "status": "done",
-      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F0-MONOREPO", "type": "hard"}],
-      "gates": ["Phase 1 tsc/eslint/biome/vitest", "Playwright + @axe-core/playwright WCAG 2.2 AA (incl. offline)"],
+      "depends_on": [
+        {
+          "id": "F1-CONTRACTS",
+          "type": "hard"
+        },
+        {
+          "id": "F0-MONOREPO",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "Phase 1 tsc/eslint/biome/vitest",
+        "Playwright + @axe-core/playwright WCAG 2.2 AA (incl. offline)"
+      ],
       "evidence_ref": "feat/track-c-ui-s1-static (apps/blueprint: Hexel tokens, Ajv2020 contracts/v1 validation, 11 vitest tests, tsc/vite build)"
     },
     {
@@ -353,12 +691,27 @@
       "track": "B",
       "status": "pending",
       "depends_on": [
-        {"id": "F6-COMPOSE", "type": "hard"},
-        {"id": "C1-CDK-PY", "type": "hard"},
-        {"id": "F11-EJECT", "type": "hard"},
-        {"id": "UI-S1-STATIC", "type": "soft"}
+        {
+          "id": "F6-COMPOSE",
+          "type": "hard"
+        },
+        {
+          "id": "C1-CDK-PY",
+          "type": "hard"
+        },
+        {
+          "id": "F11-EJECT",
+          "type": "hard"
+        },
+        {
+          "id": "UI-S1-STATIC",
+          "type": "soft"
+        }
       ],
-      "gates": ["PR wall-clock <12m", "zero AWS creds"],
+      "gates": [
+        "PR wall-clock <12m",
+        "zero AWS creds"
+      ],
       "evidence_ref": null
     },
     {
@@ -368,13 +721,30 @@
       "track": "all",
       "status": "pending",
       "depends_on": [
-        {"id": "F10a-GATE-PR", "type": "hard"},
-        {"id": "F8-PREFLIGHT", "type": "hard"},
-        {"id": "M11-EVALS", "type": "hard"},
-        {"id": "UI-S1-STATIC", "type": "hard"},
-        {"id": "G0-OPS", "type": "hard"}
+        {
+          "id": "F10a-GATE-PR",
+          "type": "hard"
+        },
+        {
+          "id": "F8-PREFLIGHT",
+          "type": "hard"
+        },
+        {
+          "id": "M11-EVALS",
+          "type": "hard"
+        },
+        {
+          "id": "UI-S1-STATIC",
+          "type": "hard"
+        },
+        {
+          "id": "G0-OPS",
+          "type": "hard"
+        }
       ],
-      "gates": ["All 10 Phase 1 must-pass items green"],
+      "gates": [
+        "All 10 Phase 1 must-pass items green"
+      ],
       "evidence_ref": null
     },
     {
@@ -383,8 +753,22 @@
       "phase": "phase1",
       "track": "business",
       "status": "pending",
-      "depends_on": [{"id": "P1-PILOT", "type": "hard"}, {"id": "G0-LEGAL", "type": "hard"}],
-      "gates": ["3 live deals", "presales <=25d", "delivery -30%", "<=50% hand-written"],
+      "depends_on": [
+        {
+          "id": "P1-PILOT",
+          "type": "hard"
+        },
+        {
+          "id": "G0-LEGAL",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "3 live deals",
+        "presales <=25d",
+        "delivery -30%",
+        "<=50% hand-written"
+      ],
       "evidence_ref": null
     },
     {
@@ -393,8 +777,16 @@
       "phase": "phase2",
       "track": "A",
       "status": "pending",
-      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}],
-      "gates": ["Amazon Quick eval for website-chatbot", "Shadow DOM :host Tailwind v4 spike"],
+      "depends_on": [
+        {
+          "id": "GATE-P1-REVIEW",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "Amazon Quick eval for website-chatbot",
+        "Shadow DOM :host Tailwind v4 spike"
+      ],
       "evidence_ref": null
     },
     {
@@ -403,8 +795,16 @@
       "phase": "phase2",
       "track": "B",
       "status": "pending",
-      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}],
-      "gates": ["evals.cadence zero-payload-in-Git + >=99% ASEAN PII recall + replay buffer delete_subject()", "Databricks 1-row in-VPC Check 9"],
+      "depends_on": [
+        {
+          "id": "GATE-P1-REVIEW",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "evals.cadence zero-payload-in-Git + >=99% ASEAN PII recall + replay buffer delete_subject()",
+        "Databricks 1-row in-VPC Check 9"
+      ],
       "evidence_ref": null
     },
     {
@@ -413,8 +813,23 @@
       "phase": "phase2",
       "track": "C",
       "status": "pending",
-      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}, {"id": "UI-S1-STATIC", "type": "hard"}, {"id": "F11-EJECT", "type": "hard"}],
-      "gates": ["3 OSS gates: SOW live + 3-5 deals stabilize contracts/ v1 + eject E2E pass"],
+      "depends_on": [
+        {
+          "id": "GATE-P1-REVIEW",
+          "type": "hard"
+        },
+        {
+          "id": "UI-S1-STATIC",
+          "type": "hard"
+        },
+        {
+          "id": "F11-EJECT",
+          "type": "hard"
+        }
+      ],
+      "gates": [
+        "3 OSS gates: SOW live + 3-5 deals stabilize contracts/ v1 + eject E2E pass"
+      ],
       "evidence_ref": null
     },
     {
@@ -424,11 +839,22 @@
       "track": "all",
       "status": "pending",
       "depends_on": [
-        {"id": "P2-AGENTS-CHAT", "type": "soft"},
-        {"id": "P2-DATA-LOOPS", "type": "soft"},
-        {"id": "P2-HOSTED-OSS", "type": "soft"}
+        {
+          "id": "P2-AGENTS-CHAT",
+          "type": "soft"
+        },
+        {
+          "id": "P2-DATA-LOOPS",
+          "type": "soft"
+        },
+        {
+          "id": "P2-HOSTED-OSS",
+          "type": "soft"
+        }
       ],
-      "gates": ["Per-item evidence gate (3 customer groups / TS project / signed regulated customer + legal clause sign-off)"],
+      "gates": [
+        "Per-item evidence gate (3 customer groups / TS project / signed regulated customer + legal clause sign-off)"
+      ],
       "evidence_ref": null
     }
   ]
