@@ -1,0 +1,638 @@
+{
+  "schema_version": "1",
+  "module_count": 10,
+  "modules": [
+    {
+      "file": "infra/__init__.py",
+      "module": "infra",
+      "line_count": 1,
+      "summary": "AWS CDK infrastructure package (ARM64-first, ap-southeast-1).",
+      "imports": [],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "infra/app.py",
+      "module": "infra.app",
+      "line_count": 63,
+      "summary": "CDK application entrypoint (ARM64-first, ap-southeast-1, cdk-nag gated).",
+      "imports": [
+        "__future__",
+        "aws_cdk",
+        "cdk_nag",
+        "os",
+        "stacks.app_stack",
+        "stacks.data_stack"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "infra/stacks/__init__.py",
+      "module": "infra.stacks",
+      "line_count": 1,
+      "summary": "CDK stacks package.",
+      "imports": [],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "infra/stacks/app_stack.py",
+      "module": "infra.stacks.app_stack",
+      "line_count": 174,
+      "summary": "App stack: ARM64 Lambdas (Python 3.14), HTTP API + Cognito, CloudFront + SSE Function URL.",
+      "imports": [
+        "__future__",
+        "aws_cdk",
+        "constructs",
+        "pathlib"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "AppStack",
+          "kind": "class",
+          "start_line": 25,
+          "end_line": 174,
+          "bases": [
+            "cdk.Stack"
+          ],
+          "doc": "ARM64-first serverless application stack (zero Docker bundling in cdk synth).",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 28,
+              "end_line": 174,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "infra/stacks/data_stack.py",
+      "module": "infra.stacks.data_stack",
+      "line_count": 105,
+      "summary": "Data stack: VPC + Graviton Amazon RDS PostgreSQL 18.3-R2 (pgvector + graph tables).",
+      "imports": [
+        "__future__",
+        "aws_cdk",
+        "constructs"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "DataStack",
+          "kind": "class",
+          "start_line": 12,
+          "end_line": 105,
+          "bases": [
+            "cdk.Stack"
+          ],
+          "doc": "Provisions a cost-conscious VPC and Graviton RDS PostgreSQL 18.3-R2 instance.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 15,
+              "end_line": 105,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "migrations/env.py",
+      "module": "migrations.env",
+      "line_count": 61,
+      "summary": "Alembic migration environment for Amazon RDS PostgreSQL 18.3-R2 (psycopg 3).",
+      "imports": [
+        "__future__",
+        "alembic",
+        "logging.config",
+        "os",
+        "sqlalchemy"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "_get_database_url",
+          "kind": "function",
+          "start_line": 19,
+          "end_line": 28,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "RuntimeError",
+            "get",
+            "get_main_option",
+            "replace",
+            "startswith"
+          ]
+        },
+        {
+          "name": "run_migrations_offline",
+          "kind": "function",
+          "start_line": 31,
+          "end_line": 40,
+          "args": [],
+          "doc": "Run migrations in 'offline' mode (SQL generation without a live DB).",
+          "calls": [
+            "_get_database_url",
+            "begin_transaction",
+            "configure",
+            "run_migrations"
+          ]
+        },
+        {
+          "name": "run_migrations_online",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 55,
+          "args": [],
+          "doc": "Run migrations in 'online' mode against PostgreSQL.",
+          "calls": [
+            "_get_database_url",
+            "begin_transaction",
+            "configure",
+            "connect",
+            "engine_from_config",
+            "get_section",
+            "run_migrations"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "migrations/versions/0001_init_pgvector_and_graph.py",
+      "module": "migrations.versions.0001_init_pgvector_and_graph",
+      "line_count": 80,
+      "summary": "Initialize pgvector, ltree, and SQL/PGQ-ready graph_nodes & graph_edges tables.",
+      "imports": [
+        "__future__",
+        "alembic",
+        "collections.abc"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "function",
+          "start_line": 24,
+          "end_line": 75,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "execute"
+          ]
+        },
+        {
+          "name": "downgrade",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 80,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "execute"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/build_code_index.py",
+      "module": "scripts.build_code_index",
+      "line_count": 227,
+      "summary": "Build a zero-dependency Python AST symbol, import, and reverse-dependency index.",
+      "imports": [
+        "__future__",
+        "argparse",
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "typing"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "first_doc_line",
+          "kind": "function",
+          "start_line": 29,
+          "end_line": 34,
+          "args": [
+            "node"
+          ],
+          "doc": "",
+          "calls": [
+            "get_docstring",
+            "join",
+            "len",
+            "split",
+            "splitlines",
+            "strip"
+          ]
+        },
+        {
+          "name": "module_name_for",
+          "kind": "function",
+          "start_line": 37,
+          "end_line": 44,
+          "args": [
+            "rel_path"
+          ],
+          "doc": "",
+          "calls": [
+            "join",
+            "len",
+            "list",
+            "with_suffix"
+          ]
+        },
+        {
+          "name": "collect_calls",
+          "kind": "function",
+          "start_line": 47,
+          "end_line": 56,
+          "args": [
+            "node"
+          ],
+          "doc": "",
+          "calls": [
+            "add",
+            "isinstance",
+            "set",
+            "sorted",
+            "walk"
+          ]
+        },
+        {
+          "name": "collect_imports",
+          "kind": "function",
+          "start_line": 59,
+          "end_line": 71,
+          "args": [
+            "tree"
+          ],
+          "doc": "",
+          "calls": [
+            "add",
+            "isinstance",
+            "set",
+            "sorted",
+            "walk"
+          ]
+        },
+        {
+          "name": "extract_symbols",
+          "kind": "function",
+          "start_line": 74,
+          "end_line": 114,
+          "args": [
+            "tree"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "collect_calls",
+            "first_doc_line",
+            "isinstance",
+            "unparse"
+          ]
+        },
+        {
+          "name": "discover_python_files",
+          "kind": "function",
+          "start_line": 117,
+          "end_line": 127,
+          "args": [
+            "repo_root"
+          ],
+          "doc": "",
+          "calls": [
+            "any",
+            "append",
+            "is_dir",
+            "rglob",
+            "sorted"
+          ]
+        },
+        {
+          "name": "build_code_index",
+          "kind": "function",
+          "start_line": 130,
+          "end_line": 190,
+          "args": [
+            "repo_root"
+          ],
+          "doc": "",
+          "calls": [
+            "add",
+            "append",
+            "as_posix",
+            "collect_imports",
+            "discover_python_files",
+            "extract_symbols",
+            "first_doc_line",
+            "items",
+            "len",
+            "module_name_for",
+            "parse",
+            "read_text",
+            "relative_to",
+            "set",
+            "sorted",
+            "splitlines",
+            "startswith"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 193,
+          "end_line": 223,
+          "args": [
+            "argv"
+          ],
+          "doc": "",
+          "calls": [
+            "ArgumentParser",
+            "add_argument",
+            "build_code_index",
+            "dumps",
+            "is_file",
+            "mkdir",
+            "parse_args",
+            "print",
+            "read_text",
+            "relative_to",
+            "write_text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/build_spec_index.py",
+      "module": "scripts.build_spec_index",
+      "line_count": 194,
+      "summary": "Build a deterministic heading index for onech-aiapps markdown docs.",
+      "imports": [
+        "__future__",
+        "argparse",
+        "json",
+        "pathlib",
+        "re",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "slugify",
+          "kind": "function",
+          "start_line": 36,
+          "end_line": 38,
+          "args": [
+            "text"
+          ],
+          "doc": "",
+          "calls": [
+            "lower",
+            "strip",
+            "sub"
+          ]
+        },
+        {
+          "name": "extract_summary",
+          "kind": "function",
+          "start_line": 41,
+          "end_line": 56,
+          "args": [
+            "lines"
+          ],
+          "doc": "Return the first meaningful prose line from a section body.",
+          "calls": [
+            "len",
+            "match",
+            "replace",
+            "startswith",
+            "strip",
+            "sub"
+          ]
+        },
+        {
+          "name": "index_markdown_file",
+          "kind": "function",
+          "start_line": 59,
+          "end_line": 138,
+          "args": [
+            "path",
+            "rel_path"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "enumerate",
+            "extract_summary",
+            "get",
+            "group",
+            "join",
+            "len",
+            "match",
+            "max",
+            "min",
+            "read_text",
+            "slugify",
+            "sorted",
+            "splitlines",
+            "strip"
+          ]
+        },
+        {
+          "name": "build_index",
+          "kind": "function",
+          "start_line": 141,
+          "end_line": 157,
+          "args": [
+            "repo_root"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "as_posix",
+            "extend",
+            "glob",
+            "index_markdown_file",
+            "is_dir",
+            "is_file",
+            "list",
+            "relative_to",
+            "sorted"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 160,
+          "end_line": 190,
+          "args": [
+            "argv"
+          ],
+          "doc": "",
+          "calls": [
+            "ArgumentParser",
+            "add_argument",
+            "build_index",
+            "dumps",
+            "is_file",
+            "len",
+            "mkdir",
+            "parse_args",
+            "print",
+            "read_text",
+            "relative_to",
+            "write_text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/select_context.py",
+      "module": "scripts.select_context",
+      "line_count": 300,
+      "summary": "Select relevant repo files and spec sections for a task using TypeSafe AI (Jev).",
+      "imports": [
+        "__future__",
+        "argparse",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sys",
+        "typing",
+        "urllib.error",
+        "urllib.request"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "tokenize",
+          "kind": "function",
+          "start_line": 60,
+          "end_line": 61,
+          "args": [
+            "text"
+          ],
+          "doc": "",
+          "calls": [
+            "findall",
+            "len",
+            "lower"
+          ]
+        },
+        {
+          "name": "load_candidates",
+          "kind": "function",
+          "start_line": 64,
+          "end_line": 115,
+          "args": [
+            "index_path",
+            "code_index_path"
+          ],
+          "doc": "",
+          "calls": [
+            "FileNotFoundError",
+            "append",
+            "as_posix",
+            "get",
+            "glob",
+            "is_file",
+            "join",
+            "list",
+            "loads",
+            "read_text",
+            "relative_to",
+            "sorted"
+          ]
+        },
+        {
+          "name": "score_offline",
+          "kind": "function",
+          "start_line": 118,
+          "end_line": 132,
+          "args": [
+            "task",
+            "candidates"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "get",
+            "len",
+            "min",
+            "round",
+            "str",
+            "tokenize"
+          ]
+        },
+        {
+          "name": "score_with_jev",
+          "kind": "function",
+          "start_line": 135,
+          "end_line": 197,
+          "args": [
+            "task",
+            "candidates"
+          ],
+          "doc": "Score each candidate via TypeSafe Jev parallel Noul questions.",
+          "calls": [
+            "Request",
+            "append",
+            "decode",
+            "dumps",
+            "encode",
+            "enumerate",
+            "float",
+            "get",
+            "len",
+            "loads",
+            "range",
+            "read",
+            "round",
+            "str",
+            "urlopen"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 200,
+          "end_line": 296,
+          "args": [
+            "argv"
+          ],
+          "doc": "",
+          "calls": [
+            "ArgumentParser",
+            "add_argument",
+            "dumps",
+            "get",
+            "load_candidates",
+            "parse_args",
+            "print",
+            "score_offline",
+            "score_with_jev",
+            "sort",
+            "strip",
+            "type"
+          ]
+        }
+      ]
+    }
+  ]
+}

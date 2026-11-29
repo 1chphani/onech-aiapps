@@ -28,8 +28,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify spec index is current
-        run: python3 scripts/build_spec_index.py --check
+      - name: Verify spec and code indexes are current
+        run: |
+          python3 scripts/build_spec_index.py --check
+          python3 scripts/build_code_index.py --check
 
       - name: Run context selector
         env:
