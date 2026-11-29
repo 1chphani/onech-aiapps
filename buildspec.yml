@@ -72,7 +72,7 @@ phases:
       - if [ -f apps/blueprint/package.json ]; then pnpm --dir apps/blueprint run build; fi
       # 4. CDK synth (references dist/lambda.zip & apps/blueprint/dist — zero Docker bundling)
       - uv run cdk synth --quiet -c env=${DEPLOY_ENV}
-      - uv run cfn-lint cdk.out/*.template.json
+      - uv run cfn-lint --non-zero-exit-code error cdk.out/*.template.json
 
 artifacts:
   files:
