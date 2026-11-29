@@ -11289,7 +11289,7 @@
     {
       "file": "infra/stacks/app_stack.py",
       "module": "infra.stacks.app_stack",
-      "line_count": 211,
+      "line_count": 213,
       "summary": "App stack: ARM64 Lambdas (Python 3.14), HTTP API + Cognito, CloudFront + SSE Function URL.",
       "imports": [
         "__future__",
@@ -11303,7 +11303,7 @@
           "name": "AppStack",
           "kind": "class",
           "start_line": 27,
-          "end_line": 211,
+          "end_line": 213,
           "bases": [
             "cdk.Stack"
           ],
@@ -11312,7 +11312,7 @@
             {
               "name": "__init__",
               "start_line": 30,
-              "end_line": 211,
+              "end_line": 213,
               "args": [
                 "scope",
                 "construct_id"
