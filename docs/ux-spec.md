@@ -1,0 +1,161 @@
+# UX & UI Design System Specification (`docs/ux-spec.md`)
+
+This document locks the UX architecture, UI primitives, visual language, accessibility standards, and component stack for all five user-facing surfaces of **`onech-aiapps`** (by 1CloudHub).
+
+> **Stack Decision:** All web surfaces use **`shadcn/ui` + Radix UI + Vercel AI SDK (`ai`, `@ai-sdk/react`, AI Elements) + Tailwind CSS + `lucide-react` + `zod` + `@tanstack/react-query`**. Components are source-copied into customer repositories (MIT / Apache-2.0, 100% Bucket 2 ejectable) with zero runtime dependency on AWS Cloudscape or Deep Chat.
+
+---
+
+## Part A · 7 Foundational UX Architecture Pillars
+
+### 1. Layout, Grid & Spacing
+- **12-Column Responsive Grid** inside a `max-w-7xl` (`1280px`) container with `20px` (`px-5`) horizontal gutters and `16px–20px` (`gap-4` / `gap-5`) card spacing.
+- **4px / 8px Base Spacing Scale:** `4px` micro-gaps (icon-to-label), `8px` control padding, `12px–16px` card internals, `20px–28px` section cadence.
+- **Zero-Shadow Elevation:** Depth is communicated through three neutral surface steps (Canvas → Card Surface → Subtle Header Bar) and `1px` hairlines — never heavy drop shadows (`shadow-xl`) or glassmorphism blur.
+
+### 2. Responsive Design (4 Breakpoints + TV Scale)
+| Breakpoint | Width | Layout Behavior |
+| --- | --- | --- |
+| **Mobile (`sm`)** | `< 640px` | Single-column stack; Surface 3 chat widget expands full-screen; tables scroll horizontally with sticky first column. |
+| **Tablet (`md`)** | `640px – 1023px` | 2-column form grids; collapsible left filter rail; stacked HITL preview above fields. |
+| **Laptop (`lg`)** | `1024px – 1279px` | 12-column split (e.g., `7/5` authoring form + live spec inspector; `6/6` split-screen PDF + HITL fields). |
+| **Wide / TV (`xl`)** | `≥ 1280px` | Full 12-column workbench with persistent summary strip and optional `Normal` (`15px`) / `TV` (`18px`) / `XL` (`21px`) root font-size scale toggle for executive demos and ops monitors. |
+
+### 3. Four-Bucket State Management
+Every screen strictly separates state into four buckets:
+1. **URL / Route State:** Active step (`?step=blockers`), filter chip, sort order, pagination page, and selected record ID — always deep-linkable and refresh-safe.
+2. **Server / Observed State (`@tanstack/react-query`):** `discover.json`, `deps.json`, `bom.json`, `onech.state/1`, HITL queue records, and live AWS Price List fetches with explicit staleness badges (`> 30d` warning).
+3. **Local Form / Draft State (`zod` + React state):** Unsaved authoring edits (`requirements.yaml`, `policy.yaml`) and HITL field overrides validated continuously against `contracts/*.schema.json`.
+4. **Ephemeral UI / Streaming State (`@ai-sdk/react` + Radix):** Active Bedrock token stream, Hexel indicator state, toast stack (capped at 3), modal/drawer open flags, and keyboard row selection (`j`/`k`).
+
+### 4. Navigation & Sitemap (5 Surfaces)
+| Surface | Primary Users | Core Navigation Pattern |
+| --- | --- | --- |
+| **Surface 1 · Shared Authoring & Deal-Readiness UI** | Customer Architect + 1CloudHub SA | Sticky Breadcrumbs + 4-Step Hexel Pipeline Stepper (`1. Requirements & Policy` → `2. Account Discovery` → `3. Blocker Board` → `4. BOM & Sign-Off`) + Role toggle (`Both` / `Customer` / `1CloudHub`). Zero-TPRM static/offline mode supported permanently. |
+| **Surface 2 · Back-Office Ops & HITL Console** | Finance / Ops Reviewers, Admins | Left rail (`Queue`, `Records`, `Audit`, `Cost & Usage`, `Admin`) + Split-screen HITL review (`Source PDF` \| `Extracted Fields`) with zero-mouse `j`/`k`/`a`/`e` triage. |
+| **Surface 3 · Branded Chat Widget** | Customer End-Users / Employees | Customer white-labeled launcher + grounded Vercel AI Elements composer with clickable citation chips and AWS region provenance. |
+| **Surface 4 · Runtime-Config & SME Calibration Playground** | Business SMEs / Ops Leads | Draft-only prompt/threshold/eval sandbox (no publish button; exports PRs for Git review). |
+| **Surface 5 · CLI UX (`onech`)** | Platform / Cloud Engineers | Deterministic exit codes (`0` Ready, `10` Conflict, `11` Blockers), tabular stdout, `--json` canonical output (`onech.state/1`). |
+
+### 5. Information Hierarchy & Progressive Disclosure
+Every screen follows a **3-tier disclosure model**:
+- **Tier 1 (Summary Strip):** Always-visible status badge (`Exit 0 / 10 / 11`), Hexel live indicator, and Readiness progress bar.
+- **Tier 2 (Primary Work Pane):** Plain-English controls, HITL fields, or filterable hairline ledger tables immediately above the fold.
+- **Tier 3 (Inspector / Raw Artifacts):** Tabbed or drawer-mounted technical payloads (`requirements.yaml`, `onech.state/1` JSON, `compose` Rule Trace, raw RFC 7807 JSON) kept one click away without cluttering the primary task.
+
+### 6. Validation & Error Handling
+- **Inline Schema Validation:** Every form input binds to a `zod` schema generated from `contracts/*.schema.json`. Errors render inline directly beneath the field with `aria-invalid="true"`, naming the exact failed rule and delta (e.g., `Rule failed: total_equals_sum_of_lines (diff 40.00)`).
+- **Deterministic `compose` Blocking Errors (Exit 10 / 11):** Render as persistent inline Workman's Desk notices (`role="alert"`) with a one-click **Auto-Fix** action when deterministic remediation exists (e.g., switching a cross-region `us.*` model to `ap-southeast-1` under `strict_sg`).
+- **RFC 7807 API Failures:** Surface structured `title`, `detail`, correlation `req_id` chip, and actionable fix. Critical errors are **sticky** (never auto-dismissed).
+
+### 7. ARIA Labels & WCAG 2.2 AA/AAA Accessibility
+- **Contrast (`1.4.3` & `1.4.11`):** Every Light and Dark text token pair passes WCAG 2.2 AA (`≥ 5.27:1`; 16/20 pairs pass AAA `≥ 7:1`). Interactive control borders pass `1.4.11` Non-Text Contrast (`3.17:1` Light / `3.78:1` Dark).
+- **Semantic Landmarks & Live Regions:** `<header>`, `<nav aria-label="...">`, `<main>`, `aria-live="polite"` on toast stack, `role="alert"` on blocking banners, `role="switch"` + `aria-checked`, `role="progressbar"` + `aria-valuenow`, `aria-current="page"` on breadcrumbs.
+- **Focus & Motion (`2.4.7` & `2.3.3`):** `2px solid var(--ds-primary)` `:focus-visible` outline on every interactive element (never `outline: none`); global `@media (prefers-reduced-motion: reduce)` collapses all animations to `0.01ms`.
+- **Automated Gate:** `@axe-core/playwright` enforces zero WCAG 2.2 AA violations across open, streaming, citations-expanded, error, and offline states (see `docs/test-plan.md`).
+
+---
+
+## Part B · 12-Pillar UI Primitives & Visual Design System
+
+### 01 · Overall Theme (Workman's Desk)
+- **Direction:** Modern, minimal, `1px` hairline, pastel semantic accents, workman's desk — function over form.
+- **Do:** Keep `90%` of the viewport neutral (Mist Canvas `#F4F7F8` / Midnight `#08111D`, White/Navy surfaces, `1px` hairlines); put operational data above the fold.
+- **Don't:** No hero marketing banners, glassmorphism blur, neon gradients, or heavy drop shadows (`shadow-xl`) on routine cards.
+
+### 02 · Typography
+- **Typeface:** System Sans / Inter for UI prose; tabular monospace (`ui-monospace`, `font-variant-numeric: tabular-nums`) for all currency amounts, confidence scores (`0.84`), PO/invoice IDs, exit codes, and timestamps.
+- **ASEAN Script Readiness:** Minimum `1.5` line-height and `65–72ch` max prose width so Thai (`ใบแจ้งหนี้`), Indonesian, Vietnamese (`Hóa đơn GTGT`), and Malay diacritics never clip.
+- **Do:** Right-align numeric table columns with `tabular-nums`.
+- **Don't:** No proportional digits in financial tables, no ALL-CAPS error paragraphs, no `< 4.5:1` gray helper text.
+
+### 03 · Iconography (Two-Tier Rule)
+- **Tier 1 (UI Chrome):** `lucide-react` at a uniform `1.5px` hairline stroke (`16px`/`18px`), always paired with visible text or `aria-label`.
+- **Tier 2 (AWS & Partner Services):** **Official AWS Architecture Icons (unmodified)** — plus official SAP and Databricks marks — housed inside uniform `36–38px` neutral `6px`-beveled hairline tiles (`#FFFFFF` Light / `#132234` Dark).
+- **Do:** Keep AWS icons unmodified inside neutral beveled tiles.
+- **Don't:** Never recolor AWS icons into monochrome pastel; never use unlabeled icon-only buttons for destructive actions (`Reject`, `Post to SAP`).
+
+### 04 · Component Styling (`shadcn/ui` + Radix + AI Elements)
+All primitives share a unified **Hexel Beveled Geometry Scale** (`border-radius: 0`, `1px` unbroken diagonal chamfered hairlines rendered via `::after` overlay on non-void elements and border-box gradients on `<input>`):
+
+| Primitive | Bevel Geometry | Signature Treatment |
+| --- | --- | --- |
+| **Cards (`.sh-card`)** | `9px` 4-corner hairline bevel | Neutral surface + `1px` subtle header bar |
+| **Subtle Wells, Tabs & AWS Tiles** | `6px` 4-corner hairline bevel | Nested tray matching parent bevel angle |
+| **Primary CTA (`.sh-btn-primary`)** | **`8px` asymmetric bevel** (sharp top-left & bottom-right) | Solid Petrol/Sky fill + **`3px` left accent bar** — unmistakable hero CTA |
+| **Callout Cards (`.sh-callout`)** | **`10px` asymmetric bevel** (mirrors Primary CTA) | Subtle pastel surface wash + **`3.5px` left semantic bar** (no heavy top stripe) |
+| **Secondary / Outline / Ghost / Destructive Buttons** | `5px` 4-corner hairline bevel | Clearly belongs to Hexel family without competing with Primary CTA |
+| **Inputs & Selects (`.sh-input`)** | `5px` 4-corner bevel | `3.17:1` / `3.78:1` accessible border + inline prefix (`SGD`/`USD`) |
+| **Radix Switch (`.sh-switch`)** | `5px` beveled track | **Faceted hexagonal thumb** |
+| **Status Badges (`.sh-badge`)** | `5px` beveled frame | `2.5px` left semantic spine + `8px` **Hexel micro-pip** (`hex-pip`) |
+| **Citation / Filter Chips (`.sh-chip`)** | `5px` beveled neutral frame | Hover lift to Pastel Sky; active state highlighted |
+| **Extended Kit** | Same bevel scale | **Breadcrumbs**, **Hexel Pipeline Stepper** (hexagonal step nodes), **Beveled Progress & Threshold Bars** (`80%` alert tick), **Filter Bar**, **Hairline Data Table**, **Beveled Pagination**, and **AI Elements `PromptInput`**. |
+
+- **Do:** At most **one Primary CTA** per card or modal footer; keep data surfaces cleanly orthogonal with crisp `1px` chamfers.
+- **Don't:** Never turn tables or inputs into literal honeycombs; never stack competing primary buttons or ship placeholder-only inputs without `<label>`.
+
+### 05 · Color Palette (1CloudHub.com Pastel · WCAG 2.2 AA/AAA Verified)
+Derived from `1cloudhub.com` (`#00303F` Deep Petrol, `#5ECAE8` Sky Cyan, `#F87A0B` Signal Orange, `#7EE0D4` Mint, `#F4F7F8` Mist, `#08111D` Midnight):
+
+| Semantic Role | Light Mode (BG / FG / Border) | Light Contrast | Dark Mode (BG / FG / Border) | Dark Contrast |
+| --- | --- | --- | --- | --- |
+| **Canvas / Ink** | `#F4F7F8` / `#00303F` / `#D5E2E8` | `13.09:1` AAA | `#08111D` / `#EDF4F7` / `#233850` | `17.04:1` AAA |
+| **Surface / Muted / Faint** | `#FFFFFF` / `#3B5B68` / `#54707C` | `7.29:1` / `5.27:1` | `#0F1C2C` / `#9EB6C4` / `#839EAE` | `8.13:1` / `6.11:1` |
+| **Primary CTA** | `#00303F` / `#FFFFFF` | `14.05:1` AAA | `#5ECAE8` / `#010A14` | `10.51:1` AAA |
+| **Pastel Sky (Bedrock AI)** | `#E4F5FA` / `#07546B` / `#A9DFF0` | `7.53:1` AAA | `#102C3B` / `#8ADDF2` / `#21526B` | `9.48:1` AAA |
+| **Pastel Mint (Verified / Exit 0)** | `#E6F7F1` / `#135C44` / `#A8DFCD` | `7.17:1` AAA | `#112D26` / `#8AE6CA` / `#1F5246` | `9.99:1` AAA |
+| **Pastel Apricot (Review / Warn)** | `#FEF1E4` / `#964300` / `#F5C497` | `6.10:1` AA+ | `#332011` / `#FFB26B` / `#5E381A` | `8.73:1` AAA |
+| **Pastel Rose (Error / Exit 10)** | `#FDECEC` / `#942222` / `#F0BABA` | `7.32:1` AAA | `#33171B` / `#F7A1AA` / `#5C272E` | `8.31:1` AAA |
+| **Interactive Control Border** | `#7F949E` on `#FFFFFF` | `3.17:1` AA (`1.4.11`) | `#5D7994` on `#0F1C2C` | `3.78:1` AA (`1.4.11`) |
+
+- **Do:** Always reference semantic CSS variables (`--ds-orange-fg` on `--ds-orange-bg`).
+- **Don't:** Never use raw `#F87A0B` (`2.63:1`) or raw `#5ECAE8` (`1.89:1`) as light-mode text on white.
+
+### 06 · Notifications (Toasts, Inline Banners & RFC 7807)
+- **Visual Form (`.sh-notice`):** Clean neutral `--ds-surface` beveled card (`7px` bevel) + **`3.5px` left semantic rail** + **`24px` hexagonal status icon tile** + monospace correlation chip (`req_8f2a`, `Exit 10`, `Doc #5105609182`) + hairline action/dismiss button.
+- **Channel Rules:** Non-blocking confirmation → bottom-right toast (`aria-live="polite"`, auto-dismiss `4–5s`, max stack 3). Blocking conflict / RFC 7807 failure → persistent inline banner (`role="alert"`) or sticky toast until dismissed.
+- **Don't:** No full-flooded pastel alarm boxes, no auto-dismissing critical errors in 3 seconds, no raw HTTP 500 stack traces.
+
+### 07 · Branding — Logo, **Hexel** AI Indicator & White-Labeling
+- **Primary Mark:** `onech by 1CloudHub` geometric hexagonal node in Petrol with 1CH Sky (`#5ECAE8`) and Orange (`#F87A0B`) signal nodes.
+- **Hexel (Architectural AI Companion — 6 States):** Replaces generic spinners and purple sparkles across all surfaces:
+  1. **Idle:** Static Petrol hexagon, neutral core (zero motion).
+  2. **Thinking:** Smooth Sky perimeter dash sweep (`1.5s`) + breathing core node.
+  3. **Streaming:** Concentric Sky hairline ripple synced with Bedrock token output.
+  4. **Needs Review:** Calm Apricot (`#F87A0B`) beacon pulse on upper-right vertex.
+  5. **Verified:** One-shot `260ms` Mint checkmark draw that settles still.
+  6. **Offline:** Static dashed hairline hexagon with hollow core and subtle Rose diagonal slash (VPC/endpoint unreachable or air-gapped zero-backend mode).
+- **Customer White-Labeling (Surface 3):** Customer logo and brand tokens own the chat header via `customer.json` CSS variables; `onech` / Hexel stay optional or hidden in customer-facing widgets.
+- **Don't:** Never add cartoon eyes, winking mascots, or `"Hi! I'm Hexel!"` chat personas.
+
+### 08 · Motion & Animation
+- **Purpose:** Strictly for immediate action feedback (`90ms` button press, `150ms` switch/toast) or drawing attention to a single low-confidence field (finite 2-beat Apricot pulse).
+- **Reduced Motion:** Global `prefers-reduced-motion: reduce` collapses all durations to `0.01ms`.
+- **Don't:** No infinite bouncing elements, no slow `500ms+` spring modals, no parallax effects.
+
+### 09 · Dark Mode Variant (`#08111D` Midnight)
+- **Elevation:** Communicated via subtle midnight navy luminance steps (`#08111D` Canvas → `#0F1C2C` Surface → `#16263A` Subtle) rather than shadows.
+- **Primary Inversion:** Flips from Deep Petrol (`#00303F`) in Light to 1CH Sky (`#5ECAE8` with `#010A14` ink, `10.51:1`) in Dark.
+- **Don't:** Never use pure `#000000` with `#FFFFFF` neon text (causes halation on monitors/TVs).
+
+### 10 · Shortcuts & Keyboard Navigation
+- **Zero-Mouse HITL:** `j` / `k` move queue selection, `a` approve, `e` flag for edit / export, `1`–`4` jump authoring steps, `?` toggle shortcut modal, `Esc` dismiss modal/drawer.
+- **Input Safety:** Single-key shortcuts automatically pause whenever focus is inside `<input>`, `<textarea>`, or `<select>`.
+- **Don't:** Never hijack native browser shortcuts (`⌘L`, `⌘R`, `⌘T`, `⌘W`) or remove `:focus-visible` outlines.
+
+### 11 · Tone, Voice & Microcopy (`Fact → Impact → Fix`)
+- **Formula:** State the exact **Fact** (rule/status/ID) → **Impact** (what is blocked or held) → **Fix** (concrete next action).
+- **Action Labels:** Always `Verb + Noun` (`Approve & Post to SAP`, `Reject & Return to Vendor`, `Fix Model`) — never vague `OK / Cancel`.
+- **Don't:** Zero `"Oops! Something went wrong 😅"` or `"All caught up! 🎉"` filler in regulated enterprise workflows.
+
+### 12 · Status Indicators & Semantic Color Mapping
+Every operational state pairs **hue + distinct shape/border + explicit label** (colorblind-safe):
+
+| State | Visual Primitive | Token | Motion | Usage |
+| --- | --- | --- | --- | --- |
+| **Healthy / Verified** | Solid bevel + Hexel pip + label | Pastel Mint (`7.2:1`) | Static | Connected, `compose` Exit 0, auto-posted (`≥ 0.95`) |
+| **AI Active / Syncing** | Solid bevel + Hexel pip + label | Pastel Sky (`7.5:1`) | Hexel trace/ripple | Bedrock extraction, streaming, shadow replay |
+| **Warning / Review** | Solid bevel + Hexel pip + label | Pastel Apricot (`6.1:1`) | Finite 2-beat beacon | HITL review, pricing `> 30d` stale, budget `≥ 80%` |
+| **Blocking Error** | Solid bevel + Hexel pip + label | Pastel Rose (`7.3:1`) | Static (persistent) | `compose` Exit 10/11, SAP 422, residency conflict |
+| **Offline / Unreachable** | **Dashed border + slash glyph** + label | Muted + Dashed (`5.3:1`) | Static | Bedrock VPC offline, zero-backend static mode |
+| **Draft / Neutral** | Solid bevel + Hexel pip + label | Subtle Mist (`5.3:1`) | Static | Unsaved draft, queued batch, archived eval |

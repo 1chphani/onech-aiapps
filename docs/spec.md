@@ -58,7 +58,7 @@ CDK constructs: written in TypeScript with jsii and published to npm (`@onech/ai
 
 Solution is the one construct a customer stack instantiates: `Solution(self, "acme")`. It reads onech.yaml, applies the profile, the tenancy mode and the `environments:` overlay, and wires only the constructs whose capabilities are activated in deps.json. `Solution(self, id)` reads profile and hardened from onech.yaml only; constructor arguments are for tests. Network routes egress as `network.egress` says: customer\_inspection\_vpc | network\_firewall | nat. Resource names are deterministic (customer, app, environment, purpose); data stores never get random names, so a redeploy can't orphan data.
 
-`@onech/aiapps-ui`: npm package. Cloudscape composites for back-office screens: app layout, records table with filters and export, review editor with source preview, KPI tiles, admin pages, a cost and usage dashboard (per task and per tenant), and an audit viewer. Bring your own UI (non-Cloudscape) is supported over the same API; the SDK feedback report then records `ui: byo`. Plus `@onech/aiapps-chat-widget`, the fifth package: the Deep Chat wrapper for customer-facing chat (Recipe 1).
+`@onech/aiapps-ui`: npm package. `shadcn/ui` + Radix + Hexel beveled composites (see `docs/ux-spec.md`) for back-office screens: app layout, records table with filters and export, split-screen HITL review editor with source preview, KPI tiles, admin pages, a cost and usage dashboard (per task and per tenant), and an audit viewer. Bring your own UI is supported over the same API; the SDK feedback report then records `ui: byo`. Plus `@onech/aiapps-chat-widget`, the fifth package: the white-labeled Vercel AI SDK (`@ai-sdk/react` + AI Elements) chat widget for customer-facing chat (Recipe 1).
 
 Recipes (Copier templates): doc-ai-erp, website-chatbot, data-chat first; then reconcile, kyc, rag-helpdesk, sap-agent. reconcile matches document sets with exact (code) and semantic (LLM) comparators and returns a MatchResult (see Stage 4).
 
@@ -865,7 +865,7 @@ Privacy: the widget shows a notice and records consent. Indonesia's UU PDP requi
 - **Build** (small):
   - feedback API on Lambda;
   - sampler on EventBridge and Step Functions, reusing the `hitl` pattern;
-  - a Cloudscape review queue;
+  - a `shadcn/ui` + Hexel split-screen HITL review queue (see `docs/ux-spec.md`);
   - the candidates generator and promotion PR flow;
   - a calibration calculator (`cohen_kappa_score`).
 - **Optional:** Bedrock human evaluation jobs for batch expert rounds. CreateEvaluationJob is available in ap-southeast-1 and the human (bring-your-own work team) type is documented, but no region list for human jobs was found; preflight checks it in the configured region.
@@ -1039,8 +1039,8 @@ onech-aiapps/
 │  ├─ aiapps/              # onech-aiapps: Python runtime (import onech.aiapps) and the CLI
 │  ├─ aiapps-ts/           # @onech/aiapps: thin TypeScript runtime
 │  ├─ aiapps-cdk/          # TypeScript + jsii: @onech/aiapps-cdk (npm), onech-aiapps-cdk (PyPI)
-│  ├─ aiapps-ui/           # @onech/aiapps-ui (Cloudscape composites)
-│  └─ aiapps-chat-widget/  # @onech/aiapps-chat-widget (Deep Chat wrapper)
+│  ├─ aiapps-ui/           # @onech/aiapps-ui (shadcn/ui + Radix + Hexel composites)
+│  └─ aiapps-chat-widget/  # @onech/aiapps-chat-widget (Vercel AI SDK / AI Elements widget)
 ├─ recipes/
 │  ├─ doc-ai-erp/          # Copier template
 │  ├─ website-chatbot/
@@ -1063,7 +1063,7 @@ onech-aiapps/
 | CI | `onech aiapps gate`, one command that GitHub Actions or CodePipeline/CodeBuild runs: lint, unit + contract tests (Python and TypeScript), evals, cdk synth + cdk-nag per stack, licence and SBOM scan. The frontend is built in CI and deployed to S3 behind CloudFront OAC |
 | Coding agents | AGENTS.md index (≤ 8 KB, checked by the gate), llms.txt, a Claude Code plugin with upgrade and new-recipe skills |
 
-Pinned upstreams, bumped quarterly with contract tests: strands-agents, aws-cdk-lib, jsii, Deep Chat, Cloudscape.
+Pinned upstreams, bumped quarterly with contract tests: strands-agents, aws-cdk-lib, jsii, Vercel AI SDK (`ai`, `@ai-sdk/react`), `radix-ui` / `shadcn/ui`.
 
 Operations: per-environment differences live in `environments:` overlays in onech.yaml. Schema changes ship as numbered migrations plus a seed format, each with a rollback. Resource names are deterministic, and data stores never get random names.
 
@@ -1170,7 +1170,7 @@ The report never carries customer-sensitive information. A green team and a red 
 | `template_drift_files` | Files that differ from the re-rendered template |
 | `unmanaged_code` | Lines outside template output and `# onech:managed` blocks, divided by all first-party lines |
 
-**Hand-built features** are sent as a category, a size bucket, AWS service names and a fingerprint: a keyed hash (HMAC) of the normalised AST shape, never an unsalted one, so nobody can confirm a guess by hashing known code. The usage block records the UI as cloudscape or byo (bring your own UI). The fingerprint lets the same feature be matched across customers without sending code. Only a person writes the optional `gap_notes` text, and it must be safe to make public.
+**Hand-built features** are sent as a category, a size bucket, AWS service names and a fingerprint: a keyed hash (HMAC) of the normalised AST shape, never an unsalted one, so nobody can confirm a guess by hashing known code. The usage block records the UI as `shadcn` or `byo` (bring your own UI). The fingerprint lets the same feature be matched across customers without sending code. Only a person writes the optional `gap_notes` text, and it must be safe to make public.
 
 **Breaking changes** must include a minimal repro written against the public SDK only. Without one they are recorded as `repro: false` and carry less weight.
 
@@ -1296,7 +1296,7 @@ The principle is that pull requests run fast and deterministic, with no AWS cred
 | L3 CLI | Golden JSON files; exit-code matrix (0, 64, 10, 11, 3, 4, 5, 6, 12, 13, 14, 15); every `--output json` validated against its schema; run twice, byte-identical | PR | < 2 min |
 | L4 Workflow and agent | Step Functions TestState API with mocked integrations; Strands with a stub model plus ToolSimulator; `agentcore dev` smoke test | PR mocked, nightly on real Bedrock | < 5 min on PR |
 | L5 Recipes | pytest-copie generates the repo, then `uv sync`, `cdk synth` and the generated tests; `copier update` from the last two tags with no conflict markers | PR (one answer set), nightly (full matrix, each tenancy mode) | < 8 min on PR |
-| L6 End to end | Ephemeral sandbox account in ap-southeast-1: deploy, Playwright on the widget, Cloudscape UI and AG-UI event sequence, then teardown that always runs | Nightly, release | 30–60 min |
+| L6 End to end | Ephemeral sandbox account in ap-southeast-1: deploy, Playwright on the widget, `shadcn/ui` screens and AG-UI event sequence, then teardown that always runs | Nightly, release | 30–60 min |
 | L7 Evals | Golden sets, trajectory evaluators, judge calibration, agent eval harness | Nightly, release gate | Budgeted per run |
 | Mutation | mutmut on `config`, compose, `auth` and `ontology` compile | Weekly | Mutation score reported |
 | Preflight negative | Seeded faults in a sandbox account (missing model access, blocked egress, a misconfigured private repo); each must be detected as fail | Nightly, on preflight changes | Budgeted per run |
@@ -1405,7 +1405,7 @@ Developers and coding agents iterate in minutes; every result still ends in the 
 | `variants.yaml` matrix | Build: schema + expansion | Prompt variants are Prompt Management versions |
 | Experiment run | Use | AgentCore Evaluations (GA Mar 2026, listed in ap-southeast-1): on-demand dataset runs, StartBatchEvaluation, built-in, custom LLM and Lambda code evaluators, ground truth (built-in evaluators route globally from Singapore, so strict and regulated tenants use custom evaluators only). Strands Evals for local/offline runs and simulators |
 | `compare` | Build | Per language and unit splits, cost per case, p50/p95 latency, Pareto front, deltas with CIs, failing traces (AgentCore batch gives averages only) |
-| Playground | Build, thin: Cloudscape composite | Drafts only, no publish button |
+| Playground | Build, thin: `shadcn/ui` + Vercel AI Elements composite | Drafts only, no publish button |
 | `promote` | Build | New Prompt Management version as a draft, then a PR into the CI gate. Refused for agent principals |
 | Prompt optimisation | Use, opt-in | Bedrock Advanced Prompt Optimization for templates (Singapore is one of its 14 regions; any text model in the region can be a target; judges are Claude Opus 4.6–5.5 or Sonnet 4.5–5.5; up to 5 models, 10 templates and 100 samples per job; verified 22 Nov 2026). AgentCore Recommendations (preview) for agent prompts and tool descriptions. Output is just another variant |
 | Prompt routing | Defer AWS managed; SDK opt-in | AWS managed Intelligent Prompt Routing is deferred (not available for Claude or in ap-southeast-1); SDK-level opt-in cost-aware cascades across Bedrock tiers (Phase 2/3) are supported within `policy.yaml` residency rules |
@@ -1509,7 +1509,7 @@ All targets are starting points, to be recalibrated after the first two customer
 Automated checks in CI:
 
 - **Contrast on `customer.json`:** every text and background pair needs ≥ 4.5:1, and UI and focus indicators ≥ 3:1. Below that, the build fails or the colour is darkened, recorded in `gaps.yaml`.
-- **Accessibility:** axe-core with Playwright at WCAG 2.2 AA on the widget and Cloudscape screens. It runs in each state: open, streaming, citations expanded, handoff, and the consent notice.
+- **Accessibility:** axe-core with Playwright at WCAG 2.2 AA on the widget and `shadcn/ui` screens (per `docs/ux-spec.md`). It runs in each state: open, streaming, citations expanded, handoff, offline, and the consent notice.
 - **Widget assertions:**
   - targets ≥ 24 px, and focus never hidden by the overlay;
   - one `aria-live` region, with focus kept after send;
@@ -1687,7 +1687,7 @@ The spec describes the full SDK. It is built in three phases, so the parts with 
 The seven-week sequence below is the full plan. Under phased delivery each item moves to the phase in the table above: the jsii base (W1) and the TypeScript runtime (W2) move to Phase 3; W5 and W6 move to Phase 2, except `ontology`, which moves to Phase 3. The acceptance criteria further down apply in the phase that builds each item.
 
 1. W1 Foundations: monorepo, CI, internal package mirror; region & pricing snapshots and validator; `db`, `api`, `auth`; contracts/ (JSON Schema, OpenAPI); jsii CDK base (TypeScript, published to npm and PyPI); `onech aiapps compose`, `discover` and `validate`.
-2. W2 Storage and UI shell: `storage`, S3 events, audit; records list and export; Cloudscape shell, admin, audit viewer and cost dashboard; `kpi`; the `@onech/aiapps` TypeScript runtime (config, storage, db tenant scope).
+2. W2 Storage and UI shell: `storage`, S3 events, audit; records list and export; `shadcn/ui` + Hexel shell, admin, audit viewer and cost dashboard; `kpi`; the `@onech/aiapps` TypeScript runtime (config, storage, db tenant scope).
 3. W3 LLM layer: `llm` (converse, extract, prompts, budgets, server-side quota); `docai` with Textract and vision\_llm, document sets and template Excel; runtime config with its publish gate; `evals` with per-deal gates; TypeScript `llm`, `hitl`, `jobs` and `feedback.record`.
 4. W4 Workflow and Doc-AI: `jobs` and `hitl` with the review editor; `sap` (ecc\_btp\_proxy, s4\_odata and b1; prefill and post; read\_po and lookups); `doc-ai-erp` recipe.
 5. W5 Agents and chat: `agents` (AG-UI, kb and sql tools); chat widget and `ChatEdge`; `feedback`; `website-chatbot` and `data-chat` recipes.
@@ -1720,7 +1720,7 @@ The demo proves that 1CloudHub can drop a chatbot onto a customer's real website
 
 **In scope**
 
-- Deep Chat widget loaded by one script tag, themed from a per-customer `customer.json`
+- Vercel AI SDK + `shadcn/ui` AI Elements widget loaded by one script tag, white-label themed from a per-customer `customer.json`
 - Strands agent on AgentCore Runtime (AG-UI protocol), answering from a Bedrock Knowledge Base built by crawling the customer's public site
 - Citation chips that link back to the source page
 - Thumbs up or down with a reason code and a recorded consent notice, feeding `onech.aiapps.feedback`
@@ -1747,7 +1747,7 @@ The demo proves that 1CloudHub can drop a chatbot onto a customer's real website
 
 &#91;embedded content: website chatbot flow · 6 components\]
 
-Dev and the demo run in a 1CloudHub sandbox account; each customer deployment runs in one customer account in the configured region (default ap-southeast-1); the only open-source piece is the Deep Chat UI (MIT), so there is no extra server to run.
+Dev and the demo run in a 1CloudHub sandbox account; each customer deployment runs in one customer account in the configured region (default ap-southeast-1); the UI layer uses MIT/Apache-2.0 source-copied `shadcn/ui` + Vercel AI Elements (`@ai-sdk/react`), so there is no extra server to run.
 
 ### Repo layout
 
@@ -1798,16 +1798,16 @@ Everything customer-specific lives in one `customer.json`; the widget build and 
 }
 ```
 
-The widget package's `theme.ts` maps it onto Deep Chat with no forked UI code:
+The widget package's `theme.ts` maps `customer.json` directly onto `docs/ux-spec.md` CSS custom properties inside the Shadow DOM with no forked UI code:
 
-| `customer.json` | Deep Chat setting |
+| `customer.json` | `shadcn/ui` + AI Elements token mapping |
 | --- | --- |
-| `colors.primary`, `onPrimary` | `messageStyles.default.ai.bubble`, `submitButtonStyles` |
-| `colors.userBubble`, `text` | `messageStyles.default.user.bubble` |
-| `font`, `radius`, `surface` | `chatStyle` (fontFamily, borderRadius, backgroundColor) |
-| `name`, `logo` | `names.ai`, `avatars.ai`, panel header |
-| `accent` and hover states | `auxiliaryStyle` (CSS injected into the Shadow DOM) |
-| `copy.*` | `introMessage`, `textInput.placeholder`, i18n pack |
+| `colors.primary`, `onPrimary` | `--ds-primary`, `--ds-primary-fg` (asymmetric beveled Send CTA & launcher) |
+| `colors.userBubble`, `text` | `--ds-subtle`, `--ds-ink` (user message surface) |
+| `font`, `radius`, `surface` | `font-family`, `--b` bevel scale (or customer radius override), `--ds-surface` |
+| `name`, `logo` | White-label widget header & optional Hexel AI streaming indicator |
+| `accent` and hover states | `--ds-sky-bg`, `--ds-sky-fg`, `--ds-sky-bd` (citations & focus ring) |
+| `copy.*` | Welcome prompt, `PromptInput` placeholder, `i18n/<lang>.json` pack |
 
 The launcher button and panel are plain DOM owned by `loader.ts`, styled from the same tokens as CSS variables. The build refuses a theme whose text-on-primary contrast is below 4.5:1 (WCAG AA).
 
@@ -1864,14 +1864,14 @@ The customer adds one line to their site; everything else is loaded from the cus
 <script src="https://chat.acme.com/aiapps-chat.js" data-customer="acme" async></script>
 ```
 
-1. `loader.ts` reads the built-in theme for `acme`, injects the launcher button and a panel, and lazy-loads Deep Chat on first click.
+1. `loader.ts` reads the built-in theme for `acme`, injects the launcher button and a Shadow DOM panel, and lazy-loads the `@ai-sdk/react` + AI Elements bundle on first click.
 2. On open it calls `POST /session` and gets a short-lived token and a `threadId`.
-3. Deep Chat's `handler` sends each message through `agui.ts`, which posts an AG-UI run to the AgentCore endpoint with the token.
+3. The AI SDK transport sends each message through `agui.ts`, which posts an AG-UI run to the AgentCore endpoint with the token.
 4. Streamed text events render as they arrive; the `citations` custom event becomes chips under the reply; a `talk_to_person` result renders as a button.
 5. Each answer shows thumbs up and down; a thumbs-down asks for a reason code. A consent notice is shown and recorded before any comment is captured. Signals go to `feedback.record()` with the answer's `trace_id`.
 6. Strings come from `i18n/<lang>.json`, chosen from the browser language within `copy.languages`.
 
-Build: Vite library mode, one file under 150 KB gzipped (Deep Chat loaded separately on first open). Works on mobile, with a full-screen panel below 640 px.
+Build: Vite library mode, one loader under 30 KB gzipped (AI Elements chat bundle lazy-loaded on first open, < 150 KB gzipped total). Works on mobile, with a full-screen panel below 640 px.
 
 ### Security for anonymous visitors
 
@@ -1894,7 +1894,7 @@ What goes into the customer contract: on the standard profile, model inference m
 The recipe is built in 3 days, during week 5 of the SDK plan (W5 Agents and chat), on top of the packages already in place.
 
 1. **Day 1:** Copier template; `Knowledge` stack crawling the demo customer's site; `kb_search` tool; agent answering in the AgentCore dev loop with citations.
-2. **Day 2:** `@onech/aiapps-chat-widget` with Deep Chat, theme mapping from `customer.json`, AG-UI client, `/session` endpoint, WAF rules.
+2. **Day 2:** `@onech/aiapps-chat-widget` with Vercel AI SDK + `shadcn/ui` AI Elements, theme mapping from `customer.json`, AG-UI client, `/session` endpoint, WAF rules.
 3. **Day 3:** golden set of at least 20 questions per language (POC tier), targeting ≥ 90% and reported with its 95% interval, a second customer theme, `demo/index.html`, and a clean-account `cdk deploy` rehearsal.
 
 **Demo script (10 minutes)**

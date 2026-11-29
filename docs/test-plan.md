@@ -64,7 +64,7 @@ The principle is that pull requests run fast and deterministic, with no AWS cred
 | L3 CLI | Golden JSON files; exit-code matrix (0, 64, 10, 11, 3, 4, 5, 6, 12, 13, 14, 15); every `--output json` validated against its schema; run twice, byte-identical | PR | < 2 min |
 | L4 Workflow and agent | Step Functions TestState API with mocked integrations; Strands with a stub model plus ToolSimulator; `agentcore dev` smoke test | PR mocked, nightly on real Bedrock | < 5 min on PR |
 | L5 Recipes | pytest-copie generates the repo, then `uv sync`, `cdk synth` and the generated tests; `copier update` from the last two tags with no conflict markers | PR (one answer set), nightly (full matrix, each tenancy mode) | < 8 min on PR |
-| L6 End to end | Ephemeral sandbox account in ap-southeast-1: deploy, Playwright on the widget, Cloudscape UI and AG-UI event sequence, then teardown that always runs | Nightly, release | 30–60 min |
+| L6 End to end | Ephemeral sandbox account in ap-southeast-1: deploy, Playwright on the widget, `shadcn/ui` screens and AG-UI event sequence, then teardown that always runs | Nightly, release | 30–60 min |
 | L7 Evals | Golden sets, trajectory evaluators, judge calibration, agent eval harness | Nightly, release gate | Budgeted per run |
 | Mutation | mutmut on `config`, compose, `auth` and `ontology` compile | Weekly | Mutation score reported |
 | Preflight negative | Seeded faults in a sandbox account (missing model access, blocked egress, a misconfigured private repo); each must be detected as fail | Nightly, on preflight changes | Budgeted per run |
@@ -173,7 +173,7 @@ Developers and coding agents iterate in minutes; every result still ends in the 
 | `variants.yaml` matrix | Build: schema + expansion | Prompt variants are Prompt Management versions |
 | Experiment run | Use | AgentCore Evaluations (GA Mar 2026, listed in ap-southeast-1): on-demand dataset runs, StartBatchEvaluation, built-in, custom LLM and Lambda code evaluators, ground truth (built-in evaluators route globally from Singapore, so strict and regulated tenants use custom evaluators only). Strands Evals for local/offline runs and simulators |
 | `compare` | Build | Per language and unit splits, cost per case, p50/p95 latency, Pareto front, deltas with CIs, failing traces (AgentCore batch gives averages only) |
-| Playground | Build, thin: Cloudscape composite | Drafts only, no publish button |
+| Playground | Build, thin: `shadcn/ui` + Vercel AI Elements composite | Drafts only, no publish button |
 | `promote` | Build | New Prompt Management version as a draft, then a PR into the CI gate. Refused for agent principals |
 | Prompt optimisation | Use, opt-in | Bedrock Advanced Prompt Optimization for templates (Singapore is one of its 14 regions; any text model in the region can be a target; judges are Claude Opus 4.6–5.5 or Sonnet 4.5–5.5; up to 5 models, 10 templates and 100 samples per job; verified 22 Nov 2026). AgentCore Recommendations (preview) for agent prompts and tool descriptions. Output is just another variant |
 | Prompt routing | Defer AWS managed; SDK opt-in | AWS managed Intelligent Prompt Routing is deferred (not available for Claude or in ap-southeast-1); SDK-level opt-in cost-aware cascades across Bedrock tiers (Phase 2/3) are supported within `policy.yaml` residency rules |
@@ -263,7 +263,7 @@ All targets are starting points, to be recalibrated after the first two customer
 Automated checks in CI:
 
 - **Contrast on `customer.json`:** every text and background pair needs ≥ 4.5:1, and UI and focus indicators ≥ 3:1. Below that, the build fails or the colour is darkened, recorded in `gaps.yaml`.
-- **Accessibility:** axe-core with Playwright at WCAG 2.2 AA on the widget and Cloudscape screens. It runs in each state: open, streaming, citations expanded, handoff, and the consent notice.
+- **Accessibility:** axe-core with Playwright at WCAG 2.2 AA on the widget and `shadcn/ui` screens (see `docs/ux-spec.md`). It runs in each state: open, streaming, citations expanded, handoff, offline, and the consent notice.
 - **Widget assertions:**
   - targets ≥ 24 px, and focus never hidden by the overlay;
   - one `aria-live` region, with focus kept after send;

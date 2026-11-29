@@ -92,9 +92,15 @@ Phase 2 extras: strands-agents 1.65.0, strands-agents-tools 0.9.0, bedrock-agent
 | @aws-sdk/client-bedrock-runtime | 3.1175.0 |
 | @aws-sdk/client-s3 | 3.1175.0 |
 | aws-amplify | 6.22.2 |
-| @cloudscape-design/components | 3.0.1421 |
-| @cloudscape-design/global-styles | 1.0.72 |
-| deep-chat | 2.5.1 |
+| ai (Vercel AI SDK) | 7.0.184 |
+| @ai-sdk/react | 4.0.189 |
+| radix-ui (shadcn/ui primitives) | 1.8.1 |
+| tailwindcss | 4.3.5 |
+| lucide-react | 1.84.0 |
+| @tanstack/react-query | 5.108.4 |
+| class-variance-authority | 0.7.1 |
+| clsx | 2.1.1 |
+| tailwind-merge | 3.7.1 |
 | @ag-ui/client | 1.0.5 |
 | react / react-dom | 19.3.1 |
 | vite | 8.3.8 |

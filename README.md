@@ -9,6 +9,7 @@ The 1CloudHub AI apps SDK: a Python runtime (`onech.aiapps`), CDK constructs wit
 | File | What it is |
 | --- | --- |
 | [docs/spec.md](docs/spec.md) | The system spec: architecture, packages, configuration, inputs and outputs, data, human feedback, the SDK and CLI rules, quality gates, testing, hardening and the build plan |
+| [docs/ux-spec.md](docs/ux-spec.md) | The UX architecture & 1CloudHub Hexel Beveled Design System (`shadcn/ui` + Radix + Vercel AI SDK, WCAG 2.2 AA/AAA palette, Hexel AI indicator, 5 surfaces) |
 | [docs/roadmap.md](docs/roadmap.md) | The three phases, the gates between them and the Phase 1 review kill criteria |
 | [docs/test-plan.md](docs/test-plan.md) | Test layers L0–L7 with pinned frameworks, the Phase 1 must-pass list, and the spec's Testing section |
 | [docs/versions.md](docs/versions.md) | Every runtime, package, tool, template and model id, locked to the latest release as of 22 Nov 2026 |

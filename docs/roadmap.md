@@ -34,7 +34,7 @@ The seven-week sequence (below, and in spec.md) is the full plan. Under phased d
 | Week | Content | Phase |
 | --- | --- | --- |
 | W1 | Monorepo, CI, internal package mirror; region & pricing snapshots and validator; `db`, `api`, `auth`; contracts; `compose`, `discover`, `validate` | 1 (jsii CDK base → 3) |
-| W2 | `storage`, S3 events, audit; records list and export; `kpi` | 1 (Cloudscape shell and TS runtime → 3; `kpi` → 2) |
+| W2 | `storage`, S3 events, audit; records list and export; `kpi` | 1 (`shadcn/ui` + Hexel shell and TS runtime → 3; `kpi` → 2) |
 | W3 | `llm` with budgets and quota; `docai` (textract, vision_llm), document sets, template Excel; `evals` gates | 1 (runtime config → 2; TS clients → 3) |
 | W4 | `jobs`, `hitl`; `sap` (ecc_btp_proxy, s4_odata, b1); `doc-ai-erp` recipe | 1 |
 | W5 | `agents`, chat widget, `feedback`; `website-chatbot`, `data-chat` | 2 |

@@ -6,14 +6,20 @@
   "engines": { "node": "24.22.3" },
   "dependencies": {
     "@ag-ui/client": "1.0.5",
+    "@ai-sdk/react": "4.0.189",
     "@aws-sdk/client-bedrock-runtime": "3.1175.0",
     "@aws-sdk/client-s3": "3.1175.0",
-    "@cloudscape-design/components": "3.0.1421",
-    "@cloudscape-design/global-styles": "1.0.72",
+    "@tanstack/react-query": "5.108.4",
+    "ai": "7.0.184",
     "aws-amplify": "6.22.2",
-    "deep-chat": "2.5.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.84.0",
+    "radix-ui": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.1",
+    "tailwindcss": "4.3.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
