@@ -1139,7 +1139,9 @@ def entry_point(argv: list[str] | None = None) -> None:
 
     app = build_app()
     try:
-        app(args=args, standalone_mode=False)
+        rv = app(args=args, standalone_mode=False)
+        if isinstance(rv, int) and rv != 0:
+            raise SystemExit(rv)
     except typer.Exit as exc:
         if exc.exit_code != 0:
             raise SystemExit(exc.exit_code) from None

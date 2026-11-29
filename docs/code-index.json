@@ -10807,7 +10807,7 @@
     {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
       "module": "onech.aiapps_cli.main",
-      "line_count": 1178,
+      "line_count": 1180,
       "summary": "Thin Typer CLI shell for `onech aiapps` (lazy imports to keep --help < 100 ms).",
       "imports": [
         "__future__",
@@ -10967,7 +10967,7 @@
           "name": "entry_point",
           "kind": "function",
           "start_line": 1124,
-          "end_line": 1178,
+          "end_line": 1180,
           "args": [
             "argv"
           ],
