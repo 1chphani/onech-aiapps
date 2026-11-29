@@ -1,49 +1,14 @@
-# Version lock for onech-aiapps monorepo. Pins only; the packages are not built yet.
-# Source of truth for the numbers: docs/versions.md (checked 22 Nov 2026).
-# Note: Published library distributions (`onech-aiapps`, `onech-aiapps-cli`) use compatible
-# version ranges so sibling `onech.*` packages compose cleanly; exact pins live in `uv.lock`
-# and customer app repos.
-[project]
-name = "onech-aiapps"
-version = "0.0.0"
-description = "1CloudHub AI apps SDK (onech.aiapps): spec, roadmap and version lock"
-requires-python = "==3.14.*"
-# Thin core runtime: stays well under Lambda 250 MB / 1 s cold-start limits.
-dependencies = [
-  "boto3==1.44.9",
-  "aws-lambda-powertools==3.41.0",
-  "pydantic==2.14.4",
-  "pydantic-settings==2.16.3",
-  "jsonschema==4.26.0",
-  "opentelemetry-sdk==1.45.2",
-]
-
-[project.optional-dependencies]
-# Phase 1 capability extras (installed only when activated in onech.yaml; checked by orphan gate)
-# Note: pure-Python/dynamic-link `psycopg` avoids vendoring LGPL `libpq` (`psycopg[binary]`).
-db = [
-  "psycopg==3.3.9",
-  "alembic==1.20.1",
-]
-docai = ["pypdfium2==5.15.2"]
-excel = ["xlsxwriter==3.3.3", "openpyxl==3.1.5"]
-sap = ["pyodata==1.12.2", "httpx==0.28.1"]
-pii = ["presidio-analyzer==2.2.366", "presidio-anonymizer==2.2.366"]
-# Phase 2 extras
-agents = [
-  "strands-agents==1.65.0",
-  "strands-agents-tools==0.9.0",
-  "bedrock-agentcore==1.27.0",
-  "ag-ui-protocol==1.0.0",
-  "sqlglot==30.33.0",
-]
-connectors = [
-  "dlt==1.32.0",
-  "delta-sharing==1.5.0",
-  "databricks-sql-connector==4.10.0",
-]
+# Virtual uv workspace root for onech-aiapps monorepo.
+# Source of truth for pinned versions: docs/versions.md & decisions/0002-w1-dependency-pins.md.
+# Workspace members:
+#   - packages/aiapps      -> `onech-aiapps` (thin Python runtime; Lambda / AgentCore)
+#   - packages/aiapps-cli  -> `onech-aiapps-cli` (separate CLI distribution; never bundled in Lambda assets)
 
 [dependency-groups]
+dev = [
+  "onech-aiapps[db]",
+  "onech-aiapps-cli",
+]
 cdk = [
   "aws-cdk-lib==2.278.0",
   "constructs==10.8.1",
@@ -52,6 +17,7 @@ cdk = [
 ]
 # Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)
 cli = [
+  "onech-aiapps-cli",
   "typer==0.29.2",
   "rich==15.0.0",
   "copier==9.19.1",
@@ -62,6 +28,8 @@ cli-phase2 = [
   "bedrock-agentcore-starter-toolkit==0.3.14",
 ]
 test = [
+  "onech-aiapps[db]",
+  "onech-aiapps-cli",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-xdist==3.8.0",
@@ -79,8 +47,8 @@ evals = [
   # inspect-ai==0.3.291 depends on aiobotocore (botocore<1.43.118 vs boto3==1.44.9); pinned in tools.lock via uvx
   "scikit-learn==1.9.1",
 ]
-# Isolated optional OSS metric adapter: deepeval caps rich<15 while strands-agents-evals requires rich>=15
-evals-deepeval = ["deepeval==4.3.4"]
+# Isolated optional OSS metric adapter: deepeval==4.3.4 caps rich<15 while cli/evals require rich==15.0.0;
+# pinned in tools.lock and invoked via `uvx deepeval==4.3.4`
 # Nightly red-team scanners (garak==0.17.1 needs openai<3, pyrit==1.2.1 needs openai>=3):
 # pinned in tools.lock and invoked via `uvx garak==0.17.1` / `uvx pyrit==1.2.1`
 quality = [
@@ -98,25 +66,43 @@ quality = [
 ]
 
 [tool.uv]
+package = false
 required-version = "==0.13.9"
-conflicts = [
-  [
-    { group = "evals" },
-    { group = "evals-deepeval" },
-  ],
-  [
-    { group = "cli" },
-    { group = "evals-deepeval" },
-  ],
-  [
-    { group = "quality" },
-    { group = "evals-deepeval" },
-  ],
+
+[tool.uv.workspace]
+members = [
+  "packages/aiapps",
+  "packages/aiapps-cli",
 ]
+
+[tool.uv.sources]
+onech-aiapps = { workspace = true }
+onech-aiapps-cli = { workspace = true }
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["packages/aiapps/src", "packages/aiapps-cli/src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["packages/aiapps/src", "packages/aiapps-cli/src"]
+extraPaths = ["packages/aiapps/src", "packages/aiapps-cli/src"]
+
+[tool.sqlfluff.core]
+dialect = "postgres"
+max_line_length = 120
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"
+testpaths = ["tests"]
 markers = [
   "nightly: needs real AWS or Bedrock; never runs on PR",
   "golden: golden-set evaluation",
+  "integration: requires local Docker Postgres testcontainer",
 ]

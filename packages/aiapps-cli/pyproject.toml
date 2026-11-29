@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onech-aiapps-cli"
+version = "0.0.0"
+description = "1CloudHub AI apps SDK CLI (never bundled in Lambda runtime assets)"
+license = "Apache-2.0"
+requires-python = "==3.14.*"
+dependencies = [
+  "onech-aiapps",
+  "typer==0.29.2",
+  "rich==15.0.0",
+  "copier==9.19.1",
+]
+
+[project.scripts]
+onech = "onech.aiapps_cli.main:entry_point"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onech"]

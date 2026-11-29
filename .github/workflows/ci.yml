@@ -1,0 +1,148 @@
+name: Offline PR CI (L0-L5a)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  l0-static:
+    name: "L0 Static, Contracts & Policy Gates"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv 0.13.9
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.9"
+
+      - name: Install Python 3.14.10
+        run: uv python install 3.14.10
+
+      - name: Verify uv.lock is up to date
+        run: uv lock --check
+
+      - name: Sync quality, cli, and test groups
+        run: uv sync --frozen --group quality --group cli --group test
+
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check packages tests scripts/check_dag.py scripts/check_licences.py
+          uv run ruff format --check packages tests scripts/check_dag.py scripts/check_licences.py
+
+      - name: Pyright strict type check
+        run: uv run pyright
+
+      - name: SQLFluff lint (when SQL migrations exist)
+        run: |
+          if [ -d tests/fixtures/migrations ] && ls tests/fixtures/migrations/*.sql >/dev/null 2>&1; then
+            uv run sqlfluff lint tests/fixtures/migrations
+          else
+            echo "No SQL fixture migrations yet — skipped."
+          fi
+
+      - name: Detect secrets scan
+        run: |
+          uv run detect-secrets scan --exclude-files '(^uv\.lock$|^pnpm-lock\.yaml$|^docs/spec-index\.json$|^docs/code-index\.json$|^\.secrets\.baseline$)' > /tmp/secrets-scan.json
+          python3 -c "
+          import json, sys
+          base = { (f, i['hashed_secret']) for f, items in json.load(open('.secrets.baseline'))['results'].items() for i in items }
+          curr = { (f, i['hashed_secret']) for f, items in json.load(open('/tmp/secrets-scan.json'))['results'].items() for i in items }
+          new_secrets = sorted(curr - base)
+          if new_secrets:
+              print('NEW SECRETS DETECTED:', new_secrets, file=sys.stderr)
+              sys.exit(1)
+          print('✓ detect-secrets clean (0 new secrets vs .secrets.baseline).')
+          "
+
+      - name: Licence compliance check against licences.csv
+        run: uv run python scripts/check_licences.py
+
+      - name: Enforce AGENTS.md <= 8192 bytes
+        run: |
+          SIZE=$(wc -c < AGENTS.md)
+          echo "AGENTS.md size: ${SIZE} bytes"
+          test "${SIZE}" -le 8192
+
+      - name: Verify spec index & code index freshness
+        run: |
+          python3 scripts/build_spec_index.py --check
+          python3 scripts/build_code_index.py --check
+
+      - name: Verify dependency-map.json DAG acyclicity & ordering
+        run: python3 scripts/check_dag.py
+
+      - name: Verify Hexel design tokens & UX guardrails
+        run: bash scripts/check-design-tokens.sh
+
+      - name: Verify thin onech-aiapps runtime ARM64 wheels (CLI not bundled)
+        run: |
+          uv pip compile packages/aiapps/pyproject.toml \
+            --python-version 3.14 \
+            --python-platform aarch64-manylinux_2_28 \
+            --only-binary :all: \
+            -o /tmp/core-arm64.txt
+          ! grep -qE '^(typer|rich|copier|onech-aiapps-cli)==' /tmp/core-arm64.txt
+
+  l1-l3-pytest:
+    name: "L1 Unit/Contracts & L3 CLI Tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv 0.13.9
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.9"
+
+      - name: Install Python 3.14.10
+        run: uv python install 3.14.10
+
+      - name: Sync test & cli groups
+        run: uv sync --frozen --group test --group cli
+
+      - name: Run L1 & L3 pytest suite (offline, zero AWS creds)
+        env:
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: uv run pytest tests/ -m "not integration and not nightly and not golden" -n auto
+
+  l5a-postgres:
+    name: "L5a Postgres Testcontainers Integration"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv 0.13.9
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.9"
+
+      - name: Install Python 3.14.10
+        run: uv python install 3.14.10
+
+      - name: Sync test group
+        run: uv sync --frozen --group test
+
+      - name: Run L5a Postgres integration tests (when present)
+        env:
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          if [ -d tests/integration ] && ls tests/integration/test_*.py >/dev/null 2>&1; then
+            uv run pytest tests/integration -m integration
+          else
+            echo "No L5a Postgres integration tests yet — skipped cleanly."
+          fi

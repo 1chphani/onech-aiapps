@@ -1,7 +1,62 @@
 {
   "schema_version": "1",
-  "module_count": 10,
+  "module_count": 15,
   "modules": [
+    {
+      "file": "packages/aiapps/src/onech/aiapps/__init__.py",
+      "module": "onech.aiapps",
+      "line_count": 6,
+      "summary": "1CloudHub AI apps SDK thin Python runtime (`onech.aiapps`).",
+      "imports": [
+        "__future__"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps-cli/src/onech/aiapps_cli/__init__.py",
+      "module": "onech.aiapps_cli",
+      "line_count": 6,
+      "summary": "1CloudHub AI apps SDK CLI (`onech.aiapps_cli`). Never bundled in Lambda assets.",
+      "imports": [
+        "__future__"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+      "module": "onech.aiapps_cli.main",
+      "line_count": 33,
+      "summary": "Thin CLI entrypoint for `onech aiapps` (lazy imports to stay < 100 ms on --help).",
+      "imports": [
+        "__future__",
+        "onech.aiapps_cli",
+        "sys",
+        "typer"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "entry_point",
+          "kind": "function",
+          "start_line": 8,
+          "end_line": 33,
+          "args": [
+            "argv"
+          ],
+          "doc": "Invoke the `onech` CLI without eagerly importing heavy runtime dependencies.",
+          "calls": [
+            "Typer",
+            "add_typer",
+            "app",
+            "write"
+          ]
+        }
+      ]
+    },
     {
       "file": "infra/__init__.py",
       "module": "infra",
@@ -497,6 +552,206 @@
             "read_text",
             "relative_to",
             "write_text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/check_dag.py",
+      "module": "scripts.check_dag",
+      "line_count": 97,
+      "summary": "Validate docs/dependency-map.json DAG acyclicity and hard-dependency ordering.",
+      "imports": [
+        "__future__",
+        "collections",
+        "json",
+        "pathlib",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "validate_dependency_map",
+          "kind": "function",
+          "start_line": 15,
+          "end_line": 82,
+          "args": [
+            "path"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "deque",
+            "get",
+            "isinstance",
+            "items",
+            "join",
+            "len",
+            "loads",
+            "popleft",
+            "read_text",
+            "set",
+            "sorted"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 85,
+          "end_line": 93,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "len",
+            "loads",
+            "print",
+            "read_text",
+            "validate_dependency_map"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/check_licences.py",
+      "module": "scripts.check_licences",
+      "line_count": 203,
+      "summary": "Verify installed Python package licences against licences.csv.",
+      "imports": [
+        "__future__",
+        "csv",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "load_policy",
+          "kind": "function",
+          "start_line": 69,
+          "end_line": 86,
+          "args": [
+            "path"
+          ],
+          "doc": "",
+          "calls": [
+            "DictReader",
+            "add",
+            "lower",
+            "open",
+            "set",
+            "setdefault",
+            "strip"
+          ]
+        },
+        {
+          "name": "_normalise_atom",
+          "kind": "function",
+          "start_line": 89,
+          "end_line": 93,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "endswith",
+            "get",
+            "startswith",
+            "strip"
+          ]
+        },
+        {
+          "name": "_is_forbidden_token",
+          "kind": "function",
+          "start_line": 96,
+          "end_line": 100,
+          "args": [
+            "norm",
+            "forbidden"
+          ],
+          "doc": "",
+          "calls": [
+            "any",
+            "lower"
+          ]
+        },
+        {
+          "name": "_atom_allowed",
+          "kind": "function",
+          "start_line": 103,
+          "end_line": 115,
+          "args": [
+            "pkg",
+            "atom",
+            "allowed",
+            "exceptions",
+            "forbidden"
+          ],
+          "doc": "",
+          "calls": [
+            "_is_forbidden_token",
+            "_normalise_atom"
+          ]
+        },
+        {
+          "name": "_expr_allowed",
+          "kind": "function",
+          "start_line": 118,
+          "end_line": 135,
+          "args": [
+            "pkg",
+            "expr",
+            "allowed",
+            "exceptions",
+            "forbidden"
+          ],
+          "doc": "Evaluate an SPDX-style expression with OR (disjunctive) and AND (conjunctive).",
+          "calls": [
+            "_atom_allowed",
+            "all",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "is_allowed",
+          "kind": "function",
+          "start_line": 138,
+          "end_line": 175,
+          "args": [
+            "pkg_name",
+            "raw_licence",
+            "allowed",
+            "exceptions",
+            "forbidden"
+          ],
+          "doc": "",
+          "calls": [
+            "_expr_allowed",
+            "_is_forbidden_token",
+            "_normalise_atom",
+            "lower",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 178,
+          "end_line": 199,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "append",
+            "is_allowed",
+            "len",
+            "load_policy",
+            "loads",
+            "print",
+            "run"
           ]
         }
       ]
