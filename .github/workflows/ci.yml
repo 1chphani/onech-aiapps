@@ -116,7 +116,31 @@ jobs:
       - name: Run L1 & L3 pytest suite (offline, zero AWS creds)
         env:
           AWS_EC2_METADATA_DISABLED: "true"
-        run: uv run pytest tests/ -m "not integration and not nightly and not golden" -n auto
+        run: uv run pytest tests/ --ignore=tests/cdk -m "not integration and not nightly and not golden" -n auto
+
+  l2-cdk-synth:
+    name: "L2 CDK Synth & cdk-nag"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv 0.13.9
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.9"
+
+      - name: Install Python 3.14.10
+        run: uv python install 3.14.10
+
+      - name: Sync cdk & test groups
+        run: uv sync --frozen --group cdk --group test
+
+      - name: Run L2 CDK synthesis & cdk-nag tests (offline, zero AWS creds)
+        env:
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: uv run pytest tests/cdk -v
 
   l5a-postgres:
     name: "L5a Postgres Testcontainers Integration"
