@@ -31,17 +31,20 @@ Every screen strictly separates state into four buckets:
 ### 4. Navigation & Sitemap (5 Surfaces)
 | Surface | Primary Users | Core Navigation Pattern |
 | --- | --- | --- |
-| **Surface 1 · Shared Authoring & Deal-Readiness UI** | Customer Architect + 1CloudHub SA | Sticky Breadcrumbs + 4-Step Hexel Pipeline Stepper (`1. Requirements & Policy` → `2. Account Discovery` → `3. Blocker Board` → `4. BOM & Sign-Off`) + Role toggle (`Both` / `Customer` / `1CloudHub`). Zero-TPRM static/offline mode supported permanently. |
+| **Surface 1 · `onech Blueprint`** *(Shared Authoring & Deal-Readiness)* | Customer Architect + 1CloudHub SA | Top Chrome Bar (project switcher, live Hexel pill, Notifications bell popover, Hexagonal Avatar menu) + Collapsible Left Sidebar (`1. Requirements` → `2. Discovery` → `3. Blocker Board` → `4. BOM & Sign-Off`, plus `Drift State` & `Export PR Pack`) + Role toggle (`Both` / `Customer` / `1CloudHub`). Zero-TPRM static/offline mode supported permanently. |
 | **Surface 2 · Back-Office Ops & HITL Console** | Finance / Ops Reviewers, Admins | Left rail (`Queue`, `Records`, `Audit`, `Cost & Usage`, `Admin`) + Split-screen HITL review (`Source PDF` \| `Extracted Fields`) with zero-mouse `j`/`k`/`a`/`e` triage. |
 | **Surface 3 · Branded Chat Widget** | Customer End-Users / Employees | Customer white-labeled launcher + grounded Vercel AI Elements composer with clickable citation chips and AWS region provenance. |
 | **Surface 4 · Runtime-Config & SME Calibration Playground** | Business SMEs / Ops Leads | Draft-only prompt/threshold/eval sandbox (no publish button; exports PRs for Git review). |
 | **Surface 5 · CLI UX (`onech`)** | Platform / Cloud Engineers | Deterministic exit codes (`0` Ready, `10` Conflict, `11` Blockers), tabular stdout, `--json` canonical output (`onech.state/1`). |
 
-### 5. Information Hierarchy & Progressive Disclosure
-Every screen follows a **3-tier disclosure model**:
-- **Tier 1 (Summary Strip):** Always-visible status badge (`Exit 0 / 10 / 11`), Hexel live indicator, and Readiness progress bar.
-- **Tier 2 (Primary Work Pane):** Plain-English controls, HITL fields, or filterable hairline ledger tables immediately above the fold.
-- **Tier 3 (Inspector / Raw Artifacts):** Tabbed or drawer-mounted technical payloads (`requirements.yaml`, `onech.state/1` JSON, `compose` Rule Trace, raw RFC 7807 JSON) kept one click away without cluttering the primary task.
+### 5. Information Hierarchy, Progressive Disclosure & System-1 "Autocomplete for Actions"
+Every screen follows a **3-tier disclosure model** paired with **System-1 fast intent classification** (inspired by Jev / `typesafe.ai` — fast, low-cost probability scoring before invoking slow System-2 LLM calls):
+- **Tier 1 (Single Focal Entry):** One calm focal region per screen (e.g., horizontal 4-Step Hexel Stepper + single centered `max-w-3xl` input in `onech Blueprint`), never competing multi-column walls.
+- **Tier 2 (Event-Based Action Cards — System-1 Autocomplete for Actions):**
+  - **Surface 1 (`onech Blueprint`):** As the customer describes their workflow in plain English, **Hexel System-1** dynamically surfaces and pre-fills *only* the relevant discovery cards (`Systems`, `Volume & Languages`, `InfoSec & Residency`) with live match probabilities (`94–98%`). Behind the scenes, **Hexel Technical Translation** (visible to **1CloudHub Staff Only**) translates those presales answers into recipes, Singapore Bedrock model tiers, and `requirements.yaml` / `onech.state/1`.
+  - **Surface 2 (Ops & HITL Console):** Fast System-1 probability scoring filters and ranks queue records directly over structured data (e.g., *"Thai vendor invoices with tax mismatch > 10k"*) without requiring an embedding pipeline or slow LLM loop.
+  - **Surface 3 (Branded Chat Widget):** Predicts user action intent as they type to surface interactive **Action Cards** above the composer, falling back to System-2 Bedrock Claude RAG only for open-ended questions.
+- **Tier 3 (Technical Escape Hatch):** Raw YAML, `onech.state/1` JSON, ARNs, and rule traces live inside collapsed `Details ▾` rows or slide-out **1CloudHub Staff** drawers — never on the customer's primary canvas.
 
 ### 6. Validation & Error Handling
 - **Inline Schema Validation:** Every form input binds to a `zod` schema generated from `contracts/*.schema.json`. Errors render inline directly beneath the field with `aria-invalid="true"`, naming the exact failed rule and delta (e.g., `Rule failed: total_equals_sum_of_lines (diff 40.00)`).
