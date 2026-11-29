@@ -44,7 +44,9 @@ phases:
 
   pre_build:
     commands:
-      - gitleaks detect --no-git --redact
+      - |
+        uv run detect-secrets scan --exclude-files '(^\.venv/|^apps/.*/node_modules/|^uv\.lock$|^pnpm-lock\.yaml$|^docs/spec-index\.json$|^docs/code-index\.json$|^\.secrets\.baseline$)' > /tmp/secrets-scan.json
+        python -c "import json, sys; base = {(f, i['hashed_secret']) for f, items in json.load(open('.secrets.baseline'))['results'].items() for i in items}; curr = {(f, i['hashed_secret']) for f, items in json.load(open('/tmp/secrets-scan.json'))['results'].items() for i in items}; diff = sorted(curr - base); sys.exit(print('NEW SECRETS:', diff, file=sys.stderr) or 1) if diff else print('detect-secrets clean')"
       - uv run ruff check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run ruff format --check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run pyright
