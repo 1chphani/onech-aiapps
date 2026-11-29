@@ -76,7 +76,7 @@ test = [
 evals = [
   "strands-agents-evals==1.11.0",
   "ragas==0.4.4",
-  "inspect-ai==0.3.291",
+  # inspect-ai==0.3.291 depends on aiobotocore (botocore<1.43.118 vs boto3==1.44.9); pinned in tools.lock via uvx
   "scikit-learn==1.9.1",
 ]
 # Isolated optional OSS metric adapter: deepeval caps rich<15 while strands-agents-evals requires rich>=15

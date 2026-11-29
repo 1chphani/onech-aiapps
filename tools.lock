@@ -9,5 +9,6 @@ cosign=v3.1.6
 checkov=3.4.6
 garak=0.17.1
 pyrit=1.2.1
+inspect-ai=0.3.291
 genai-idp-accelerator=v0.6.15
 fast-agentcore-template=v0.4.2
