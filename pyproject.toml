@@ -47,7 +47,7 @@ connectors = [
 cdk = [
   "aws-cdk-lib==2.278.0",
   "constructs==10.8.1",
-  "cdk-nag==3.1.0",
+  "cdk-nag==2.38.2",
   "cdklabs.genai-idp==0.3.1",
 ]
 # Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)
@@ -75,18 +75,20 @@ test = [
 ]
 evals = [
   "strands-agents-evals==1.11.0",
-  "deepeval==4.3.4",
   "ragas==0.4.4",
-  "inspect-ai==0.3.291",
+  # inspect-ai==0.3.291 depends on aiobotocore (botocore<1.43.118 vs boto3==1.44.9); pinned in tools.lock via uvx
   "scikit-learn==1.9.1",
 ]
-redteam = ["garak==0.17.1", "pyrit==1.2.1"]
+# Isolated optional OSS metric adapter: deepeval caps rich<15 while strands-agents-evals requires rich>=15
+evals-deepeval = ["deepeval==4.3.4"]
+# Nightly red-team scanners (garak==0.17.1 needs openai<3, pyrit==1.2.1 needs openai>=3):
+# pinned in tools.lock and invoked via `uvx garak==0.17.1` / `uvx pyrit==1.2.1`
 quality = [
   "ruff==0.17.6",
   "pyright==1.1.414",
   "sqlfluff==4.5.0",
   "cfn-lint==1.61.0",
-  "checkov==3.4.6",
+  # checkov==3.4.6 hard-pins boto3==1.35.49; pinned in tools.lock and invoked via `uvx checkov==3.4.6`
   "bandit==1.9.4",
   "pip-audit==2.10.1",
   "mutmut==3.9.0",
@@ -97,6 +99,20 @@ quality = [
 
 [tool.uv]
 required-version = "==0.13.9"
+conflicts = [
+  [
+    { group = "evals" },
+    { group = "evals-deepeval" },
+  ],
+  [
+    { group = "cli" },
+    { group = "evals-deepeval" },
+  ],
+  [
+    { group = "quality" },
+    { group = "evals-deepeval" },
+  ],
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"

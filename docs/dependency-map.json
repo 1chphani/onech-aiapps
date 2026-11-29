@@ -24,20 +24,20 @@
       "name": "Live ap-southeast-1 Bedrock ListInferenceProfiles + pricing:GetProducts SKU verification",
       "phase": "gate0",
       "track": "ops",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [],
       "gates": ["docs/verified-facts.md updated", "regions/ap-southeast-1.json seeded"],
-      "evidence_ref": ".github/workflows/gate0-probe.yml"
+      "evidence_ref": "gate0-probe run 46253261813 (PR #10)"
     },
     {
       "id": "G0-PY314",
       "name": "Python 3.14.10 wheel check (x86_64/arm64), Lambda SnapStart check, genai-idp 0.3.1 cdk synth (BDA off)",
       "phase": "gate0",
       "track": "A",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [{"id": "G0-PR1", "type": "hard"}],
       "gates": ["uv lock --python 3.14.10 passes", "cdk-nag clean on genai-idp spike"],
-      "evidence_ref": ".github/workflows/gate0-probe.yml"
+      "evidence_ref": "gate0-probe run 46253261813 (PR #10)"
     },
     {
       "id": "G0-LEGAL",
