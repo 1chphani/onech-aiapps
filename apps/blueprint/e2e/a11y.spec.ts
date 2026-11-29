@@ -119,4 +119,29 @@ test.describe("onech Blueprint WCAG 2.2 AA & 100% Offline E2E", () => {
     await assertWcag22AAClean(page, "Readiness Viewer (Dark)");
     expect(externalRequests, "External network requests detected").toEqual([]);
   });
+
+  test("Mobile viewport (375x812) passes WCAG 2.2 AA on both tabs in light and dark themes", async ({
+    page,
+  }) => {
+    const externalRequests = trackExternalRequests(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await assertWcag22AAClean(page, "Requirements Intake (Mobile Light)");
+
+    await page.getByRole("button", { name: /Switch to dark mode/i }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await assertWcag22AAClean(page, "Requirements Intake (Mobile Dark)");
+
+    await page
+      .getByRole("button", { name: "Readiness and drift viewer" })
+      .click();
+    await assertWcag22AAClean(page, "Readiness Viewer (Mobile Dark)");
+
+    await page.getByRole("button", { name: /Switch to light mode/i }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+    await assertWcag22AAClean(page, "Readiness Viewer (Mobile Light)");
+
+    expect(externalRequests, "External network requests detected").toEqual([]);
+  });
 });
