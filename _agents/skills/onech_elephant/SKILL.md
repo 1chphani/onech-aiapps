@@ -37,6 +37,16 @@ repository:
 7. **Contracts & decisions (once created)**: `contracts/` (language-neutral JSON
    Schema + OpenAPI source of truth) and `decisions/` (decision register:
    `proposed -> taken -> applied -> superseded`).
+8. **Fast context selection (cloud agents)**: Before reading large docs like
+   `docs/spec.md` (152 KB), run:
+   ```sh
+   python3 scripts/select_context.py "<short task description>"
+   ```
+   It reads [docs/spec-index.json](../../../docs/spec-index.json) (108 indexed
+   sections) and scores candidates using TypeSafe AI (`jev-latest`) when
+   `TYPESAFE_API_KEY` is set in the environment, or falls back to local lexical
+   scoring offline. Refresh the index after doc edits with
+   `python3 scripts/build_spec_index.py`.
 
 ## Non-Negotiable Architectural Defaults
 
