@@ -54,7 +54,7 @@ test.describe("onech Desk WCAG 2.2 AA & Offline E2E", () => {
     await expect(
       page.getByRole("heading", { name: "onech Desk" }),
     ).toBeVisible();
-    await expect(page.locator("[data-theme='light']")).toBeVisible();
+    await expect(page.locator("html[data-theme='light']")).toBeVisible();
 
     // Source-Proof Grounding split view is rendered with low-confidence amber highlighting enabled by default
     await expect(
@@ -95,7 +95,7 @@ test.describe("onech Desk WCAG 2.2 AA & Offline E2E", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Switch to dark mode/i }).click();
-    await expect(page.locator("[data-theme='dark']")).toBeVisible();
+    await expect(page.locator("html[data-theme='dark']")).toBeVisible();
 
     await assertWcag22AAClean(page, "Review queue (Dark)");
 

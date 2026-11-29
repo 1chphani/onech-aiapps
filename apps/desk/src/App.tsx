@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UserCheck } from "lucide-react";
 import {
   AppShell,
@@ -30,6 +30,10 @@ export function App() {
   const [reviewerId, setReviewerId] = useState<string>(DESK_REVIEWERS[0].id);
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>(() => [...INITIAL_AUDIT_ENTRIES]);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const activeReviewer = useMemo(
     () => DESK_REVIEWERS.find((r) => r.id === reviewerId) ?? DESK_REVIEWERS[0],

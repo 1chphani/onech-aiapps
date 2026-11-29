@@ -245,7 +245,7 @@ export function App() {
                 </label>
                 <textarea
                   id={promptId}
-                  rows={5}
+                  rows={7}
                   className="sh-input st-mono text-xs"
                   value={draft.promptMarkdown}
                   onChange={(event) => {
@@ -554,7 +554,7 @@ export function App() {
                   <tbody>
                     {evalSummary.cases.map((row) => (
                       <tr key={row.caseId}>
-                        <td className="st-mono font-medium">{row.caseId}</td>
+                        <td className="st-mono font-medium whitespace-nowrap">{row.caseId}</td>
                         <td>{row.scenario}</td>
                         <td
                           className="st-mono"

@@ -102,7 +102,8 @@ export function RecordsTable({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search reference, vendor, country, or extracted value..."
-            className="sh-input pl-9"
+            className="sh-input"
+            style={{ paddingLeft: "2.25rem" }}
           />
         </div>
 

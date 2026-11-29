@@ -8,11 +8,14 @@
   "exports": {
     ".": {
       "import": "./dist/index.js"
+    },
+    "./standalone": {
+      "import": "./dist/onech-assist.standalone.js"
     }
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.standalone.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
