@@ -1752,6 +1752,36 @@
       "summary": "- G0-OPS is marked done (pilot waiver) in docs/dependency-map.json, unblocking P1-PILOT."
     },
     {
+      "id": "0005-legal-sow-ip-schedule-signoff:context",
+      "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
+      "heading": "Context",
+      "level": 2,
+      "start_line": 11,
+      "end_line": 16,
+      "line_count": 6,
+      "summary": "G0-LEGAL in docs/dependency-map.json requires sign-off before Deal 1 on:"
+    },
+    {
+      "id": "0005-legal-sow-ip-schedule-signoff:decision",
+      "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
+      "heading": "Decision",
+      "level": 2,
+      "start_line": 17,
+      "end_line": 22,
+      "line_count": 6,
+      "summary": "Legal sign-off is granted for Phase 1 pilot and customer SOW execution (G0-LEGAL):"
+    },
+    {
+      "id": "0005-legal-sow-ip-schedule-signoff:consequences",
+      "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
+      "heading": "Consequences",
+      "level": 2,
+      "start_line": 23,
+      "end_line": 26,
+      "line_count": 4,
+      "summary": "- G0-LEGAL is marked done in docs/dependency-map.json, completing all 5 Gate 0 nodes (G0-PR1, G0-MODELS, G0-PY314, G0-LEGAL, G0-OPS)."
+    },
+    {
       "id": "readme:lifecycle",
       "file": "decisions/README.md",
       "heading": "Lifecycle",
