@@ -220,9 +220,12 @@ jobs:
           WORK_DIR="/tmp/l6-${PROFILE}"
           uv run pytest tests/cdk -v
           if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
-            npx --yes aws-cdk@2.1149.0 synth \
-              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
-              --output "${WORK_DIR}/cdk.out"
+            (
+              cd "${WORK_DIR}/generated"
+              npx --yes aws-cdk@2.1149.0 synth \
+                --app "uv run --project ${GITHUB_WORKSPACE} python infra/app.py" \
+                --output "${WORK_DIR}/cdk.out"
+            )
           fi
 
       - name: Deploy CDK stack to ap-southeast-1 sandbox (${{ matrix.profile }})
@@ -231,12 +234,16 @@ jobs:
           WORK_DIR="/tmp/l6-${PROFILE}"
           STACK_TAG="nightly-l6-${PROFILE}-${GITHUB_RUN_ID}"
           if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
-            npx --yes aws-cdk@2.1149.0 deploy --all \
-              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
-              --require-approval never \
-              --tags "onech:ephemeral=true" \
-              --tags "onech:ttl_hours=${STACK_TTL_HOURS}" \
-              --tags "onech:run_id=${STACK_TAG}"
+            touch "${WORK_DIR}/.deployed"
+            (
+              cd "${WORK_DIR}/generated"
+              npx --yes aws-cdk@2.1149.0 deploy --all \
+                --app "uv run --project ${GITHUB_WORKSPACE} python infra/app.py" \
+                --require-approval never \
+                --tags "onech:ephemeral=true" \
+                --tags "onech:ttl_hours=${STACK_TTL_HOURS}" \
+                --tags "onech:run_id=${STACK_TAG}"
+            )
           fi
 
       - name: Run deployed smoke & SnapStart verification (${{ matrix.profile }})
@@ -250,8 +257,11 @@ jobs:
         if: always() && steps.oidc_check.outputs.configured == 'true'
         run: |
           WORK_DIR="/tmp/l6-${PROFILE}"
-          if [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
-            npx --yes aws-cdk@2.1149.0 destroy --all \
-              --app "uv run python ${WORK_DIR}/generated/infra/app.py" \
-              --force
+          if [ -f "${WORK_DIR}/.deployed" ] && [ -f "${WORK_DIR}/generated/infra/app.py" ]; then
+            (
+              cd "${WORK_DIR}/generated"
+              npx --yes aws-cdk@2.1149.0 destroy --all \
+                --app "uv run --project ${GITHUB_WORKSPACE} python infra/app.py" \
+                --force
+            )
           fi
