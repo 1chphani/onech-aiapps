@@ -56,7 +56,7 @@ Final wording is refined during implementation, but discovery intake MUST captur
 6. **Overall Monthly Budget Envelope:** Business-level monthly spend comfort band (not a raw Bedrock token cap).
 7. **Working Languages (Extensible):** Default ASEAN set plus an inline **`+ Add language`** input for any unlisted language (e.g., Tagalog, Khmer, Tamil, Japanese).
 8. **Accuracy, Business Impact & HITL Expectations:** Consequence of an error (rework vs. financial/regulatory impact) and who approves exceptions / quorum rules.
-9. **AWS Account Readiness Branching (Step 2):** Always ask first whether the customer already has an AWS account (`Yes — use existing` vs. `No — have 1CloudHub create one`) and whether they want 1CloudHub as their **AWS Reselling Partner**. Only run the read-only account probe when an existing AWS account is selected; otherwise queue account provisioning as a Step 3 prerequisite.
+9. **Cloud readiness Branching (Step 2):** Always ask first whether the customer already has an AWS account (`Yes — use existing` vs. `No — have 1CloudHub create one`) and whether they want 1CloudHub as their **AWS Reselling Partner**. Only run the read-only account probe when an existing AWS account is selected; otherwise queue account provisioning as a Step 3 prerequisite.
 10. **Extensible Multi-Select by Default (Universal Input Rule):** Every option group defaults to **multi-selection** (except strictly mutually exclusive choices like Yes/No) and ALWAYS provides an inline **`+ Add other…`** text input (or free-text note field) whenever standard presets don't apply or aren't enough.
 
 ### 6. Validation & Error Handling
