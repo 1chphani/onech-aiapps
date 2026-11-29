@@ -74,10 +74,10 @@
       "name": "contracts/ (v0.x mutable W1-W4: onech.yaml, deps.json, onech.state/1, pricing, sources.yaml, ExtractionResult, API OpenAPI)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F0-MONOREPO", "type": "hard"}],
       "gates": ["JSON Schema & OpenAPI lint clean"],
-      "evidence_ref": null
+      "evidence_ref": "feat/f1-contracts (12 Draft 2020-12 schemas + onech.aiapps.errors + L1 contract tests)"
     },
     {
       "id": "F2-REGIONS",

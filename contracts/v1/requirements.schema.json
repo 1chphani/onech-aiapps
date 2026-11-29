@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/requirements.schema.json",
+  "title": "RequirementsConfig",
+  "description": "Stage 1 requirements input (`requirements.yaml`). `repo` is intentionally optional so missing `repo:` triggers exit 11 (GAPS_FOUND) rather than exit 64.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apps", "languages"],
+  "properties": {
+    "apps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["recipe"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "recipe": {
+            "type": "string",
+            "enum": [
+              "doc-ai-erp",
+              "website-chatbot",
+              "data-chat",
+              "rag-helpdesk",
+              "reconcile",
+              "kyc",
+              "sap-agent"
+            ]
+          },
+          "target": { "type": "string", "minLength": 1 },
+          "review": {
+            "type": "string",
+            "enum": ["required", "exceptions_only", "none"]
+          },
+          "languages": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" }
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+      }
+    },
+    "profile": {
+      "type": "string",
+      "enum": ["standard", "budget", "strict"]
+    },
+    "hardened": {
+      "type": "boolean",
+      "default": false
+    },
+    "tenancy_mode": {
+      "type": "string",
+      "enum": ["pooled", "multi_company", "single"]
+    },
+    "evals_tier": {
+      "type": "string",
+      "enum": ["poc", "production"]
+    },
+    "ai_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "cloud": {
+      "type": "string",
+      "default": "aws"
+    },
+    "execution_model": {
+      "type": "string",
+      "enum": [
+        "bounded_dag",
+        "fixed_cap_agent",
+        "open_ended",
+        "autonomous_loop",
+        "dynamic_plan"
+      ],
+      "default": "bounded_dag"
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "write_mode"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["ecc_btp_proxy", "s4_odata", "b1"]
+            },
+            "write_mode": {
+              "type": "string",
+              "enum": ["prefill", "post"]
+            },
+            "base_url_secret": { "type": "string", "minLength": 1 }
+          }
+        },
+        "idp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "issuer"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["oidc", "saml"]
+            },
+            "issuer": { "type": "string", "format": "uri" },
+            "direct_api": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "url", "owner", "visibility", "default_branch"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["github", "gitlab", "bitbucket", "codecommit", "azure_devops"]
+        },
+        "url": { "type": "string", "format": "uri" },
+        "owner": { "type": "string", "minLength": 1 },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "public"]
+        },
+        "default_branch": { "type": "string", "minLength": 1 },
+        "connection": { "type": "string", "minLength": 1 },
+        "ci": {
+          "type": "string",
+          "enum": ["github_actions", "codepipeline", "gitlab_ci", "azure_pipelines"]
+        },
+        "protections": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "require_pr": { "type": "boolean" },
+            "required_reviews": { "type": "integer", "minimum": 0 },
+            "require_status_checks": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 15,
+  "module_count": 16,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -12,6 +12,174 @@
       ],
       "imported_by": [],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/errors.py",
+      "module": "onech.aiapps.errors",
+      "line_count": 177,
+      "summary": "Structured errors and canonical 15-code CLI exit matrix for `onech.aiapps`.",
+      "imports": [
+        "__future__",
+        "enum",
+        "typing"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "ExitCode",
+          "kind": "class",
+          "start_line": 24,
+          "end_line": 41,
+          "bases": [
+            "IntEnum"
+          ],
+          "doc": "Canonical 15-code CLI exit matrix (docs/spec.md \u00a7CLI for agents).",
+          "methods": []
+        },
+        {
+          "name": "OnechError",
+          "kind": "class",
+          "start_line": 63,
+          "end_line": 105,
+          "bases": [
+            "Exception"
+          ],
+          "doc": "Structured SDK error matching `contracts/v1/error.schema.json`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 70,
+              "end_line": 92,
+              "args": [
+                "cause"
+              ]
+            },
+            {
+              "name": "to_dict",
+              "start_line": 94,
+              "end_line": 105,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "ConfigError",
+          "kind": "class",
+          "start_line": 108,
+          "end_line": 112,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Invalid configuration schema or value.",
+          "methods": []
+        },
+        {
+          "name": "PolicyViolationError",
+          "kind": "class",
+          "start_line": 115,
+          "end_line": 119,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Policy conflict or out-of-scope workflow.",
+          "methods": []
+        },
+        {
+          "name": "ResidencyError",
+          "kind": "class",
+          "start_line": 122,
+          "end_line": 126,
+          "bases": [
+            "PolicyViolationError"
+          ],
+          "doc": "Model or service violates configured `data_residency` or sector rules.",
+          "methods": []
+        },
+        {
+          "name": "QuotaExceededError",
+          "kind": "class",
+          "start_line": 129,
+          "end_line": 137,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Per-tenant, per-run, or per-session budget/quota exceeded.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 135,
+              "end_line": 137,
+              "args": [
+                "cause"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AuthError",
+          "kind": "class",
+          "start_line": 140,
+          "end_line": 144,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Authentication (401) or authorization/RBAC (403) failure.",
+          "methods": []
+        },
+        {
+          "name": "ExternalServiceError",
+          "kind": "class",
+          "start_line": 147,
+          "end_line": 152,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Transient or downstream AWS/ERP/IdP service error.",
+          "methods": []
+        },
+        {
+          "name": "LoopDetectedError",
+          "kind": "class",
+          "start_line": 155,
+          "end_line": 159,
+          "bases": [
+            "PolicyViolationError"
+          ],
+          "doc": "Repeated `(step_id, input_sha256)` or `(tool_name, args_hash)` cycle detected.",
+          "methods": []
+        },
+        {
+          "name": "MaxHopsExceededError",
+          "kind": "class",
+          "start_line": 162,
+          "end_line": 166,
+          "bases": [
+            "PolicyViolationError"
+          ],
+          "doc": "Pipeline `hop_count` exceeded `ExecutionLimits.max_hops`.",
+          "methods": []
+        },
+        {
+          "name": "DeadlineExceededError",
+          "kind": "class",
+          "start_line": 169,
+          "end_line": 177,
+          "bases": [
+            "OnechError"
+          ],
+          "doc": "Pipeline or step exceeded its hard `deadline_epoch_s`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 175,
+              "end_line": 177,
+              "args": [
+                "cause"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/__init__.py",

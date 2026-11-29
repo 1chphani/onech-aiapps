@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/error.schema.json",
+  "title": "OnechError",
+  "description": "Structured error payload shared by OnechError, CLI envelopes, and RFC 7807 API responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "exit_code",
+    "http_status",
+    "cause",
+    "valid_values",
+    "remediation",
+    "doc_path",
+    "retryable"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^ONECH_[A-Z0-9_]+$"
+    },
+    "exit_code": {
+      "type": "integer",
+      "enum": [0, 1, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 64, 130]
+    },
+    "http_status": {
+      "type": ["integer", "null"],
+      "minimum": 100,
+      "maximum": 599
+    },
+    "cause": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valid_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "remediation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doc_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  }
+}

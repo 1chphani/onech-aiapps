@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/gaps.schema.json",
+  "title": "GapsReport",
+  "description": "Compatibility view (`gaps.yaml`) of unresolved blocking leaves from `deps.json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "blocking_count", "gaps"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "blocking_count": { "type": "integer", "minimum": 0 },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "leaf_id",
+          "kind",
+          "phase",
+          "owner",
+          "role",
+          "reason",
+          "remediation",
+          "due_date"
+        ],
+        "properties": {
+          "leaf_id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["aws", "external", "data", "human"] },
+          "phase": { "type": "string", "enum": ["pre_generate", "pre_deploy"] },
+          "owner": { "type": "string", "enum": ["customer", "1cloudhub"] },
+          "role": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "remediation": { "type": "string", "minLength": 1 },
+          "due_date": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

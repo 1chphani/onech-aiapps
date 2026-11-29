@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/bom.schema.json",
+  "title": "BillOfMaterials",
+  "description": "Stage 1 Bill of Materials (`bom.json`) listing activated AWS services, locked packages, Bedrock models, and monthly cost estimate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "region",
+    "profile",
+    "pricing_source",
+    "services",
+    "packages",
+    "models",
+    "monthly_cost_estimate_usd"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "region": { "type": "string", "pattern": "^[a-z]{2}-[a-z]+-[0-9]+$" },
+    "profile": { "type": "string", "enum": ["standard", "budget", "strict"] },
+    "pricing_source": {
+      "type": "string",
+      "enum": ["live", "snapshot_fallback", "static_table"]
+    },
+    "fetched_at": { "type": ["string", "null"], "format": "date-time" },
+    "pricing_hash": { "type": ["string", "null"] },
+    "services": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "extra": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "model_id", "route"],
+        "properties": {
+          "task": { "type": "string", "minLength": 1 },
+          "model_id": { "type": "string", "minLength": 1 },
+          "route": { "type": "string", "enum": ["in_region", "geo_apac", "global"] }
+        }
+      }
+    },
+    "monthly_cost_estimate_usd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "high", "basis"],
+      "properties": {
+        "low": { "type": "number", "minimum": 0 },
+        "high": { "type": "number", "minimum": 0 },
+        "basis": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
