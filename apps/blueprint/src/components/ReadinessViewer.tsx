@@ -276,7 +276,12 @@ export function ReadinessViewer({ onNotify }: ReadinessViewerProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Prerequisite checklist table"
+        >
           <table className="bp-table">
             <thead>
               <tr>
@@ -375,7 +380,12 @@ export function ReadinessViewer({ onNotify }: ReadinessViewerProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="5-dimension drift report table"
+        >
           <table className="bp-table">
             <thead>
               <tr>
