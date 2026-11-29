@@ -82,8 +82,13 @@ Final wording is refined during implementation, but discovery intake MUST captur
 ### 02 · Typography
 - **Typeface:** System Sans / Inter for UI prose; tabular monospace (`ui-monospace`, `font-variant-numeric: tabular-nums`) for all currency amounts, confidence scores (`0.84`), PO/invoice IDs, exit codes, and timestamps.
 - **ASEAN Script Readiness:** Minimum `1.5` line-height and `65–72ch` max prose width so Thai (`ใบแจ้งหนี้`), Indonesian, Vietnamese (`Hóa đơn GTGT`), and Malay diacritics never clip.
-- **Do:** Right-align numeric table columns with `tabular-nums`.
-- **Don't:** No proportional digits in financial tables, no ALL-CAPS error paragraphs, no `< 4.5:1` gray helper text.
+- **Text Casing Rules:**
+  - **Sentence case (default):** All page titles, section headings, card titles, form labels, buttons, navigation items, and notifications (e.g., `Tell us about your workflow`, `Resolve open prerequisites`, `Approve and post`). Faster to scan and calmer than Title Case.
+  - **UPPERCASE (micro-labels only):** Strictly `10–12px` tracked (`+0.05em`) table column headers, sidebar group kickers (`WORKSPACE`), acronyms (`AWS`, `MAS TRM`), and ISO currency codes (`SGD`, `USD`). Never use ALL-CAPS for sentences or error banners.
+  - **Proper / Brand Case:** Official product, company, and partner names only (`onech Blueprint`, `Hexel`, `1CloudHub`, `Amazon Bedrock`, `SAP S/4HANA`).
+  - **`lowercase` / `snake_case` / `camelCase` / `kebab-case` (monospace only):** Reserved exclusively for code, filenames, schema keys, regions, and CLI flags (`requirements.yaml`, `data_residency`, `threadId`, `ap-southeast-1`).
+- **Do:** Right-align numeric table columns with `tabular-nums`; default to sentence case everywhere.
+- **Don't:** No Title Case on headings or button labels, no proportional digits in financial tables, no ALL-CAPS error paragraphs, no `< 4.5:1` gray helper text.
 
 ### 03 · Iconography (Two-Tier Rule)
 - **Tier 1 (UI Chrome):** `lucide-react` at a uniform `1.5px` hairline stroke (`16px`/`18px`), always paired with visible text or `aria-label`.
