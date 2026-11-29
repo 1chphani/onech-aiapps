@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 23,
+  "module_count": 32,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -11,26 +11,296 @@
         "__future__"
       ],
       "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
         "packages/aiapps/src/onech/aiapps/compose/__init__.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/compose/pricing.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
-        "packages/aiapps/src/onech/aiapps/config/region.py"
+        "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/deps/__init__.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/discover/__init__.py",
+        "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/validate/__init__.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": []
     },
     {
       "file": "packages/aiapps/src/onech/aiapps/compose/__init__.py",
       "module": "onech.aiapps.compose",
-      "line_count": 21,
-      "summary": "Stage 1 compose and pricing helpers.",
+      "line_count": 31,
+      "summary": "Stage 1 compose engine and pricing helpers.",
       "imports": [
         "__future__",
+        "onech.aiapps.compose.engine",
         "onech.aiapps.compose.pricing"
       ],
-      "imported_by": [],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py"
+      ],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/compose/engine.py",
+      "module": "onech.aiapps.compose.engine",
+      "line_count": 841,
+      "summary": "Stage 1 deterministic composition engine (`onech.yaml`, `deps.json`, `bom.json`, `gaps.yaml`, `composition.md`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "copy",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "json",
+        "jsonschema",
+        "onech.aiapps.compose.pricing",
+        "onech.aiapps.config.loader",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.profiles",
+        "onech.aiapps.config.region",
+        "onech.aiapps.deps.catalog",
+        "onech.aiapps.deps.graph",
+        "onech.aiapps.errors",
+        "os",
+        "pathlib",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "ComposeResult",
+          "kind": "class",
+          "start_line": 64,
+          "end_line": 75,
+          "bases": [],
+          "doc": "Deterministic output of Stage 1 `compose_solution`.",
+          "methods": []
+        },
+        {
+          "name": "_default_contracts_dir",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 83,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_canonical_hash",
+          "kind": "function",
+          "start_line": 86,
+          "end_line": 88,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_validate_input_schema",
+          "kind": "function",
+          "start_line": 91,
+          "end_line": 103,
+          "args": [
+            "payload",
+            "schema_name"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "Draft202012Validator",
+            "_default_contracts_dir",
+            "loads",
+            "read_text",
+            "validate"
+          ]
+        },
+        {
+          "name": "_load_structured_file",
+          "kind": "function",
+          "start_line": 106,
+          "end_line": 129,
+          "args": [
+            "path"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "cast",
+            "is_file",
+            "isinstance",
+            "read_text",
+            "safe_load"
+          ]
+        },
+        {
+          "name": "_render_conflict_md",
+          "kind": "function",
+          "start_line": 132,
+          "end_line": 158,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "int",
+            "join"
+          ]
+        },
+        {
+          "name": "_render_composition_md",
+          "kind": "function",
+          "start_line": 161,
+          "end_line": 209,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "append",
+            "cast",
+            "extend",
+            "get",
+            "int",
+            "join",
+            "lower",
+            "str"
+          ]
+        },
+        {
+          "name": "_check_policy_conflicts_early",
+          "kind": "function",
+          "start_line": 212,
+          "end_line": 275,
+          "args": [
+            "requirements",
+            "customer",
+            "environment",
+            "policy"
+          ],
+          "doc": "Enforce Stage 1 policy/scope gates before synthesizing `onech.yaml`.",
+          "calls": [
+            "PolicyViolationError",
+            "bool",
+            "cast",
+            "get",
+            "isinstance",
+            "lower",
+            "normalize_data_residency",
+            "str",
+            "validate_profile_rules"
+          ]
+        },
+        {
+          "name": "_write_conflict_only",
+          "kind": "function",
+          "start_line": 278,
+          "end_line": 289,
+          "args": [
+            "out_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "mkdir",
+            "write_text"
+          ]
+        },
+        {
+          "name": "_build_bom",
+          "kind": "function",
+          "start_line": 292,
+          "end_line": 381,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "add",
+            "append",
+            "cast",
+            "date",
+            "discard",
+            "estimate_monthly_cost",
+            "get",
+            "isinstance",
+            "keys",
+            "resolve_pricing",
+            "set",
+            "sort",
+            "sorted",
+            "str",
+            "update"
+          ]
+        },
+        {
+          "name": "compose_solution",
+          "kind": "function",
+          "start_line": 384,
+          "end_line": 798,
+          "args": [
+            "requirements",
+            "environment",
+            "policy_raw",
+            "customer_raw"
+          ],
+          "doc": "Run Stage 1 deterministic composition.",
+          "calls": [
+            "ComposeResult",
+            "OnechError",
+            "Path",
+            "_build_bom",
+            "_canonical_hash",
+            "_check_policy_conflicts_early",
+            "_render_composition_md",
+            "_render_conflict_md",
+            "_validate_input_schema",
+            "_write_conflict_only",
+            "add",
+            "any",
+            "append",
+            "astimezone",
+            "bool",
+            "build_deps_graph",
+            "build_gaps_report",
+            "cast",
+            "clock",
+            "date"
+          ]
+        },
+        {
+          "name": "compose_from_dir",
+          "kind": "function",
+          "start_line": 801,
+          "end_line": 841,
+          "args": [
+            "inputs_dir",
+            "out_dir"
+          ],
+          "doc": "Load the 4 Stage 1 input files from `inputs_dir` and run `compose_solution`.",
+          "calls": [
+            "OnechError",
+            "Path",
+            "_load_structured_file",
+            "compose_solution",
+            "is_dir"
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps/src/onech/aiapps/compose/pricing.py",
@@ -48,7 +318,9 @@
         "typing"
       ],
       "imported_by": [
-        "packages/aiapps/src/onech/aiapps/compose/__init__.py"
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/__init__.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py"
       ],
       "symbols": [
         {
@@ -184,7 +456,10 @@
         "onech.aiapps.config.region"
       ],
       "imported_by": [
-        "packages/aiapps/src/onech/aiapps/config/loader.py"
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": []
     },
@@ -207,7 +482,9 @@
         "yaml"
       ],
       "imported_by": [
-        "packages/aiapps/src/onech/aiapps/config/__init__.py"
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
         {
@@ -294,8 +571,11 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
-        "packages/aiapps/src/onech/aiapps/config/loader.py"
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
         {
@@ -650,6 +930,7 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py"
       ],
@@ -701,6 +982,7 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py"
       ],
@@ -867,6 +1149,503 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/deps/__init__.py",
+      "module": "onech.aiapps.deps",
+      "line_count": 47,
+      "summary": "Requirement-driven capability catalog, dependency DAG builder, orphan check, and waivers.",
+      "imports": [
+        "__future__",
+        "onech.aiapps.deps.catalog",
+        "onech.aiapps.deps.graph"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/deps/catalog.py",
+      "module": "onech.aiapps.deps.catalog",
+      "line_count": 349,
+      "summary": "Declarative Phase 1 capability catalog for requirement-driven dependency expansion.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/deps/__init__.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py"
+      ],
+      "symbols": [
+        {
+          "name": "LeafTemplate",
+          "kind": "class",
+          "start_line": 25,
+          "end_line": 37,
+          "bases": [],
+          "doc": "Declarative specification for a dependency leaf.",
+          "methods": []
+        },
+        {
+          "name": "CapabilitySpec",
+          "kind": "class",
+          "start_line": 41,
+          "end_line": 48,
+          "bases": [],
+          "doc": "Declarative Phase 1 capability node and its required leaves.",
+          "methods": []
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/deps/graph.py",
+      "module": "onech.aiapps.deps.graph",
+      "line_count": 520,
+      "summary": "Deterministic `onech.deps/1` DAG builder, orphan detector, waivers, and provenance queries.",
+      "imports": [
+        "__future__",
+        "copy",
+        "datetime",
+        "hashlib",
+        "json",
+        "onech.aiapps.config.models",
+        "onech.aiapps.deps.catalog",
+        "onech.aiapps.errors",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
+        "packages/aiapps/src/onech/aiapps/deps/__init__.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
+      ],
+      "symbols": [
+        {
+          "name": "compute_deps_hash",
+          "kind": "function",
+          "start_line": 41,
+          "end_line": 45,
+          "args": [
+            "graph"
+          ],
+          "doc": "Compute canonical SHA-256 content hash over a `onech.deps/1` payload (excluding `content_hash`).",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "items",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_env_source",
+          "kind": "function",
+          "start_line": 48,
+          "end_line": 57,
+          "args": [
+            "environment",
+            "key"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "get",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "_resolve_leaf_state",
+          "kind": "function",
+          "start_line": 60,
+          "end_line": 129,
+          "args": [
+            "template",
+            "requirements",
+            "environment"
+          ],
+          "doc": "Return `(status, evidence, source, blocking)` for a single leaf template.",
+          "calls": [
+            "_env_source",
+            "cast",
+            "get",
+            "isinstance",
+            "join",
+            "len",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "build_deps_graph",
+          "kind": "function",
+          "start_line": 132,
+          "end_line": 273,
+          "args": [
+            "requirements",
+            "environment",
+            "policy"
+          ],
+          "doc": "Build a deterministic `onech.deps/1` DAG activating only required capabilities.",
+          "calls": [
+            "_activate",
+            "_resolve_leaf_state",
+            "add",
+            "append",
+            "bool",
+            "cast",
+            "compute_deps_hash",
+            "dict",
+            "get",
+            "isinstance",
+            "keys",
+            "set",
+            "setdefault",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "find_orphans",
+          "kind": "function",
+          "start_line": 276,
+          "end_line": 319,
+          "args": [
+            "onech_config",
+            "deps_graph"
+          ],
+          "doc": "Return sorted `aiapps.<section>` paths present in `onech.yaml` without an activating capability.",
+          "calls": [
+            "add",
+            "append",
+            "cast",
+            "get",
+            "isinstance",
+            "items",
+            "model_dump",
+            "set",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "waive_leaf",
+          "kind": "function",
+          "start_line": 322,
+          "end_line": 376,
+          "args": [
+            "graph",
+            "leaf_id",
+            "by",
+            "reason",
+            "now"
+          ],
+          "doc": "Waive a non-protected leaf in `deps.json`; refuses `residency`, `security`, or `hardened` tags.",
+          "calls": [
+            "OnechError",
+            "PolicyViolationError",
+            "astimezone",
+            "cast",
+            "compute_deps_hash",
+            "deepcopy",
+            "get",
+            "intersection",
+            "join",
+            "now",
+            "replace",
+            "set",
+            "sorted",
+            "str",
+            "strftime",
+            "strip"
+          ]
+        },
+        {
+          "name": "why_leaf",
+          "kind": "function",
+          "start_line": 379,
+          "end_line": 422,
+          "args": [
+            "graph",
+            "leaf_id"
+          ],
+          "doc": "Trace a leaf's provenance backward through capabilities to activating requirement IDs.",
+          "calls": [
+            "OnechError",
+            "add",
+            "append",
+            "cast",
+            "get",
+            "next",
+            "set",
+            "setdefault",
+            "sorted",
+            "str",
+            "update"
+          ]
+        },
+        {
+          "name": "deps_status",
+          "kind": "function",
+          "start_line": 425,
+          "end_line": 452,
+          "args": [
+            "graph"
+          ],
+          "doc": "Summarize leaf statuses and blocking counts by phase.",
+          "calls": [
+            "append",
+            "cast",
+            "get",
+            "len",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "deps_next",
+          "kind": "function",
+          "start_line": 455,
+          "end_line": 463,
+          "args": [
+            "graph"
+          ],
+          "doc": "Return unresolved blocking leaves ordered `pre_generate` first, then `pre_deploy`, then by ID.",
+          "calls": [
+            "cast",
+            "get",
+            "sort",
+            "str"
+          ]
+        },
+        {
+          "name": "deps_to_mermaid",
+          "kind": "function",
+          "start_line": 466,
+          "end_line": 479,
+          "args": [
+            "graph"
+          ],
+          "doc": "Render deterministic Mermaid `flowchart LR` representation of `deps.json`.",
+          "calls": [
+            "append",
+            "cast",
+            "get",
+            "join",
+            "replace",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "_leaf_template_lookup",
+          "kind": "function",
+          "start_line": 482,
+          "end_line": 487,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "values"
+          ]
+        },
+        {
+          "name": "build_gaps_report",
+          "kind": "function",
+          "start_line": 490,
+          "end_line": 520,
+          "args": [
+            "graph"
+          ],
+          "doc": "Build `gaps.yaml` payload conforming to `contracts/v1/gaps.schema.json`.",
+          "calls": [
+            "_leaf_template_lookup",
+            "append",
+            "deps_next",
+            "get",
+            "len",
+            "str"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/discover/__init__.py",
+      "module": "onech.aiapps.discover",
+      "line_count": 15,
+      "summary": "Stage 0 environment discovery (`AccountScanner` protocol and fallback ladder).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.discover.scanner"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+      "module": "onech.aiapps.discover.scanner",
+      "line_count": 219,
+      "summary": "Stage 0 environment discovery with provenance tags and zero network assumptions.",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "datetime",
+        "json",
+        "jsonschema",
+        "onech.aiapps.errors",
+        "pathlib",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/discover/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "AccountScanner",
+          "kind": "class",
+          "start_line": 29,
+          "end_line": 32,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Read-only AWS account scanner protocol (STS / Bedrock / KMS / optional VPC).",
+          "methods": [
+            {
+              "name": "scan",
+              "start_line": 32,
+              "end_line": 32,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_default_contracts_dir",
+          "kind": "function",
+          "start_line": 35,
+          "end_line": 40,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_validate_environment_schema",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 55,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "Draft202012Validator",
+            "_default_contracts_dir",
+            "loads",
+            "read_text",
+            "validate"
+          ]
+        },
+        {
+          "name": "_normalize_network",
+          "kind": "function",
+          "start_line": 58,
+          "end_line": 73,
+          "args": [
+            "raw_network"
+          ],
+          "doc": "Return normalized network facts only when explicitly provided; never default.",
+          "calls": [
+            "cast",
+            "get",
+            "isinstance",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "_normalize_identity",
+          "kind": "function",
+          "start_line": 76,
+          "end_line": 87,
+          "args": [
+            "raw_identity"
+          ],
+          "doc": "",
+          "calls": [
+            "bool",
+            "cast",
+            "get",
+            "isinstance",
+            "str"
+          ]
+        },
+        {
+          "name": "discover_environment",
+          "kind": "function",
+          "start_line": 90,
+          "end_line": 207,
+          "args": [
+            "scanner",
+            "from_file"
+          ],
+          "doc": "Discover Stage 0 environment facts conforming to `contracts/v1/environment.schema.json`.",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "Path",
+            "_normalize_identity",
+            "_normalize_network",
+            "_validate_environment_schema",
+            "astimezone",
+            "cast",
+            "clock",
+            "dict",
+            "get",
+            "is_file",
+            "isinstance",
+            "items",
+            "keys",
+            "lower",
+            "now",
+            "read_text",
+            "replace",
+            "safe_load"
+          ]
+        },
+        {
+          "name": "write_environment",
+          "kind": "function",
+          "start_line": 210,
+          "end_line": 219,
+          "args": [
+            "environment",
+            "out_path"
+          ],
+          "doc": "Write validated `environment.yaml` deterministically to disk.",
+          "calls": [
+            "Path",
+            "_validate_environment_schema",
+            "mkdir",
+            "safe_dump",
+            "write_text"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps/src/onech/aiapps/errors.py",
       "module": "onech.aiapps.errors",
       "line_count": 177,
@@ -877,10 +1656,16 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+        "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/compose/pricing.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
-        "packages/aiapps/src/onech/aiapps/config/region.py"
+        "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/deps/graph.py",
+        "packages/aiapps/src/onech/aiapps/discover/scanner.py",
+        "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": [
         {
@@ -1040,6 +1825,128 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/validate/__init__.py",
+      "module": "onech.aiapps.validate",
+      "line_count": 15,
+      "summary": "Validation checks for `onech.yaml`, `deps.json` orphans, and `AGENTS.md` size budget.",
+      "imports": [
+        "__future__",
+        "onech.aiapps.validate.checker"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/validate/checker.py",
+      "module": "onech.aiapps.validate.checker",
+      "line_count": 196,
+      "summary": "Solution validator: JSON Schema, Pydantic + residency/EOL, AGENTS.md budget, and orphan checks.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "json",
+        "jsonschema",
+        "onech.aiapps.config.loader",
+        "onech.aiapps.config.models",
+        "onech.aiapps.deps.graph",
+        "onech.aiapps.errors",
+        "pathlib",
+        "typing",
+        "yaml"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
+        "packages/aiapps/src/onech/aiapps/validate/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "ValidationReport",
+          "kind": "class",
+          "start_line": 30,
+          "end_line": 52,
+          "bases": [],
+          "doc": "Structured result returned when `validate_solution` passes all checks.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 42,
+              "end_line": 52,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_default_contracts_dir",
+          "kind": "function",
+          "start_line": 55,
+          "end_line": 60,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_validate_against_schema",
+          "kind": "function",
+          "start_line": 63,
+          "end_line": 75,
+          "args": [
+            "payload",
+            "schema_name",
+            "label"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "Draft202012Validator",
+            "_default_contracts_dir",
+            "loads",
+            "read_text",
+            "validate"
+          ]
+        },
+        {
+          "name": "validate_solution",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 196,
+          "args": [
+            "config_path"
+          ],
+          "doc": "Validate `onech.yaml`, optional `AGENTS.md` size budget (<= 8192 bytes), and optional `deps.json` orphans.",
+          "calls": [
+            "ConfigError",
+            "OnechError",
+            "Path",
+            "PolicyViolationError",
+            "ValidationReport",
+            "_validate_against_schema",
+            "append",
+            "as_posix",
+            "cast",
+            "find_orphans",
+            "is_file",
+            "isinstance",
+            "join",
+            "load_config",
+            "loads",
+            "read_text",
+            "safe_load",
+            "stat",
+            "str",
+            "tuple"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/__init__.py",
       "module": "onech.aiapps_cli",
       "line_count": 6,
@@ -1055,30 +1962,278 @@
     {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
       "module": "onech.aiapps_cli.main",
-      "line_count": 33,
-      "summary": "Thin CLI entrypoint for `onech aiapps` (lazy imports to stay < 100 ms on --help).",
+      "line_count": 611,
+      "summary": "Thin Typer CLI shell for `onech aiapps` (lazy imports to keep --help < 100 ms).",
       "imports": [
         "__future__",
+        "collections.abc",
+        "dataclasses",
+        "datetime",
+        "json",
+        "onech.aiapps.compose",
+        "onech.aiapps.deps",
+        "onech.aiapps.deps.catalog",
+        "onech.aiapps.discover",
+        "onech.aiapps.errors",
+        "onech.aiapps.validate",
         "onech.aiapps_cli",
+        "onech.aiapps_cli.output",
+        "pathlib",
         "sys",
-        "typer"
+        "typer",
+        "typing"
       ],
       "imported_by": [],
       "symbols": [
         {
+          "name": "_CliState",
+          "kind": "class",
+          "start_line": 36,
+          "end_line": 39,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "_parse_clock",
+          "kind": "function",
+          "start_line": 42,
+          "end_line": 56,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "astimezone",
+            "fromisoformat",
+            "replace"
+          ]
+        },
+        {
+          "name": "_default_contracts_dir",
+          "kind": "function",
+          "start_line": 59,
+          "end_line": 64,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "Path",
+            "cwd",
+            "is_dir",
+            "resolve"
+          ]
+        },
+        {
+          "name": "_effective_output_mode",
+          "kind": "function",
+          "start_line": 67,
+          "end_line": 76,
+          "args": [
+            "state",
+            "output",
+            "json_flag"
+          ],
+          "doc": "",
+          "calls": [
+            "resolve_output_mode"
+          ]
+        },
+        {
+          "name": "run_with_error_handling",
+          "kind": "function",
+          "start_line": 79,
+          "end_line": 121,
+          "args": [],
+          "doc": "Execute a CLI action and emit canonical output / exit code for all 15 `ExitCode` values.",
+          "calls": [
+            "OnechError",
+            "emit_error",
+            "emit_result",
+            "fn",
+            "int"
+          ]
+        },
+        {
+          "name": "build_app",
+          "kind": "function",
+          "start_line": 124,
+          "end_line": 543,
+          "args": [],
+          "doc": "Build and return the Typer application tree (`onech aiapps ...`).",
+          "calls": [
+            "Argument",
+            "ConfigError",
+            "Exit",
+            "OnechError",
+            "Option",
+            "Path",
+            "Typer",
+            "_CliState",
+            "_default_contracts_dir",
+            "_effective_output_mode",
+            "_load_deps_json",
+            "_parse_clock",
+            "add_typer",
+            "append",
+            "as_posix",
+            "callback",
+            "cast",
+            "clock_fn",
+            "command",
+            "compose_from_dir"
+          ]
+        },
+        {
+          "name": "_wants_json",
+          "kind": "function",
+          "start_line": 546,
+          "end_line": 554,
+          "args": [
+            "args"
+          ],
+          "doc": "",
+          "calls": [
+            "enumerate",
+            "isatty",
+            "len",
+            "lower",
+            "split",
+            "startswith",
+            "strip"
+          ]
+        },
+        {
           "name": "entry_point",
           "kind": "function",
-          "start_line": 8,
-          "end_line": 33,
+          "start_line": 557,
+          "end_line": 611,
           "args": [
             "argv"
           ],
           "doc": "Invoke the `onech` CLI without eagerly importing heavy runtime dependencies.",
           "calls": [
-            "Typer",
-            "add_typer",
+            "ConfigError",
+            "OnechError",
+            "SystemExit",
+            "_wants_json",
             "app",
+            "build_app",
+            "callable",
+            "emit_error",
+            "format_msg",
+            "getattr",
+            "int",
+            "isinstance",
+            "list",
+            "str",
             "write"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+      "module": "onech.aiapps_cli.output",
+      "line_count": 141,
+      "summary": "Canonical JSON envelope renderer, human formatter, and stderr logger for `onech aiapps`.",
+      "imports": [
+        "__future__",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "sys",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
+      ],
+      "symbols": [
+        {
+          "name": "resolve_output_mode",
+          "kind": "function",
+          "start_line": 22,
+          "end_line": 37,
+          "args": [
+            "output",
+            "json_flag"
+          ],
+          "doc": "Resolve output mode (`json` | `human`); defaults to `json` when stdout is not a TTY.",
+          "calls": [
+            "OnechError",
+            "isatty",
+            "lower",
+            "strip"
+          ]
+        },
+        {
+          "name": "compute_content_hash",
+          "kind": "function",
+          "start_line": 40,
+          "end_line": 58,
+          "args": [],
+          "doc": "Compute canonical SHA-256 hash over envelope fields (excluding `content_hash`).",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "build_envelope",
+          "kind": "function",
+          "start_line": 61,
+          "end_line": 87,
+          "args": [],
+          "doc": "Construct a canonical dict conforming to `contracts/v1/cli-envelope.schema.json`.",
+          "calls": [
+            "compute_content_hash",
+            "int",
+            "isinstance",
+            "to_dict"
+          ]
+        },
+        {
+          "name": "log_stderr",
+          "kind": "function",
+          "start_line": 90,
+          "end_line": 92,
+          "args": [
+            "message"
+          ],
+          "doc": "Write diagnostic log lines strictly to stderr (never stdout).",
+          "calls": [
+            "write"
+          ]
+        },
+        {
+          "name": "emit_result",
+          "kind": "function",
+          "start_line": 95,
+          "end_line": 123,
+          "args": [],
+          "doc": "Emit either canonical JSON envelope or human-readable output to stdout.",
+          "calls": [
+            "build_envelope",
+            "dumps",
+            "isinstance",
+            "rstrip",
+            "to_dict",
+            "write"
+          ]
+        },
+        {
+          "name": "emit_error",
+          "kind": "function",
+          "start_line": 126,
+          "end_line": 141,
+          "args": [],
+          "doc": "Emit a structured error envelope and log summary to stderr.",
+          "calls": [
+            "emit_result",
+            "int",
+            "log_stderr"
           ]
         }
       ]
