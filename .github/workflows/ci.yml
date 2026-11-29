@@ -146,3 +146,31 @@ jobs:
           else
             echo "No L5a Postgres integration tests yet — skipped cleanly."
           fi
+
+  blueprint-ui:
+    name: "Static Blueprint UI (TS, Vitest, Build, Tokens)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "12.23.0"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Blueprint dependencies
+        run: pnpm --dir apps/blueprint install
+
+      - name: Typecheck, test, and build static Blueprint
+        run: |
+          pnpm --dir apps/blueprint run typecheck
+          pnpm --dir apps/blueprint run test
+          pnpm --dir apps/blueprint run build
+          bash scripts/check-design-tokens.sh

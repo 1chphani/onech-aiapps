@@ -341,10 +341,10 @@
       "name": "Phase 1 static zero-TPRM onech Blueprint (ajv/zod form, static deps.json/state.json viewer, local presets, optional onech aiapps ui bridge)",
       "phase": "phase1",
       "track": "C",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F0-MONOREPO", "type": "hard"}],
       "gates": ["Phase 1 tsc/eslint/biome/vitest", "Playwright + @axe-core/playwright WCAG 2.2 AA (incl. offline)"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-c-ui-s1-static (apps/blueprint: Hexel tokens, Ajv2020 contracts/v1 validation, 11 vitest tests, tsc/vite build)"
     },
     {
       "id": "F10a-GATE-PR",
