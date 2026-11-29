@@ -13,7 +13,7 @@ The SDK turns the 17 features rebuilt across 1CloudHub's AI deals into five publ
 **Lean rules**
 
 1. No servers to run: AWS managed services and libraries only.
-2. One choice per concern, AWS-native first. Open source only where AWS has no fit.
+2. One choice per concern, AWS-native first. Open source only where AWS has no fit. All foundation models and embeddings are invoked exclusively through **AWS Bedrock** (no direct external model-provider APIs); non-Bedrock model IDs fail validation and `compose`.
 3. One region: ap-southeast-1 (Singapore) is the default for every resource and all stored data. A customer may set another AWS region in onech.yaml (aiapps.region) where every service and model its stack needs is available; residency, SCP and synth rules then apply to that region. The synth step fails if a service or model isn't available in the chosen region. The one default exception is model inference on the standard profile (global cross-region, recorded in `composition.md`; see Configuration).
 4. A capability enters the SDK only after 3 or more distinct customer groups (not deals) have needed it; otherwise it stays in a recipe, and repeats within one group go on the watchlist. Cross-cutting controls are exempt: residency, PII handling, auth, data, ontology and feedback.
 5. Per-customer differences live in config (`onech.yaml`, `customer.json`), never in forks.
@@ -1373,22 +1373,22 @@ The matrix is capped at 12 cells by default.
 - Both end in the same version store and the same gate.
 - AgentCore Optimization configuration bundles overlap with tenant config. Tenant config stays separate while bundles are in preview; revisit at GA.
 
-**Cost-accuracy priors and Pareto shortlisting**
+**Cost-accuracy priors and Pareto shortlisting (AWS Bedrock models only)**
 
-To avoid running hundreds of brute-force grid experiments on every deal, `onech aiapps experiment init` seeds `variants.yaml` with a 2–4 candidate shortlist drawn from two sources:
+To avoid running hundreds of brute-force grid experiments on every deal, `onech aiapps experiment init` seeds `variants.yaml` with a 2–4 candidate shortlist restricted exclusively to **AWS Bedrock models and inference profiles** available in `aiapps.region` and allowed by `policy.yaml`:
 
-- **External Pareto priors:** Public cost-vs-accuracy agent benchmarks (such as Princeton's Holistic Agent Leaderboard, HAL, and harness-aware evaluations) showing that simpler scaffolds paired with mid-tier models frequently sit on the Pareto frontier while flagship models with high reasoning effort cost 10–100× more for equal or lower accuracy.
-- **1CloudHub cross-deal Pareto table (`priors.yaml`):** An anonymized registry mapping `(recipe, language, model, harness)` to measured `(accuracy, cost_per_unit, p95_ms)` collected only from opt-in, human-reviewed SDK feedback reports (zero customer data). Each new deal starts near-optimal on day 1 and tests at most 4–12 cells.
-- **Adaptive search over brute-force grids:** When tuning prompts or retrieval/tool harnesses, `onech aiapps experiment optimize` uses adaptive search (Bedrock Advanced Prompt Optimization, `strands-evals optimize`, or optional DSPy/GEPA adapters) on train/dev splits rather than exhaustive grids.
-- **Opt-in cost-aware routing and cascades (Phase 2/3):** For mixed-difficulty workloads where a single static model is over-provisioned, a recipe may opt into difficulty-based routing or confidence-threshold escalation (following RouteLLM / cascade patterns) to send simple queries to cheaper models and escalate hard or low-confidence cases. Routing is allowed only within `policy.yaml` residency rules, must pass per-tier eval gates, and logs the chosen tier per `trace_id`.
+- **External Pareto priors:** Public cost-vs-accuracy agent benchmarks (such as Princeton's Holistic Agent Leaderboard, HAL, and harness-aware evaluations), filtered to Bedrock-hosted model families, showing that simpler scaffolds paired with mid-tier models frequently sit on the Pareto frontier while flagship models with high reasoning effort cost 10–100× more for equal or lower accuracy.
+- **1CloudHub cross-deal Pareto table (`priors.yaml`):** An anonymized registry mapping `(recipe, language, bedrock_model_id, harness)` to measured `(accuracy, cost_per_unit, p95_ms)` collected only from opt-in, human-reviewed SDK feedback reports (zero customer data). Each new deal starts near-optimal on day 1 and tests at most 4–12 cells.
+- **Adaptive search over brute-force grids:** When tuning prompts or retrieval/tool harnesses, `onech aiapps experiment optimize` uses adaptive search (Bedrock Advanced Prompt Optimization, `strands-evals optimize`, or optional DSPy/GEPA adapters targeting Bedrock) on train/dev splits rather than exhaustive grids.
+- **Opt-in cost-aware routing and cascades (Phase 2/3):** For mixed-difficulty workloads where a single static model is over-provisioned, a recipe may opt into difficulty-based routing or confidence-threshold escalation across Bedrock model tiers (e.g., Nova Lite/Pro → Claude Sonnet 5, following RouteLLM / cascade patterns) to send simple queries to cheaper Bedrock models and escalate hard or low-confidence cases. Routing is allowed only within `policy.yaml` residency rules, must pass per-tier eval gates, and logs the chosen tier per `trace_id`.
 
 **Cadenced production-data feedback and re-evaluation loop**
 
 Beyond one-off pre-deploy experiments, every production deployment runs a scheduled re-evaluation loop on actual production data, configured in `onech.yaml` (`evals.cadence: weekly | monthly`; default `monthly`, or `weekly` for high-volume and regulated apps, plus on-demand triggers on drift or cost-budget alerts):
 
 1. **Harvest and stratify (in-account, PII-redacted):** Draws a tenant-scoped production batch combining Tier 2 adjudicated `hitl` / `erp_confirmed` corrections, Tier 3 SME critiques, and a stratified random sample of `trace_snapshot` records by intent and language. Tier 1 raw thumbs never become labels; they only raise alerts or route traces into SME review.
-2. **Shadow / batch replay:** Replays the production batch against the active `(model, harness)` and the top 1–2 cheaper or newer Pareto candidates from `priors.yaml` inside the customer's AWS account (budget-capped via AWS Budgets, zero impact on live user traffic).
-3. **Drift and Pareto report (`evals/cadence-report.json`):** Reports quality drift vs. the deployment baseline, per-language/unit regressions, cost-per-unit trend, judge calibration status (`judge_calibration.json`), and whether any candidate strictly dominates `prod` on quality, cost or p95 latency (paired 95% CI).
+2. **Shadow / batch replay:** Replays the production batch against the active `(bedrock_model_id, harness)` and the top 1–2 cheaper or newer Bedrock Pareto candidates from `priors.yaml` inside the customer's AWS account (budget-capped via AWS Budgets, zero impact on live user traffic).
+3. **Drift and Pareto report (`evals/cadence-report.json`):** Reports quality drift vs. the deployment baseline, per-language/unit regressions, cost-per-unit trend, judge calibration status (`judge_calibration.json`), and whether any Bedrock candidate strictly dominates `prod` on quality, cost or p95 latency (paired 95% CI).
 4. **PR-only promotion:** The scheduled loop never auto-switches a production model or prompt. If a candidate dominates `prod` or drift breaches the deal threshold, it opens a human-reviewed PR (`evals/candidates.yaml` and/or `promote`) that must pass Step 3a (`onech aiapps gate`), the blind held-out set and change-control approval (two approvers for regulated tenants).
 
 **Still to verify**
