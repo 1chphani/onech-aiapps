@@ -1,11 +1,21 @@
 # Phase 1 · W1: Foundations, Contracts, Core Runtime (`config`, `db`, `api`, `auth`), and Core CLI (`discover`, `compose`, `deps`, `validate`)
 
-- **Status:** Revised after Goldfish Review (ready for human approval)
+- **Status:** Reconciled with PRs #1, #3, #4, #5 (ready for Phase 1A execution)
 - **Phase / Slice:** Phase 1 — Lean Core, Week 1 ([docs/roadmap.md](../roadmap.md#L34-L45))
 - **Authoritative References:**
-  - [docs/spec.md](../spec.md) (Configuration, Inputs & Outputs, Dependency Tree, Stage 4 Module Contracts, Agentic Development, Quality Gates)
+  - [docs/spec.md](../spec.md) & [docs/deployment-architecture.md](../deployment-architecture.md)
+  - [docs/tech-stack.md](../tech-stack.md) & [docs/dependency-map.md](../dependency-map.md)
+  - [decisions/0001-pooled-control-plane-default.md](../../decisions/0001-pooled-control-plane-default.md)
   - [docs/versions.md](../versions.md) & [pyproject.toml](../../pyproject.toml) (pinned dependencies)
-  - [docs/test-plan.md](../test-plan.md) (L0–L3, L5, Phase 1 must-pass list)
+  - [docs/test-plan.md](../test-plan.md) (L0–L5b, Phase 1 must-pass list)
+
+> [!IMPORTANT]
+> **Reconciled Architecture Delta (overrides earlier single-package / single-tenancy / raw-SQL text below):**
+> 1. **Workspace & Package Split:** `uv` workspace has two Python packages: `packages/aiapps` (`onech-aiapps` thin runtime with extras `[db]`, `[docai]`, `[excel]`, `[sap]`, `[pii]`) and `packages/aiapps-cli` (`onech-aiapps-cli`, never bundled in Lambda assets, `< 100 ms` `--help`).
+> 2. **Pooled `ControlPlane` Default in Phase 1:** Per `decisions/0001-pooled-control-plane-default.md`, `aiapps.tenancy.mode: pooled` + `FORCE ROW LEVEL SECURITY` + `onech.aiapps.tenancy` are in Phase 1 (`single` is opt-in). W1 dependency pins ADR is numbered `decisions/0002-w1-dependency-pins.md`.
+> 3. **Migrations & DB:** Use **Alembic `1.20.1`** (`alembic.ini` + `migrations/` over RDS PostgreSQL `18.3-R2` with `pgvector`/`ltree`) instead of a custom raw-SQL migration runner.
+> 4. **CLI & Contracts:** Add `contracts/v1/step.schema.json` and `contracts/v1/state.schema.json` (`onech.state/1`), split `deps.json` blocking leaves into `pre_generate | pre_deploy`, use canonical flags `--output human|json` and `--non-interactive`, and cover the full 15-code exit matrix (`0, 1, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 64, 130`).
+> 5. **Existing Repo Files:** `AGENTS.md`, `CLAUDE.md`, `alembic.ini`, `migrations/`, `infra/`, `buildspec.yml`, and `docs/dependency-map.json` are already present at repo root.
 
 ---
 

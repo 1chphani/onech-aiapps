@@ -52,31 +52,15 @@ repository:
 
 Keep these invariants in every design:
 
-- **Narrow kit over AWS templates**: Build what AWS does not ship (SAP
-  connectors, SEA PII pack, template Excel, residency/region gate) and compose
-  AWS GenAI IDP Accelerator (`v0.6.15` / `cdklabs.genai-idp==0.3.1`) and FAST
-  (`v0.4.2`) for the rest.
-- **Region & residency**: Default `ap-southeast-1`, `data_residency:
-  region_only`. Reject `global.*` inference under `region_only`; reject
-  Chinese-origin models (`moonshotai.kimi-k2.5`) unless explicitly opted in via
-  `models_signed_opt_in` (and never for BFSI/public sector).
-- **Auth default**: `cognito_native` unless requirements supply an external IdP
-  (`cognito_federated` or `oidc_direct_api` with PKCE). Missing role claim =
-  deny.
-- **Nothing without a requirement**: `onech aiapps compose` builds a DAG in
-  `deps.json` (`onech.deps/1`); only activated capabilities emit leaves,
-  constructs, IAM grants, secrets, egress, extras, or tests. Orphan check fails
-  any unreferenced resource.
-- **CLI contract**: Deterministic JSON to stdout when not a TTY (with
-  `schema_version` and content hash), logs to stderr, never prompts without a
-  TTY, exact exit-code matrix (`0, 64, 10, 11, 3, 4, 5, 6, 12, 13, 14, 15`),
-  `OnechError` carries `code`, `cause`, `valid_values`, `remediation`, and
-  `doc_path`.
-- **Agent context budget**: Keep the shipped root `AGENTS.md` ≤ 8 KB. EGM
-  designs and this skill live in `docs/designs/` and `_agents/skills/` so they
-  do not bloat `AGENTS.md`.
-- **No real customer data**: Never place customer documents, credentials, or
-  real tenant PII in design docs, fixtures, or EGM sessions.
+- **Two-plane pooled `ControlPlane` default** ([decisions/0001-pooled-control-plane-default.md](../../../decisions/0001-pooled-control-plane-default.md)): Default `aiapps.tenancy.mode: pooled` (shared 1CloudHub `ControlPlane` + pooled Data Plane with `tenant_id`, `FORCE ROW LEVEL SECURITY`, `db.tenant_scope()` via `SET LOCAL` denying `NULL` tenant, per-tenant S3 prefix + KMS context). `byoa: true`, `multi_company`, and `single` are opt-in.
+- **Split Python packages & ARM64/RDS PG `18.3-R2`**: `packages/aiapps` (`onech-aiapps` thin Lambda runtime with extras `[db]` (`psycopg` + `alembic==1.20.1`), `[docai]`, `[excel]`, `[sap]`, `[pii]`) + `packages/aiapps-cli` (`onech-aiapps-cli`, never bundled in Lambda assets). Lambda `ARM_64` (`python3.14`), Node `26.13.1` LTS, RDS PG `18.3-R2` (`pgvector`/`ltree` + `graph_nodes`/`graph_edges`), ARM64 CodeBuild (`buildspec.yml`).
+- **Narrow kit over AWS templates**: Build what AWS does not ship (SAP connectors, SEA PII pack, template Excel, residency/region gate, `StepEnvelope` circuit breakers, pooled `ControlPlane`) and compose AWS GenAI IDP Accelerator (`v0.6.15` / `cdklabs.genai-idp==0.3.1`) for the rest (`FAST` moves to Phase 2).
+- **Region & residency**: Default `ap-southeast-1`, `data_residency: region_only`. AWS Bedrock only at runtime (keep external `Jev / typesafe.ai` strictly in dev context-selection tooling). Reject `global.*` inference under `region_only`; reject Chinese-origin models (`moonshotai.kimi-k2.5`) unless opted in via `models_signed_opt_in` (never for BFSI/public sector).
+- **Auth default**: `cognito_native` unless requirements supply an external IdP (`cognito_federated`, `oidc_direct_api` with PKCE, or `m2m`). Missing role claim = deny.
+- **Nothing without a requirement**: `onech aiapps compose` builds a DAG in `deps.json` (`onech.deps/1`, split `pre_generate | pre_deploy`); only activated capabilities emit leaves, constructs, IAM grants, secrets, egress, extras, or tests. Orphan check fails any unreferenced resource (honoring `escape_hatches:`).
+- **CLI contract**: Library holds domain logic; CLI is a thin shell (`--output human|json`, `--non-interactive`, deterministic JSON with `schema_version` and `content_hash`, logs to stderr, full exit-code matrix `0, 1, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 64, 130`, `< 100 ms` `--help`).
+- **Agent context budget**: Keep root `AGENTS.md` ≤ 8 KB. Follow the mandatory `docs/dependency-map.json` read/update protocol on every task.
+- **No real customer data**: Never place customer documents, credentials, or real tenant PII in design docs, fixtures, or EGM sessions.
 
 ## EGM Workflow Conventions
 
