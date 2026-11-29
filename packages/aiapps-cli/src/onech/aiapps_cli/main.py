@@ -33,6 +33,9 @@ Commands:
   gate       Run composable offline PR/deploy/nightly quality gates
   pricing    Sync and inspect regional AWS pricing snapshots
   ui         Run the local-only SA Blueprint UI bridge (loopback only)
+  mcp        Inspect and invoke bounded read-only MCP tools
+  ontology   Validate and drift-check tenant-scoped ontology definitions
+  feedback   Emit compliance-safe evals cadence reports
   schema     Print a canonical contracts/v1 JSON Schema
   describe   Emit machine-readable CLI command & capability metadata
 """
@@ -155,6 +158,24 @@ def build_app() -> Any:
         no_args_is_help=True,
         add_completion=False,
     )
+    mcp_app = typer.Typer(
+        name="mcp",
+        help="Inspect and invoke bounded read-only MCP tools.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
+    ontology_app = typer.Typer(
+        name="ontology",
+        help="Validate and drift-check tenant-scoped ontology definitions.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
+    feedback_app = typer.Typer(
+        name="feedback",
+        help="Emit compliance-safe evals cadence reports.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
 
     state = _CliState()
 
@@ -236,6 +257,38 @@ def build_app() -> Any:
         help="Validate loopback/runtime guards and dist/index.html without starting the server.",
     )
     arg_schema_name = typer.Argument(..., help="Schema name (e.g. onech, deps, cli-envelope).")
+    arg_mcp_tool_name = typer.Argument(..., help="Registered MCP tool name to invoke.")
+    opt_mcp_args = typer.Option(
+        None,
+        "--args",
+        help='JSON object string of tool arguments (e.g. \'{"mode": "pr"}\').',
+    )
+    arg_ontology_path = typer.Argument(..., help="Path to ontology YAML or JSON file.")
+    opt_lock_hash = typer.Option(
+        None,
+        "--lock-hash",
+        help="Expected sha256:<hex> schema hash to verify against ontology drift.",
+    )
+    opt_policy_file = typer.Option(
+        None,
+        "--policy",
+        help="Optional path to policy.yaml for Bedrock model residency validation.",
+    )
+    opt_candidate_models = typer.Option(
+        None,
+        "--model",
+        help="Candidate Bedrock model ID to validate against residency policy (repeatable).",
+    )
+    opt_tenant_id = typer.Option(
+        "default",
+        "--tenant",
+        help="Tenant identifier for the cadence report.",
+    )
+    opt_feedback_region = typer.Option(
+        "ap-southeast-1",
+        "--region",
+        help="Target AWS region for residency validation.",
+    )
 
     @aiapps_app.callback()
     def aiapps_callback(
@@ -814,6 +867,10 @@ def build_app() -> Any:
                     "onech aiapps gate",
                     "onech aiapps pricing sync",
                     "onech aiapps ui",
+                    "onech aiapps mcp list-tools",
+                    "onech aiapps mcp call",
+                    "onech aiapps ontology check",
+                    "onech aiapps feedback cadence",
                     "onech aiapps schema",
                     "onech aiapps describe",
                 ],
@@ -830,8 +887,225 @@ def build_app() -> Any:
         )
         raise typer.Exit(code=code)
 
+    @mcp_app.command("list-tools")
+    def mcp_list_tools_cmd(
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.mcp.harness import McpHarness
+
+            harness = McpHarness()
+            tools = harness.list_tools()
+            lines = [f"{t['name']}: {t['description']}" for t in tools]
+            return (
+                ExitCode.OK,
+                {"count": len(tools), "tools": tools},
+                None,
+                "\n".join(lines),
+            )
+
+        code = run_with_error_handling(
+            command="onech aiapps mcp list-tools",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @mcp_app.command("call")
+    def mcp_call_cmd(
+        tool_name: str = arg_mcp_tool_name,
+        args: str | None = opt_mcp_args,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.mcp.harness import McpHarness
+
+            parsed_args: dict[str, Any] = {}
+            if args is not None:
+                try:
+                    loaded: Any = json.loads(args)
+                except json.JSONDecodeError as exc:
+                    raise ConfigError(
+                        f"Malformed JSON in --args: {exc}",
+                        code="ONECH_MCP_ARGS_INVALID",
+                        remediation='Pass a valid JSON object string to --args (e.g. \'{"mode": "pr"}\').',
+                    ) from exc
+                if not isinstance(loaded, dict):
+                    raise ConfigError(
+                        "MCP --args value must decode to a JSON object.",
+                        code="ONECH_MCP_ARGS_INVALID",
+                        remediation='Pass a JSON object string to --args (e.g. \'{"mode": "pr"}\').',
+                    )
+                parsed_args = cast(dict[str, Any], loaded)
+
+            harness = McpHarness()
+            result = harness.call_tool(tool_name, parsed_args)
+            if not result.ok:
+                err_info = result.error or {}
+                raw_valid = err_info.get("valid_values")
+                valid_values = (
+                    [str(v) for v in cast(list[Any], raw_valid)]
+                    if isinstance(raw_valid, list)
+                    else None
+                )
+                err = OnechError(
+                    str(err_info.get("cause", f"MCP tool {tool_name!r} failed.")),
+                    code=str(err_info.get("code", "ONECH_MCP_CALL_FAILED")),
+                    exit_code=ExitCode(result.exit_code),
+                    valid_values=valid_values,
+                    remediation=str(
+                        err_info.get(
+                            "remediation",
+                            "Run `onech aiapps mcp list-tools` to inspect registered tools.",
+                        )
+                    ),
+                )
+                return (ExitCode(result.exit_code), result.data, err, None)
+            return (ExitCode.OK, result.data, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps mcp call",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @ontology_app.command("check")
+    def ontology_check_cmd(
+        path: Path = arg_ontology_path,
+        lock_hash: str | None = opt_lock_hash,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.ontology.store import OntologyStore
+
+            store = OntologyStore.load(path)
+            drift_checked = lock_hash is not None
+            if lock_hash is not None:
+                store.verify_drift(lock_hash)
+
+            doc = store.document
+            payload: dict[str, Any] = {
+                "path": path.as_posix(),
+                "namespace": doc.namespace,
+                "version": doc.version,
+                "schema_hash": store.schema_hash,
+                "term_count": len(doc.terms),
+                "metric_count": len(doc.metrics),
+                "drift_checked": drift_checked,
+                "drift_ok": True,
+            }
+            human = (
+                f"Ontology {doc.namespace} v{doc.version}: "
+                f"{len(doc.terms)} term(s), {len(doc.metrics)} metric(s), "
+                f"schema_hash={store.schema_hash}"
+                + (" (lock hash verified)" if drift_checked else "")
+            )
+            return (ExitCode.OK, payload, None, human)
+
+        code = run_with_error_handling(
+            command="onech aiapps ontology check",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @feedback_app.command("cadence")
+    def feedback_cadence_cmd(
+        policy: Path | None = opt_policy_file,
+        model: list[str] | None = opt_candidate_models,
+        tenant: str = opt_tenant_id,
+        region: str = opt_feedback_region,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            import yaml
+            from pydantic import ValidationError
+
+            from onech.aiapps.config.models import PolicyConfig
+            from onech.aiapps.feedback.loop import FeedbackLoop
+
+            if policy is not None:
+                if not policy.is_file():
+                    raise OnechError(
+                        f"Policy file not found: {policy}",
+                        code="ONECH_POLICY_NOT_FOUND",
+                        exit_code=ExitCode.NOT_FOUND,
+                        remediation="Pass a valid --policy path to policy.yaml.",
+                    )
+                try:
+                    raw_policy: Any = yaml.safe_load(policy.read_text(encoding="utf-8"))
+                except yaml.YAMLError as exc:
+                    raise ConfigError(
+                        f"Malformed YAML in {policy}: {exc}",
+                        code="ONECH_POLICY_PARSE_ERROR",
+                        remediation="Fix YAML syntax errors in policy.yaml.",
+                    ) from exc
+                if not isinstance(raw_policy, dict):
+                    raise ConfigError(
+                        f"Expected top-level YAML mapping in {policy}.",
+                        code="ONECH_POLICY_INVALID",
+                        remediation="Define policy fields as a YAML mapping.",
+                    )
+                try:
+                    policy_cfg = PolicyConfig.model_validate(raw_policy)
+                except ValidationError as exc:
+                    raise ConfigError(
+                        f"Invalid policy.yaml: {exc.error_count()} error(s) — {exc.errors()[0]['msg']}",
+                        code="ONECH_POLICY_INVALID",
+                        remediation="Ensure policy.yaml conforms to contracts/v1/policy.schema.json.",
+                    ) from exc
+            else:
+                policy_cfg = PolicyConfig()
+
+            loop = FeedbackLoop()
+            report = loop.cadence_report(
+                tenant,
+                policy=policy_cfg,
+                region=region,
+                candidate_models=tuple(model or ()),
+            )
+            payload = report.model_dump(mode="json")
+            human = (
+                f"Cadence report (tenant={report.tenant_id}, region={report.region}, "
+                f"residency={report.data_residency}): {report.total_events} event(s), "
+                f"{len(report.approved_models)} approved model(s), "
+                f"{len(report.rejected_models)} rejected model(s)."
+            )
+            return (ExitCode.OK, payload, None, human)
+
+        code = run_with_error_handling(
+            command="onech aiapps feedback cadence",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
     aiapps_app.add_typer(deps_app, name="deps")
     aiapps_app.add_typer(pricing_app, name="pricing")
+    aiapps_app.add_typer(mcp_app, name="mcp")
+    aiapps_app.add_typer(ontology_app, name="ontology")
+    aiapps_app.add_typer(feedback_app, name="feedback")
     app.add_typer(aiapps_app, name="aiapps")
     return app
 

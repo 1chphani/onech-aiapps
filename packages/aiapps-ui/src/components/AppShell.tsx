@@ -58,9 +58,9 @@ export function AppShell({
               type="button"
               onClick={onToggleTheme}
               className="sh-btn-outline inline-flex items-center gap-2 px-3 py-1.5 text-xs"
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
             >
-              {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+              {theme === "light" ? <Moon className="h-3.5 w-3.5" aria-hidden="true" /> : <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
               <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
             </button>
           </div>

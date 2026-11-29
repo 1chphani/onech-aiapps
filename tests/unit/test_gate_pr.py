@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -37,7 +38,7 @@ class RecordingRunner:
 def _write_valid_dependency_map(repo: Path) -> None:
     docs = repo / "docs"
     docs.mkdir(parents=True, exist_ok=True)
-    payload = {
+    payload: dict[str, Any] = {
         "schema_version": "1.0",
         "rules": {
             "status_enum": ["pending", "in_progress", "blocked", "done"],
@@ -202,3 +203,53 @@ def test_pr_gate_eject_dry_run_catches_telemetry_hook(
     assert report.exit_code == ExitCode.GATE_FAILED
     assert report.checks[0].status == "fail"
     assert "ONECH_EJECT_LOCKIN_DETECTED" in report.checks[0].detail
+
+
+def test_pr_gate_runs_code_index_when_script_and_index_present(tmp_path: Path) -> None:
+    _seed_healthy_repo(tmp_path)
+    (tmp_path / "docs" / "code-index.json").write_text("{}", encoding="utf-8")
+
+    runner = RecordingRunner(fail_substrings=("build_code_index.py",))
+    report = run_gate(
+        tmp_path,
+        mode="pr",
+        checks=["gate.spec_and_code_index"],
+        command_runner=runner,
+    )
+
+    assert report.passed is False
+    assert report.exit_code == ExitCode.GATE_FAILED
+    assert any("build_code_index.py" in " ".join(cmd) for cmd, _, _ in runner.calls)
+    assert report.checks[0].status == "fail"
+    assert "build_code_index.py" in report.checks[0].detail
+
+
+def test_pr_gate_fails_when_design_tokens_script_fails(tmp_path: Path) -> None:
+    _seed_healthy_repo(tmp_path)
+    runner = RecordingRunner(fail_substrings=("check-design-tokens.sh",))
+    report = run_gate(
+        tmp_path,
+        mode="pr",
+        checks=["gate.design_tokens"],
+        command_runner=runner,
+    )
+
+    assert report.passed is False
+    assert report.exit_code == ExitCode.GATE_FAILED
+    assert any("check-design-tokens.sh" in " ".join(cmd) for cmd, _, _ in runner.calls)
+    assert report.checks[0].status == "fail"
+
+
+def test_pr_gate_skips_repo_scripts_when_absent_in_temp_dir(tmp_path: Path) -> None:
+    runner = RecordingRunner()
+    report = run_gate(
+        tmp_path,
+        mode="pr",
+        checks=["gate.design_tokens", "gate.spec_and_code_index"],
+        command_runner=runner,
+    )
+
+    assert report.passed is True
+    assert report.exit_code == ExitCode.OK
+    assert all(c.status == "skip" for c in report.checks)
+    assert runner.calls == []

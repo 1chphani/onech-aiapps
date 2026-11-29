@@ -384,11 +384,13 @@ def _check_design_tokens(
 def _check_spec_and_code_index(
     repo_dir: Path, runner: CommandRunner, env: Mapping[str, str]
 ) -> GateCheckResult:
-    scripts = [
-        rel
-        for rel in ("scripts/build_spec_index.py", "scripts/build_code_index.py")
-        if (repo_dir / rel).is_file()
-    ]
+    scripts: list[str] = []
+    if (repo_dir / "scripts/build_spec_index.py").is_file():
+        scripts.append("scripts/build_spec_index.py")
+    if (repo_dir / "scripts/build_code_index.py").is_file() and (
+        repo_dir / "docs/code-index.json"
+    ).is_file():
+        scripts.append("scripts/build_code_index.py")
     if not scripts:
         return GateCheckResult(
             check_id="gate.spec_and_code_index",
