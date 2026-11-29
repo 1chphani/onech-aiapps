@@ -536,7 +536,7 @@
       "name": "Python CDK Solution + Phase 1 constructs over cdklabs.genai-idp==0.3.1 (BDA off; FAST moved to Phase 2)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         {
           "id": "F6-COMPOSE",
@@ -550,7 +550,7 @@
       "gates": [
         "L2 cdk-nag + cfn-guard + orphan check"
       ],
-      "evidence_ref": null
+      "evidence_ref": "feat/w2-c1-cdk-py (packages/aiapps-cdk: jsii-safe Solution + ControlPlane + ARM64 + cdk-nag 9/9)"
     },
     {
       "id": "F8-PREFLIGHT",

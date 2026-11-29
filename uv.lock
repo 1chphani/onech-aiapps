@@ -11,6 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "onech-aiapps",
+    "onech-aiapps-cdk",
     "onech-aiapps-cli",
 ]
 
@@ -20,6 +21,7 @@ cdk = [
     { name = "cdk-nag", specifier = "==2.38.2" },
     { name = "cdklabs-genai-idp", specifier = "==0.3.1" },
     { name = "constructs", specifier = "==10.8.1" },
+    { name = "onech-aiapps-cdk", editable = "packages/aiapps-cdk" },
 ]
 cli = [
     { name = "copier", specifier = "==9.19.1" },
@@ -2984,6 +2986,27 @@ requires-dist = [
     { name = "xlsxwriter", marker = "extra == 'excel'", specifier = "==3.3.3" },
 ]
 provides-extras = ["db", "docai", "excel", "sap", "pii", "agents", "connectors"]
+
+[[package]]
+name = "onech-aiapps-cdk"
+version = "0.0.0"
+source = { editable = "packages/aiapps-cdk" }
+dependencies = [
+    { name = "aws-cdk-lib" },
+    { name = "cdk-nag" },
+    { name = "cdklabs-genai-idp" },
+    { name = "constructs" },
+    { name = "onech-aiapps" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aws-cdk-lib", specifier = "==2.278.0" },
+    { name = "cdk-nag", specifier = "==2.38.2" },
+    { name = "cdklabs-genai-idp", specifier = "==0.3.1" },
+    { name = "constructs", specifier = "==10.8.1" },
+    { name = "onech-aiapps", editable = "packages/aiapps" },
+]
 
 [[package]]
 name = "onech-aiapps-cli"
