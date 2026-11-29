@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Blueprint · Transactional notification emails</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ds-canvas: #F4F7F8; --ds-surface: #FFFFFF; --ds-subtle: #EDF3F6;
+      --ds-hairline: #C8D6DE; --ds-control-bd: #88A0B0;
+      --ds-ink: #0E1D2D; --ds-ink-muted: #465B6F; --ds-ink-faint: #586F85;
+      --ds-primary: #004258; --ds-primary-fg: #FFFFFF; --ds-accent: #5ECAE8;
+      --ds-sky-bg: #E5F4FA; --ds-sky-fg: #00587A; --ds-sky-bd: #9CD5EB;
+      --ds-mint-bg: #E6F7F1; --ds-mint-fg: #0D6449; --ds-mint-bd: #9ADCC5;
+      --ds-orange-bg: #FEF1E6; --ds-orange-fg: #A14100; --ds-orange-bd: #F7BE8B;
+    }
+    [data-theme="dark"] {
+      --ds-canvas: #08111D; --ds-surface: #0F1D2E; --ds-subtle: #16283E;
+      --ds-hairline: #233852; --ds-control-bd: #506F8F;
+      --ds-ink: #EDF5FA; --ds-ink-muted: #AFC3D6; --ds-ink-faint: #8FA9C2;
+      --ds-primary: #5ECAE8; --ds-primary-fg: #031522; --ds-accent: #00303F;
+      --ds-sky-bg: #0D2D40; --ds-sky-fg: #9DE3F7; --ds-sky-bd: #246888;
+      --ds-mint-bg: #0B2D25; --ds-mint-fg: #82E0BE; --ds-mint-bd: #1C6652;
+      --ds-orange-bg: #361C0A; --ds-orange-fg: #FDBB84; --ds-orange-bd: #8A4A1C;
+    }
+
+    html { font-size: 15px; background: var(--ds-canvas); color: var(--ds-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--ds-canvas); color: var(--ds-ink); line-height: 1.5; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Shell UI bevels */
+    .sh-card, .sh-btn-outline, .sh-tabs, .sh-tab.active {
+      position: relative; border-radius: 0 !important; border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0, 100% var(--b, 6px), 100% calc(100% - var(--b, 6px)), calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%, 0 calc(100% - var(--b, 6px)), 0 var(--b, 6px));
+    }
+    .sh-card::after, .sh-btn-outline::after, .sh-tabs::after, .sh-tab.active::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-card { --b: 8px; background: var(--ds-surface); }
+    .sh-tabs { --b: 5px; display: inline-flex; padding: 3px; background: var(--ds-subtle); gap: 2px; }
+    .sh-tab  { padding: 0.3rem 0.75rem; font-size: 0.78rem; font-weight: 500; color: var(--ds-ink-muted); cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .sh-tab.active { --b: 4px; background: var(--ds-surface); color: var(--ds-ink); font-weight: 600; }
+    .sh-btn-outline { --b: 5px; --bd: var(--ds-control-bd); background: var(--ds-surface); color: var(--ds-ink); padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 500; cursor: pointer; }
+    .sh-btn-outline:hover { background: var(--ds-subtle); }
+    .sh-divider { border-bottom: 1px solid var(--ds-hairline); }
+
+    /* Email-client-safe frame (no clip-path inside email body so Outlook/Gmail/Apple Mail render identically) */
+    .email-shell {
+      margin: 0 auto;
+      transition: max-width 180ms ease;
+      border: 1px solid var(--ds-hairline);
+      background: var(--ds-surface);
+    }
+    .email-cta {
+      display: inline-block;
+      background-color: #004258;
+      color: #FFFFFF !important;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-left: 3px solid #5ECAE8;
+    }
+    [data-theme="dark"] .email-cta {
+      background-color: #5ECAE8;
+      color: #031522 !important;
+      border-left: 3px solid #00303F;
+    }
+    .email-callout {
+      border: 1px solid var(--ds-hairline);
+      background: var(--ds-subtle);
+      padding: 14px 16px;
+    }
+  </style>
+</head>
+<body class="m-0 p-0 min-h-screen flex flex-col">
+
+  <!-- Top Controls Bar -->
+  <header class="sticky top-0 z-30 px-5 py-3 sh-divider flex flex-wrap items-center justify-between gap-3" style="background:var(--ds-surface)">
+    <div class="flex items-center gap-2.5">
+      <svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+        <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+      </svg>
+      <span class="text-sm font-bold tracking-tight">onech <span style="color:var(--ds-sky-fg)">Blueprint</span></span>
+      <span style="color:var(--ds-hairline)">/</span>
+      <span class="text-xs font-medium" style="color:var(--ds-ink-muted)">Transactional notification emails</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="sh-tabs" role="tablist" aria-label="Email format">
+        <button id="fmt-html" type="button" onclick="setFormat('html')" class="sh-tab active">HTML email</button>
+        <button id="fmt-text" type="button" onclick="setFormat('text')" class="sh-tab">Plain text</button>
+      </div>
+      <div class="sh-tabs" role="tablist" aria-label="Preview width">
+        <button id="w-desk" type="button" onclick="setWidth('600px')" class="sh-tab active">Desktop 600px</button>
+        <button id="w-mob" type="button" onclick="setWidth('375px')" class="sh-tab">Mobile 375px</button>
+      </div>
+      <button type="button" onclick="toggleTheme()" class="sh-btn-outline">Toggle dark inbox</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-5 py-6 space-y-5">
+    <!-- Template Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="sh-tabs flex-wrap" role="tablist" aria-label="Email template">
+        <button type="button" onclick="selectTpl('invite', this)" class="tpl-tab sh-tab active">1. Workspace invitation</button>
+        <button type="button" onclick="selectTpl('prereq', this)" class="tpl-tab sh-tab">2. Prerequisite assigned</button>
+        <button type="button" onclick="selectTpl('signoff', this)" class="tpl-tab sh-tab">3. Ready for sign-off</button>
+        <button type="button" onclick="selectTpl('locked', this)" class="tpl-tab sh-tab">4. Blueprint signed off</button>
+      </div>
+      <span class="text-xs font-mono" style="color:var(--ds-ink-faint)">Outlook · Gmail · Apple Mail safe</span>
+    </div>
+
+    <!-- Email Envelope Metadata -->
+    <div class="sh-card p-4 text-xs grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+      <div><span class="font-semibold" style="color:var(--ds-ink-faint)">From:</span> <span class="font-mono">onech Blueprint &lt;notifications@1cloudhub.com&gt;</span></div>
+      <div><span class="font-semibold" style="color:var(--ds-ink-faint)">To:</span> <span id="env-to" class="font-mono"></span></div>
+      <div class="sm:col-span-2"><span class="font-semibold" style="color:var(--ds-ink-faint)">Subject:</span> <span id="env-subj" class="font-semibold"></span></div>
+    </div>
+
+    <!-- Rendered Email Preview -->
+    <div id="email-html-wrap">
+      <div id="email-frame" class="email-shell" style="max-width:600px;">
+        <!-- Email Header -->
+        <div style="padding:18px 24px;border-bottom:1px solid var(--ds-hairline);display:flex;align-items:center;justify-content:space-between;background:var(--ds-subtle);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="22" height="22" viewBox="0 0 30 30" fill="none">
+              <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.8" fill="var(--ds-surface)"/>
+              <circle cx="15" cy="15" r="2.6" fill="#5ECAE8"/>
+            </svg>
+            <span style="font-size:14px;font-weight:700;letter-spacing:-0.01em;">onech <span style="color:var(--ds-sky-fg);">Blueprint</span></span>
+          </div>
+          <span id="mail-kicker" style="font-size:11px;font-family:ui-monospace,monospace;color:var(--ds-ink-faint);text-transform:uppercase;letter-spacing:0.05em;"></span>
+        </div>
+
+        <!-- Email Body -->
+        <div id="mail-body" style="padding:26px 24px;font-size:14px;line-height:1.6;"></div>
+
+        <!-- Email Footer (Compliance & Security) -->
+        <div style="padding:16px 24px;border-top:1px solid var(--ds-hairline);background:var(--ds-subtle);font-size:11.5px;color:var(--ds-ink-faint);line-height:1.55;">
+          <div>Sent by <strong>1CloudHub</strong> on behalf of the <strong>ACME Bank (SG) · AP invoice automation</strong> workspace.</div>
+          <div style="margin-top:4px;">For your security, this email never includes uploaded sample records, credentials, or sensitive payloads.</div>
+          <div style="margin-top:8px;">
+            <a href="#" onclick="return false" style="color:var(--ds-sky-fg);text-decoration:underline;">Manage email alerts</a>
+            <span style="margin:0 6px;">·</span>
+            <a href="#" onclick="return false" style="color:var(--ds-sky-fg);text-decoration:underline;">Open workspace</a>
+            <span style="margin:0 6px;">·</span>
+            <span style="font-family:ui-monospace,monospace;">Singapore (ap-southeast-1)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plain Text Fallback Preview -->
+    <div id="email-text-wrap" class="hidden">
+      <pre id="mail-plain" class="sh-card p-5 text-xs font-mono whitespace-pre-wrap leading-relaxed" style="color:var(--ds-ink)"></pre>
+    </div>
+  </main>
+
+  <script>
+    const templates = {
+      invite: {
+        to: 'weilin.tan@acmebank.com.sg',
+        subject: 'Priya Nair invited you to ACME Bank (SG) · AP invoice automation',
+        kicker: 'Workspace invite',
+        html: `
+          <h1 style="margin:0 0 12px 0;font-size:19px;font-weight:700;line-height:1.3;">You’re invited to collaborate on a workspace</h1>
+          <p style="margin:0 0 16px 0;color:var(--ds-ink-muted);">
+            <strong>Priya Nair</strong> (ACME Bank SG) invited you to join <strong>AP invoice automation</strong> as an <strong>Approver</strong>.
+          </p>
+          <div class="email-callout" style="border-left:3.5px solid var(--ds-primary);margin-bottom:18px;">
+            <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Note from Priya Nair</div>
+            <div style="font-size:13px;color:var(--ds-ink-muted);">“Hi Wei Lin — could you review Step 2 (Cloud readiness) and confirm our SAP PrivateLink prerequisite before Thursday’s kickoff?”</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);width:36%;">Workspace</td><td style="padding:6px 0;font-weight:600;">ACME Bank (SG) · AP invoice automation</td></tr>
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Your role</td><td style="padding:6px 0;border-top:1px solid var(--ds-hairline);">Approver (can review discovery &amp; sign off estimate)</td></tr>
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Invitation expires</td><td style="padding:6px 0;border-top:1px solid var(--ds-hairline);font-family:ui-monospace,monospace;">7 days (5 Dec 2026)</td></tr>
+          </table>
+          <div style="margin-bottom:16px;">
+            <a href="#" onclick="return false" class="email-cta">Accept invitation</a>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--ds-ink-faint);">You can sign in with Microsoft Entra ID, AWS IAM Identity Center, or your verified corporate email.</p>
+        `,
+        plain: `onech Blueprint · Workspace invite
+
+You're invited to collaborate on a workspace
+
+Priya Nair (ACME Bank SG) invited you to join "ACME Bank (SG) · AP invoice automation" as an Approver.
+
+Note from Priya Nair:
+"Hi Wei Lin — could you review Step 2 (Cloud readiness) and confirm our SAP PrivateLink prerequisite before Thursday's kickoff?"
+
+Workspace: ACME Bank (SG) · AP invoice automation
+Your role: Approver (can review discovery & sign off estimate)
+Expires:   7 days (5 Dec 2026)
+
+Accept invitation:
+https://blueprint.1cloudhub.com/invite/tok_8f3a2c91
+
+---
+For your security, this email never includes uploaded sample records or credentials.
+Manage email alerts: https://blueprint.1cloudhub.com/settings/notifications`
+      },
+      prereq: {
+        to: 'weilin.tan@acmebank.com.sg',
+        subject: 'Action needed: Approve SAP PrivateLink access (DEP-02)',
+        kicker: 'Prerequisite assigned',
+        html: `
+          <h1 style="margin:0 0 12px 0;font-size:19px;font-weight:700;line-height:1.3;">A workspace prerequisite needs your sign-off</h1>
+          <p style="margin:0 0 16px 0;color:var(--ds-ink-muted);">
+            <strong>Phani R.</strong> (1CloudHub) assigned an open prerequisite to <strong>Customer NetOps</strong> so the team can lock the deployment architecture.
+          </p>
+          <div class="email-callout" style="border-left:3.5px solid var(--ds-orange-fg);margin-bottom:18px;">
+            <div style="font-size:12px;font-family:ui-monospace,monospace;font-weight:700;color:var(--ds-orange-fg);margin-bottom:4px;">DEP-02 · ACTION NEEDED</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Approve private network connection to SAP S/4HANA</div>
+            <div style="font-size:13px;color:var(--ds-ink-muted);">Confirm VPC PrivateLink endpoint allowance from Singapore (ap-southeast-1) before Week 1 build kickoff.</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);width:36%;">Owner</td><td style="padding:6px 0;font-weight:600;">Customer NetOps (Wei Lin Tan)</td></tr>
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Target date</td><td style="padding:6px 0;border-top:1px solid var(--ds-hairline);font-family:ui-monospace,monospace;">3 Dec 2026</td></tr>
+            <tr><td style="padding:6px 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Remaining blockers</td><td style="padding:6px 0;border-top:1px solid var(--ds-hairline);font-family:ui-monospace,monospace;">1 of 3 open</td></tr>
+          </table>
+          <div style="margin-bottom:14px;">
+            <a href="#" onclick="return false" class="email-cta">Open prerequisite</a>
+          </div>
+        `,
+        plain: `onech Blueprint · Prerequisite assigned
+
+A workspace prerequisite needs your sign-off
+
+Phani R. (1CloudHub) assigned an open prerequisite to Customer NetOps:
+
+[DEP-02 · ACTION NEEDED]
+Approve private network connection to SAP S/4HANA
+Confirm VPC PrivateLink endpoint allowance from Singapore (ap-southeast-1) before Week 1 build kickoff.
+
+Owner:              Customer NetOps (Wei Lin Tan)
+Target date:        3 Dec 2026
+Remaining blockers: 1 of 3 open
+
+Open prerequisite:
+https://blueprint.1cloudhub.com/w/acme-bank-sg-ap-invoices/prerequisites/DEP-02`
+      },
+      signoff: {
+        to: 'priya.nair@acmebank.com.sg',
+        subject: 'Ready for your sign-off: Monthly estimate & cloud blueprint',
+        kicker: 'Sign-off requested',
+        html: `
+          <h1 style="margin:0 0 12px 0;font-size:19px;font-weight:700;line-height:1.3;">Your blueprint estimate is ready for sign-off</h1>
+          <p style="margin:0 0 16px 0;color:var(--ds-ink-muted);">
+            All discovery details, cloud readiness checks, and prerequisites for <strong>ACME Bank (SG) · AP invoice automation</strong> are complete.
+          </p>
+          <div class="email-callout" style="border-left:3.5px solid var(--ds-primary);margin-bottom:18px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <tr>
+                <td style="padding:4px 0;color:var(--ds-ink-faint);">Estimated monthly AWS cost</td>
+                <td style="padding:4px 0;text-align:right;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;">$1,840.00 USD / mo</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0 4px 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Deployment region</td>
+                <td style="padding:6px 0 4px 0;text-align:right;border-top:1px solid var(--ds-hairline);font-family:ui-monospace,monospace;">Singapore (ap-southeast-1)</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0 0 0;color:var(--ds-ink-faint);border-top:1px solid var(--ds-hairline);">Open prerequisites</td>
+                <td style="padding:6px 0 0 0;text-align:right;border-top:1px solid var(--ds-hairline);font-family:ui-monospace,monospace;color:var(--ds-mint-fg);font-weight:600;">0 open (all resolved)</td>
+              </tr>
+            </table>
+          </div>
+          <div style="margin-bottom:14px;">
+            <a href="#" onclick="return false" class="email-cta">Review and sign off</a>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--ds-ink-faint);">Signing off locks the blueprint and notifies 1CloudHub delivery to prepare your environment.</p>
+        `,
+        plain: `onech Blueprint · Sign-off requested
+
+Your blueprint estimate is ready for sign-off
+
+All discovery details, cloud readiness checks, and prerequisites for ACME Bank (SG) · AP invoice automation are complete.
+
+Estimated monthly AWS cost: $1,840.00 USD / mo
+Deployment region:          Singapore (ap-southeast-1)
+Open prerequisites:         0 open (all resolved)
+
+Review and sign off:
+https://blueprint.1cloudhub.com/w/acme-bank-sg-ap-invoices/sign-off`
+      },
+      locked: {
+        to: 'priya.nair@acmebank.com.sg, phani@1cloudhub.com',
+        subject: 'Signed off: ACME Bank (SG) blueprint locked for delivery',
+        kicker: 'Blueprint signed off',
+        html: `
+          <h1 style="margin:0 0 12px 0;font-size:19px;font-weight:700;line-height:1.3;">Blueprint signed off and locked</h1>
+          <p style="margin:0 0 16px 0;color:var(--ds-ink-muted);">
+            <strong>Priya Nair</strong> signed off on <strong>ACME Bank (SG) · AP invoice automation</strong>. Your delivery kickoff summary is now ready.
+          </p>
+          <div class="email-callout" style="border-left:3.5px solid var(--ds-mint-fg);margin-bottom:18px;">
+            <div style="font-size:12px;font-family:ui-monospace,monospace;font-weight:700;color:var(--ds-mint-fg);margin-bottom:4px;">VERIFIED · SIGNED OFF</div>
+            <div style="font-size:13px;color:var(--ds-ink-muted);">Locked at 28 Nov 2026, 16:42 SGT · Reference <span style="font-family:ui-monospace,monospace;">bp_2026_1128_sg</span></div>
+          </div>
+          <p style="margin:0 0 16px 0;font-size:13px;color:var(--ds-ink-muted);">
+            <strong>What happens next:</strong> 1CloudHub will schedule your Day-1 environment setup in Singapore (ap-southeast-1) using your agreed sample records and evaluation questions.
+          </p>
+          <div>
+            <a href="#" onclick="return false" class="email-cta">View locked blueprint</a>
+          </div>
+        `,
+        plain: `onech Blueprint · Blueprint signed off
+
+Blueprint signed off and locked
+
+Priya Nair signed off on ACME Bank (SG) · AP invoice automation.
+
+Status:    VERIFIED · SIGNED OFF
+Timestamp: 28 Nov 2026, 16:42 SGT
+Reference: bp_2026_1128_sg
+
+What happens next:
+1CloudHub will schedule your Day-1 environment setup in Singapore (ap-southeast-1) using your agreed sample records and evaluation questions.
+
+View locked blueprint:
+https://blueprint.1cloudhub.com/w/acme-bank-sg-ap-invoices/history/bp_2026_1128_sg`
+      }
+    };
+
+    let currentTpl = 'invite';
+
+    window.selectTpl = function(key, btn) {
+      currentTpl = key;
+      document.querySelectorAll('.tpl-tab').forEach(b => b.classList.toggle('active', b === btn));
+      const t = templates[key];
+      document.getElementById('env-to').textContent = t.to;
+      document.getElementById('env-subj').textContent = t.subject;
+      document.getElementById('mail-kicker').textContent = t.kicker;
+      document.getElementById('mail-body').innerHTML = t.html;
+      document.getElementById('mail-plain').textContent = t.plain;
+    };
+
+    window.setFormat = function(fmt) {
+      document.getElementById('fmt-html').classList.toggle('active', fmt === 'html');
+      document.getElementById('fmt-text').classList.toggle('active', fmt === 'text');
+      document.getElementById('email-html-wrap').classList.toggle('hidden', fmt !== 'html');
+      document.getElementById('email-text-wrap').classList.toggle('hidden', fmt !== 'text');
+    };
+
+    window.setWidth = function(w) {
+      document.getElementById('w-desk').classList.toggle('active', w === '600px');
+      document.getElementById('w-mob').classList.toggle('active', w === '375px');
+      document.getElementById('email-frame').style.maxWidth = w;
+    };
+
+    window.toggleTheme = function() {
+      const cur = document.documentElement.dataset.theme;
+      document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+    };
+
+    selectTpl('invite', document.querySelector('.tpl-tab'));
+  </script>
+</body>
+</html>

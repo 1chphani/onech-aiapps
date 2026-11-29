@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Blueprint — Landing, Sign In &amp; Error Pages</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { font-size: 15px; scroll-behavior: smooth; }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Light Mode (WCAG 2.2 AA/AAA Verified) */
+    [data-theme="light"] {
+      --ds-canvas:      #F4F7F8;
+      --ds-surface:     #FFFFFF;
+      --ds-subtle:      #EEF2F4;
+      --ds-hairline:    #D5E2E8;
+      --ds-control-bd:  #7F949E;
+      --ds-ink:         #00303F;
+      --ds-ink-muted:   #3B5B68;
+      --ds-ink-faint:   #54707C;
+
+      --ds-primary:     #00303F;
+      --ds-primary-fg:  #FFFFFF;
+      --ds-primary-hv:  #0A4457;
+      --ds-accent:      #5ECAE8;
+
+      --ds-sky-bg:      #E4F5FA;
+      --ds-sky-fg:      #07546B;
+      --ds-sky-bd:      #A9DFF0;
+
+      --ds-orange-bg:   #FEF1E4;
+      --ds-orange-fg:   #964300;
+      --ds-orange-bd:   #F5C497;
+
+      --ds-mint-bg:     #E6F7F1;
+      --ds-mint-fg:     #135C44;
+      --ds-mint-bd:     #A8DFCD;
+
+      --ds-rose-bg:     #FDECEC;
+      --ds-rose-fg:     #942222;
+      --ds-rose-bd:     #F0BABA;
+    }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Dark Mode */
+    [data-theme="dark"] {
+      --ds-canvas:      #08111D;
+      --ds-surface:     #0F1C2C;
+      --ds-subtle:      #16263A;
+      --ds-hairline:    #233850;
+      --ds-control-bd:  #5D7994;
+      --ds-ink:         #EDF4F7;
+      --ds-ink-muted:   #9EB6C4;
+      --ds-ink-faint:   #839EAE;
+
+      --ds-primary:     #5ECAE8;
+      --ds-primary-fg:  #010A14;
+      --ds-primary-hv:  #7CD6EE;
+      --ds-accent:      #5ECAE8;
+
+      --ds-sky-bg:      #102C3B;
+      --ds-sky-fg:      #8ADDF2;
+      --ds-sky-bd:      #21526B;
+
+      --ds-orange-bg:   #332011;
+      --ds-orange-fg:   #FFB26B;
+      --ds-orange-bd:   #5E381A;
+
+      --ds-mint-bg:     #112D26;
+      --ds-mint-fg:     #8AE6CA;
+      --ds-mint-bd:     #1F5246;
+
+      --ds-rose-bg:     #33171B;
+      --ds-rose-fg:     #F7A1AA;
+      --ds-rose-bd:     #5C272E;
+    }
+
+    body {
+      background-color: var(--ds-canvas);
+      color: var(--ds-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    /* Hexel Beveled Geometry Engine */
+    .sh-card, .sh-subtle,
+    .sh-btn-outline, .sh-btn-secondary, .sh-btn-destructive,
+    .sh-tabs, .sh-tab.active, .sh-badge, .sh-chip {
+      position: relative;
+      border-radius: 0 !important;
+      border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after,
+    .sh-btn-outline::after, .sh-btn-secondary::after, .sh-btn-destructive::after,
+    .sh-tabs::after, .sh-tab.active::after, .sh-badge::after, .sh-chip::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-input {
+      border-radius: 0 !important; --b: 5px; --bd: var(--ds-control-bd);
+      border: 1px solid var(--bd); background-origin: border-box;
+      background-color: var(--ds-surface); color: var(--ds-ink);
+      height: 2.45rem; padding: 0 0.75rem; font-size: 0.86rem; width: 100%;
+      background-image:
+        linear-gradient(135deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+      clip-path: polygon(
+        var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)),
+        calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b)
+      );
+    }
+    .sh-input:focus { --bd: var(--ds-primary); outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    .sh-input-err { --bd: var(--ds-rose-fg); background-color: color-mix(in srgb, var(--ds-rose-bg) 30%, var(--ds-surface)); }
+
+    .sh-card    { --b: 9px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle  { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+    .sh-divider { border-bottom: 1px solid var(--ds-hairline); }
+
+    .sh-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.48rem;
+      height: 2.4rem; padding: 0 1rem; font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: background-color 130ms ease, transform 90ms ease;
+    }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    /* Exact 2-corner asymmetric Primary CTA matching UI Primitives Spec */
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600; padding: 0 1.15rem;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+    .sh-btn-outline { --b: 5px; --bd: var(--ds-control-bd); background-color: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost { background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+    .sh-btn-ghost:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+
+    .sh-tabs { --b: 5px; --bd: var(--ds-hairline); display: inline-flex; padding: 3px; background-color: var(--ds-subtle); gap: 2px; }
+    .sh-tab  { padding: 0.25rem 0.7rem; font-size: 0.78rem; font-weight: 500; color: var(--ds-ink-muted); cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .sh-tab.active { --b: 4px; --bd: var(--ds-hairline); background-color: var(--ds-surface); color: var(--ds-ink); font-weight: 600; }
+
+    .sh-badge { --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.18rem 0.58rem; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .sh-chip  { --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 0.36rem; padding: 0.22rem 0.6rem; font-size: 0.75rem; font-weight: 500; background-color: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer; }
+    .hex-pip  { display: inline-block; width: 7px; height: 7px; background-color: currentColor; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); flex-shrink: 0; }
+
+    /* Workman's Desk Notice */
+    .sh-notice {
+      --b: 7px; --bd: var(--ds-hairline); position: relative; border-radius: 0 !important; border: 1px solid var(--bd);
+      background-color: var(--ds-surface); color: var(--ds-ink); display: flex; align-items: flex-start; gap: 0.85rem;
+      padding: 0.85rem 1rem 0.85rem 1.05rem; box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+    }
+    .sh-notice::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5; background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-err  { --rail: var(--ds-rose-fg);   --bd: var(--ds-rose-bd); }
+
+    /* Subtle architectural grid backdrop for landing */
+    .drafting-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--ds-hairline) 42%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--ds-hairline) 42%, transparent) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased min-h-screen flex flex-col">
+
+  <!-- Page Switcher Bar (Inspect all 5 Surface 1 companion pages) -->
+  <div class="sticky top-0 z-50 px-4 py-2 sh-divider flex flex-wrap items-center justify-between gap-3" style="background:var(--ds-surface)">
+    <div class="flex items-center gap-2.5">
+      <svg width="24" height="24" viewBox="0 0 30 30" fill="none">
+        <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+        <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+        <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+      </svg>
+      <span class="text-sm font-bold tracking-tight">onech <span style="color:var(--ds-sky-fg)">Blueprint</span></span>
+    </div>
+
+    <div class="sh-tabs" role="tablist" aria-label="Surface 1 companion pages">
+      <button class="pg-tab sh-tab active" onclick="showPage('landing', this)">Landing page</button>
+      <button class="pg-tab sh-tab" onclick="showPage('login', this)">Sign in</button>
+      <button class="pg-tab sh-tab" onclick="showPage('err403', this)">403 Access denied</button>
+      <button class="pg-tab sh-tab" onclick="showPage('err404', this)">404 Not found</button>
+      <button class="pg-tab sh-tab" onclick="showPage('err503', this)">503 Unavailable</button>
+    </div>
+
+    <button id="btn-theme" type="button" class="sh-btn sh-btn-outline" style="height:1.95rem;padding:0 0.7rem;font-size:0.75rem;">☾ Dark mode</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: LANDING PAGE (Outcome-Driven B2B Marketing Copy)              -->
+  <!-- ===================================================================== -->
+  <section id="pg-landing" class="page-view flex-1 flex flex-col">
+    <div class="drafting-grid flex-1 flex flex-col justify-center px-6 py-12">
+      <div class="max-w-5xl mx-auto w-full space-y-10">
+        <!-- Hero -->
+        <div class="max-w-3xl space-y-5">
+          <span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip"></span>onech Blueprint · Built for AWS enterprise AI</span>
+          <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12]">Ship enterprise AI on AWS in weeks — without the discovery tax.</h1>
+          <p class="text-base sm:text-lg leading-relaxed max-w-2xl" style="color:var(--ds-ink-muted)">Turn plain-English business workflows into compliant, costed, production-ready AWS Bedrock architectures. Built inside your own cloud account, benchmarked against your real data, and ready for InfoSec sign-off from day one.</p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onclick="showPage('login', document.querySelectorAll('.pg-tab')[1])" class="sh-btn sh-btn-primary" style="height:2.65rem;padding:0 1.35rem;font-size:0.9rem;">Start your blueprint →</button>
+            <button type="button" onclick="alert('Opens zero-backend offline static mode')" class="sh-btn sh-btn-outline" style="height:2.65rem;padding:0 1.2rem;font-size:0.9rem;">Launch offline for air-gapped teams</button>
+          </div>
+        </div>
+
+        <!-- Proof & Trust Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sh-subtle px-4 py-3.5 space-y-0.5">
+            <div class="text-base font-bold font-mono" style="color:var(--ds-sky-fg)">Days, not months</div>
+            <div class="text-xs" style="color:var(--ds-ink-muted)">From first discovery call to signed-off architecture and live AWS cost estimate.</div>
+          </div>
+          <div class="sh-subtle px-4 py-3.5 space-y-0.5">
+            <div class="text-base font-bold font-mono" style="color:var(--ds-mint-fg)">100% your AWS account</div>
+            <div class="text-xs" style="color:var(--ds-ink-muted)">Single-tenant, in-region (Singapore), built for MAS TRM, BNM RMiT, and PDPA.</div>
+          </div>
+          <div class="sh-subtle px-4 py-3.5 space-y-0.5">
+            <div class="text-base font-bold font-mono" style="color:var(--ds-orange-fg)">Proven before go-live</div>
+            <div class="text-xs" style="color:var(--ds-ink-muted)">Evaluated against your own sample documents and ground-truth Q&amp;A benchmarks.</div>
+          </div>
+        </div>
+
+        <!-- 3 Outcome Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="sh-card p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-6 flex items-center justify-center font-mono text-xs font-bold" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">01</span>
+              <span class="font-mono text-[11px]" style="color:var(--ds-ink-faint)">Business-first</span>
+            </div>
+            <h2 class="text-base font-bold">Speak business, get architecture</h2>
+            <p class="text-xs leading-relaxed" style="color:var(--ds-ink-muted)">Your operations and finance leads explain how work happens today — in plain English. Hexel translates workflows, volumes, and privacy rules into AWS Bedrock architecture behind the scenes.</p>
+          </div>
+
+          <div class="sh-card p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-6 flex items-center justify-center font-mono text-xs font-bold" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">02</span>
+              <span class="font-mono text-[11px]" style="color:var(--ds-ink-faint)">Zero surprises</span>
+            </div>
+            <h2 class="text-base font-bold">Clear InfoSec before code starts</h2>
+            <p class="text-xs leading-relaxed" style="color:var(--ds-ink-muted)">Verify cloud readiness in your existing AWS account — or have 1CloudHub provision a dedicated one — with clear owners for every network, security, and access prerequisite.</p>
+          </div>
+
+          <div class="sh-card p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-6 flex items-center justify-center font-mono text-xs font-bold" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">03</span>
+              <span class="font-mono text-[11px]" style="color:var(--ds-ink-faint)">Costed &amp; funded</span>
+            </div>
+            <h2 class="text-base font-bold">Predictable spend, seamless handoff</h2>
+            <p class="text-xs leading-relaxed" style="color:var(--ds-ink-muted)">Sign off on live AWS monthly pricing, export a clean Git pull request into your own repository, and generate an AWS MAP GenAI co-sell funding brief in one click.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="px-6 py-4 text-xs flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-surface);border-top:1px solid var(--ds-hairline);color:var(--ds-ink-faint)">
+      <span>onech Blueprint · by 1CloudHub · AWS Premier Tier Services Partner</span>
+      <span class="font-mono">Amazon Bedrock · Single-tenant · Zero lock-in</span>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: ENTERPRISE LOGIN PAGE                                         -->
+  <!-- ===================================================================== -->
+  <section id="pg-login" class="page-view hidden flex-1 flex items-center justify-center p-6">
+    <div class="sh-card max-w-md w-full p-6 space-y-5">
+      <div class="space-y-2">
+        <svg width="32" height="32" viewBox="0 0 30 30" fill="none">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+          <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+          <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+        </svg>
+        <h1 class="text-xl font-bold tracking-tight">Sign in to onech Blueprint</h1>
+        <p class="text-xs" style="color:var(--ds-ink-muted)">Use your enterprise identity provider or work email.</p>
+      </div>
+
+      <!-- Enterprise SSO -->
+      <div class="space-y-2.5">
+        <button type="button" onclick="alert('Redirects to Microsoft Entra ID OIDC')" class="sh-btn sh-btn-outline w-full">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+          Continue with Microsoft Entra ID
+        </button>
+        <button type="button" onclick="alert('Redirects to AWS IAM Identity Center / Cognito')" class="sh-btn sh-btn-outline w-full">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Continue with AWS Identity Center
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-[11px] font-mono" style="color:var(--ds-ink-faint)">
+        <span class="h-[1px] flex-1" style="background:var(--ds-hairline)"></span>
+        <span>OR EMAIL</span>
+        <span class="h-[1px] flex-1" style="background:var(--ds-hairline)"></span>
+      </div>
+
+      <!-- Email Form with Zod-style inline validation -->
+      <form onsubmit="event.preventDefault(); validateLogin()" class="space-y-3.5">
+        <div class="space-y-1">
+          <label for="login-email" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Work email</label>
+          <input id="login-email" type="email" placeholder="name@company.com" class="sh-input" />
+          <p id="login-err" class="hidden text-xs font-medium" style="color:var(--ds-rose-fg)">Enter a valid work email address to continue.</p>
+        </div>
+        <button type="submit" class="sh-btn sh-btn-primary w-full">Send sign-in link →</button>
+      </form>
+
+      <div class="pt-3 flex items-center justify-between text-xs" style="border-top:1px solid var(--ds-hairline)">
+        <span style="color:var(--ds-ink-faint)">Air-gapped or no account?</span>
+        <button type="button" onclick="alert('Starts offline local session')" class="font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Continue offline →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: 403 ACCESS DENIED (Fact -> Impact -> Fix)                     -->
+  <!-- ===================================================================== -->
+  <section id="pg-err403" class="page-view hidden flex-1 flex items-center justify-center p-6">
+    <div class="sh-card max-w-lg w-full p-7 space-y-5">
+      <div class="flex items-center justify-between">
+        <svg width="36" height="36" viewBox="0 0 30 30" fill="none">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-orange-fg)" stroke-width="1.5" fill="var(--ds-orange-bg)"/>
+          <path d="M12.5 14v-1.5a2.5 2.5 0 0 1 5 0V14" stroke="var(--ds-orange-fg)" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="11.5" y="14" width="7" height="5" stroke="var(--ds-orange-fg)" stroke-width="1.5"/>
+        </svg>
+        <span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip"></span>403 · Access denied</span>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-xl font-bold tracking-tight">You do not have access to this workspace</h1>
+        <p class="text-sm leading-relaxed" style="color:var(--ds-ink-muted)">Your account (<code class="font-mono text-xs">analyst@acmebank.com</code>) is not assigned to the <strong style="color:var(--ds-ink)">ACME Bank (SG)</strong> Blueprint workspace. Changes and sign-off records are protected by role-based access control.</p>
+      </div>
+
+      <div class="sh-subtle px-3.5 py-2.5 flex items-center justify-between text-xs font-mono">
+        <span style="color:var(--ds-ink-faint)">Reference: req_403_9b2e</span>
+        <button type="button" onclick="copyText('req_403_9b2e', this)" class="font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Copy ID</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <button type="button" onclick="alert('Sends workspace access request to deal owner')" class="sh-btn sh-btn-primary">Request workspace access</button>
+        <button type="button" onclick="showPage('login', document.querySelectorAll('.pg-tab')[1])" class="sh-btn sh-btn-outline">Switch account</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 4: 404 NOT FOUND (Fact -> Impact -> Fix)                         -->
+  <!-- ===================================================================== -->
+  <section id="pg-err404" class="page-view hidden flex-1 flex items-center justify-center p-6">
+    <div class="sh-card max-w-lg w-full p-7 space-y-5">
+      <div class="flex items-center justify-between">
+        <svg width="36" height="36" viewBox="0 0 30 30" fill="none">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink-faint)" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+          <circle cx="15" cy="15" r="2.2" fill="var(--ds-control-bd)"/>
+        </svg>
+        <span class="sh-badge" style="background:var(--ds-subtle);color:var(--ds-ink-muted);--bd:var(--ds-control-bd);border:1px solid var(--ds-control-bd)"><span class="hex-pip"></span>404 · Not found</span>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-xl font-bold tracking-tight">This blueprint could not be found</h1>
+        <p class="text-sm leading-relaxed" style="color:var(--ds-ink-muted)">The requested path (<code class="font-mono text-xs">/workspaces/acme-sg/blueprint/991</code>) was moved, archived, or never existed. Your other workspaces are unaffected.</p>
+      </div>
+
+      <div class="sh-subtle px-3.5 py-2.5 flex items-center justify-between text-xs font-mono">
+        <span style="color:var(--ds-ink-faint)">Reference: req_404_7c1d</span>
+        <button type="button" onclick="copyText('req_404_7c1d', this)" class="font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Copy ID</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <button type="button" onclick="showPage('landing', document.querySelectorAll('.pg-tab')[0])" class="sh-btn sh-btn-primary">Return to home →</button>
+        <button type="button" onclick="history.back()" class="sh-btn sh-btn-outline">Go back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 5: 503 SERVICE UNAVAILABLE (5xx · Hexel Offline + Local Draft)   -->
+  <!-- ===================================================================== -->
+  <section id="pg-err503" class="page-view hidden flex-1 flex items-center justify-center p-6">
+    <div class="sh-card max-w-lg w-full p-7 space-y-5">
+      <div class="flex items-center justify-between">
+        <!-- Hexel Offline Indicator -->
+        <svg width="36" height="36" viewBox="0 0 30 30" fill="none">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink-faint)" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+          <circle cx="15" cy="15" r="2.2" stroke="var(--ds-ink-faint)" stroke-width="1.4" fill="none"/>
+          <path d="M10.5 19.5L19.5 10.5" stroke="var(--ds-rose-fg)" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)"><span class="hex-pip"></span>503 · Service unavailable</span>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-xl font-bold tracking-tight">Blueprint API is temporarily unreachable</h1>
+        <p class="text-sm leading-relaxed" style="color:var(--ds-ink-muted)">Live AWS pricing and account checks could not be reached in <code class="font-mono text-xs">ap-southeast-1</code>. Your draft answers are saved locally in this browser and will not be lost.</p>
+      </div>
+
+      <div class="sh-notice sh-notice-warn">
+        <div class="text-xs">
+          <div class="font-semibold">Offline mode is available</div>
+          <div class="mt-0.5" style="color:var(--ds-ink-muted)">You can continue editing your blueprint offline and export a Git bundle once reconnected.</div>
+        </div>
+      </div>
+
+      <div class="sh-subtle px-3.5 py-2.5 flex items-center justify-between text-xs font-mono">
+        <span style="color:var(--ds-ink-faint)">Reference: req_503_8f2a · HTTP 503</span>
+        <button type="button" onclick="copyText('req_503_8f2a', this)" class="font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Copy ID</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <button type="button" onclick="location.reload()" class="sh-btn sh-btn-primary">Retry connection</button>
+        <button type="button" onclick="alert('Continues in offline local mode with saved browser draft')" class="sh-btn sh-btn-outline">Continue offline</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('btn-theme').addEventListener('click', e => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      e.target.textContent = next === 'light' ? '☾ Dark mode' : '☀ Light mode';
+    });
+
+    window.showPage = function(id, btn) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.add('hidden'));
+      document.getElementById('pg-' + id).classList.remove('hidden');
+      document.querySelectorAll('.pg-tab').forEach(b => b.classList.toggle('active', b === btn));
+    };
+
+    window.validateLogin = function() {
+      const inp = document.getElementById('login-email');
+      const err = document.getElementById('login-err');
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim());
+      inp.classList.toggle('sh-input-err', !ok);
+      err.classList.toggle('hidden', ok);
+      if (ok) alert('Sign-in link sent to ' + inp.value.trim());
+    };
+
+    window.copyText = function(val, btn) {
+      navigator.clipboard?.writeText(val);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = prev, 1500);
+    };
+  </script>
+</body>
+</html>

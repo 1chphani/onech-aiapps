@@ -1,0 +1,435 @@
+{
+  "schema_version": "1.0",
+  "project": "onech-aiapps",
+  "updated_at": "2026-11-29",
+  "execution_model": "agent-parallel-tracks",
+  "rules": {
+    "status_enum": ["pending", "in_progress", "blocked", "done"],
+    "dep_types": ["hard", "soft", "external", "test"],
+    "update_policy": "Every build PR implementing, unblocking, or discovering dependencies MUST update affected node statuses, evidence_ref, updated_at, and edges in docs/dependency-map.json (and sync docs/dependency-map.md if topology changes). CI validates DAG acyclicity and hard-dependency ordering."
+  },
+  "nodes": [
+    {
+      "id": "G0-PR1",
+      "name": "PR #1 architecture & manifest fixups (pins, extras, eject contract, Blueprint split, gate modes, guardrails)",
+      "phase": "gate0",
+      "track": "B",
+      "status": "in_progress",
+      "depends_on": [],
+      "gates": ["PR #1 merged to main"],
+      "evidence_ref": "docs/authoring-ui-and-pareto-cadence"
+    },
+    {
+      "id": "G0-MODELS",
+      "name": "Live ap-southeast-1 Bedrock ListInferenceProfiles + pricing:GetProducts SKU verification",
+      "phase": "gate0",
+      "track": "ops",
+      "status": "pending",
+      "depends_on": [],
+      "gates": ["docs/verified-facts.md updated", "regions/ap-southeast-1.json seeded"],
+      "evidence_ref": null
+    },
+    {
+      "id": "G0-PY314",
+      "name": "Python 3.14.10 wheel check (x86_64/arm64), Lambda SnapStart check, genai-idp 0.3.1 cdk synth (BDA off)",
+      "phase": "gate0",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "G0-PR1", "type": "hard"}],
+      "gates": ["uv lock --python 3.14.10 passes", "cdk-nag clean on genai-idp spike"],
+      "evidence_ref": null
+    },
+    {
+      "id": "G0-LEGAL",
+      "name": "3-bucket SOW IP schedule (qualified 72h CVE SLA) + psycopg LGPL exception in licences.csv",
+      "phase": "gate0",
+      "track": "legal",
+      "status": "pending",
+      "depends_on": [],
+      "gates": ["Legal sign-off before Deal 1", "licences.csv committed"],
+      "evidence_ref": null
+    },
+    {
+      "id": "G0-OPS",
+      "name": "Provision 3 leased AWS sandbox accounts in ap-southeast-1 with SCPs, TTL teardown, and AWS Budgets",
+      "phase": "gate0",
+      "track": "ops",
+      "status": "pending",
+      "depends_on": [],
+      "gates": ["3 parallel L6 accounts ready"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F0-MONOREPO",
+      "name": "Monorepo scaffold (uv, pnpm, parallel L0-L5 CI, tools.lock SHA-256 verification, AGENTS.md <=8KB)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "G0-PR1", "type": "hard"}, {"id": "G0-PY314", "type": "hard"}],
+      "gates": ["L0 static green", "DAG check green"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F1-CONTRACTS",
+      "name": "contracts/ (v0.x mutable W1-W4: onech.yaml, deps.json, onech.state/1, pricing, sources.yaml, ExtractionResult, API OpenAPI)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F0-MONOREPO", "type": "hard"}],
+      "gates": ["JSON Schema & OpenAPI lint clean"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F2-REGIONS",
+      "name": "regions/<region>.json snapshot & residency/Bedrock-only validator",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
+      "gates": ["L1 residency/Bedrock-only tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F2b-PRICING",
+      "name": "Live AWS Price List resolver + pricing/<region>.json + onech aiapps pricing sync (warn/override on deploy)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "G0-MODELS", "type": "hard"}],
+      "gates": ["L1 offline fallback & staleness tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F3-CONFIG",
+      "name": "onech.aiapps.config (Pydantic v2 extra=forbid, JSON Schema export)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F2-REGIONS", "type": "hard"}],
+      "gates": ["L1 config contract tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F4-CLI-CORE",
+      "name": "onech aiapps CLI shell (Typer/Rich, --output json, 12 exit codes, deterministic output, exit-12 Lambda guard)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
+      "gates": ["L3 CLI golden JSON & exit-code matrix"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F5-DISCOVER",
+      "name": "Stage 0: onech aiapps discover -> environment.yaml + state.json",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}],
+      "gates": ["L3 CLI discover tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F6-COMPOSE",
+      "name": "Stage 1: onech aiapps compose (deps.json DAG, bom.json, Bedrock-only, 14-case L1 edge-case matrix, Hypothesis)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [
+        {"id": "F3-CONFIG", "type": "hard"},
+        {"id": "F2-REGIONS", "type": "hard"},
+        {"id": "F2b-PRICING", "type": "hard"},
+        {"id": "F5-DISCOVER", "type": "soft"}
+      ],
+      "gates": ["L1 14-case compose matrix", "Hypothesis idempotency", "weekly mutmut"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M1-DB",
+      "name": "onech.aiapps.db (Aurora/RDS Postgres, numbered migrations + rollbacks, minor-unit money codec)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "G0-LEGAL", "type": "soft"}],
+      "gates": ["L5a testcontainers Postgres suite"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M2-AUTH",
+      "name": "onech.aiapps.auth (Cognito native/federated, Entra OIDC PKCE, Principal, missing claim = deny)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}],
+      "gates": ["L1 negative JWT authz suite"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M3-API",
+      "name": "onech.aiapps.api (Powertools REST resolver, require_role, paginate, export CSV/Excel, RFC 7807)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "M2-AUTH", "type": "hard"}, {"id": "M1-DB", "type": "soft"}, {"id": "F1-CONTRACTS", "type": "hard"}],
+      "gates": ["L5a schemathesis OpenAPI fuzzing"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M4-STORAGE",
+      "name": "onech.aiapps.storage (presign upload/download, @on_s3_event, KMS metadata)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
+      "gates": ["L1 moto S3/KMS suite"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M5a-PII-DET",
+      "name": "Deterministic zero-spaCy SEA PII log scrubber (NRIC/FIN, MyKad, PhilSys, PH TIN, NIK; zero LLM calls)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
+      "gates": ["L1 ASEAN PII unit tests", "zero M6-LLM import check"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M6-LLM",
+      "name": "onech.aiapps.llm (Bedrock-only converse/extract/classify, residency, budgets/quota, Guardrails, M5a log scrubbing)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [
+        {"id": "F3-CONFIG", "type": "hard"},
+        {"id": "F2-REGIONS", "type": "hard"},
+        {"id": "M1-DB", "type": "soft"},
+        {"id": "M5a-PII-DET", "type": "hard"}
+      ],
+      "gates": ["L1 recorded Converse fixtures"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M5b-PII-LLM",
+      "name": "Async LLM-backed ASEAN PII recogniser (+ optional [pii-nlp] Presidio extra) for doc/data/voice pipelines",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "M5a-PII-DET", "type": "hard"}, {"id": "M6-LLM", "type": "hard"}],
+      "gates": ["L7 6-language seeded PII recall"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M7-DOCAI",
+      "name": "onech.aiapps.docai (Textract EN / vision_llm TH/VI/MS/ID/TL, document sets, template Excel -> ExtractionResult)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [
+        {"id": "F1-CONTRACTS", "type": "hard"},
+        {"id": "M4-STORAGE", "type": "hard"},
+        {"id": "M6-LLM", "type": "hard"},
+        {"id": "M5b-PII-LLM", "type": "hard"}
+      ],
+      "gates": ["L1/L7 6-language Doc-AI & Excel fixture tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M11-EVALS",
+      "name": "onech.aiapps.evals (golden_set, run_eval, calibrated judge, Wilson 95% CI lower bound, cost gate)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "M6-LLM", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}],
+      "gates": ["L1/L7 Wilson CI & calibration tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M8-JOBS",
+      "name": "onech.aiapps.jobs (Step Functions start, wait_for_human task token, complete, status)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "M1-DB", "type": "hard"}],
+      "gates": ["L4 SFN TestState suite"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M9-HITL",
+      "name": "onech.aiapps.hitl (create/get/submit review field diff to audit, approve quorum + proposer != approver)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [
+        {"id": "M8-JOBS", "type": "hard"},
+        {"id": "M1-DB", "type": "hard"},
+        {"id": "M2-AUTH", "type": "hard"},
+        {"id": "F1-CONTRACTS", "type": "hard"}
+      ],
+      "gates": ["L1/L4 HITL segregation & audit tests"],
+      "evidence_ref": null
+    },
+    {
+      "id": "M10-SAP",
+      "name": "onech.aiapps.sap (ecc_btp_proxy, s4_odata, b1; read_po, lookup, prefill/post idempotent on document_id)",
+      "phase": "phase1",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}, {"id": "M9-HITL", "type": "soft"}],
+      "gates": ["L1 mock OData idempotency suite"],
+      "evidence_ref": null
+    },
+    {
+      "id": "C1-CDK-PY",
+      "name": "Python CDK Solution + Phase 1 constructs over cdklabs.genai-idp==0.3.1 (BDA off; FAST moved to Phase 2)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F6-COMPOSE", "type": "hard"}, {"id": "G0-PY314", "type": "hard"}],
+      "gates": ["L2 cdk-nag + cfn-guard + orphan check"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F8-PREFLIGHT",
+      "name": "onech aiapps preflight (10 checks; Check 7 conditional on vpc_id; Check 10 warn/override on deploy)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}, {"id": "F6-COMPOSE", "type": "hard"}, {"id": "F2b-PRICING", "type": "hard"}],
+      "gates": ["L3 preflight JSON tests", "L6 nightly negative fault injection"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F9-GENERATE",
+      "name": "Stage 2: onech aiapps generate (Copier render, branch protection, CODEOWNERS, gitleaks)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}, {"id": "F6-COMPOSE", "type": "hard"}],
+      "gates": ["L5b pytest-copie generation"],
+      "evidence_ref": null
+    },
+    {
+      "id": "R1-DOC-AI-ERP",
+      "name": "recipes/doc-ai-erp Copier template (app + infra/app.py + starter golden set + CI + AGENTS.md)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [
+        {"id": "C1-CDK-PY", "type": "hard"},
+        {"id": "M7-DOCAI", "type": "hard"},
+        {"id": "M9-HITL", "type": "hard"},
+        {"id": "M10-SAP", "type": "hard"},
+        {"id": "M11-EVALS", "type": "hard"},
+        {"id": "F9-GENERATE", "type": "hard"}
+      ],
+      "gates": ["L5b pytest-copie + copier update + cdk synth"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F11-EJECT",
+      "name": "onech aiapps eject [--dry-run] (removes .copier-answers.yml, rewrites mirror refs, asserts zero 1CloudHub endpoints)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "F9-GENERATE", "type": "hard"}, {"id": "C1-CDK-PY", "type": "hard"}, {"id": "R1-DOC-AI-ERP", "type": "hard"}],
+      "gates": ["L5b PR eject dry-run", "L6 nightly eject dry-run"],
+      "evidence_ref": null
+    },
+    {
+      "id": "UI-S1-STATIC",
+      "name": "Phase 1 static zero-TPRM onech Blueprint (ajv/zod form, static deps.json/state.json viewer, local presets, optional onech aiapps ui bridge)",
+      "phase": "phase1",
+      "track": "C",
+      "status": "pending",
+      "depends_on": [{"id": "F1-CONTRACTS", "type": "hard"}, {"id": "F0-MONOREPO", "type": "hard"}],
+      "gates": ["Phase 1 tsc/eslint/biome/vitest", "Playwright + @axe-core/playwright WCAG 2.2 AA (incl. offline)"],
+      "evidence_ref": null
+    },
+    {
+      "id": "F10a-GATE-PR",
+      "name": "onech aiapps gate --mode pr (strictly offline, zero AWS creds, parallel L0-L3 + L5a/L5b + Blueprint TS/a11y <12m)",
+      "phase": "phase1",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [
+        {"id": "F6-COMPOSE", "type": "hard"},
+        {"id": "C1-CDK-PY", "type": "hard"},
+        {"id": "F11-EJECT", "type": "hard"},
+        {"id": "UI-S1-STATIC", "type": "soft"}
+      ],
+      "gates": ["PR wall-clock <12m", "zero AWS creds"],
+      "evidence_ref": null
+    },
+    {
+      "id": "P1-PILOT",
+      "name": "W7 Pilot Close: gate --mode deploy, nightly 3-stack L6 (<30m deploy / <=45m total + neg preflight + eject), 1 Doc-AI repo ported (<=50%)",
+      "phase": "phase1",
+      "track": "all",
+      "status": "pending",
+      "depends_on": [
+        {"id": "F10a-GATE-PR", "type": "hard"},
+        {"id": "F8-PREFLIGHT", "type": "hard"},
+        {"id": "M11-EVALS", "type": "hard"},
+        {"id": "UI-S1-STATIC", "type": "hard"},
+        {"id": "G0-OPS", "type": "hard"}
+      ],
+      "gates": ["All 10 Phase 1 must-pass items green"],
+      "evidence_ref": null
+    },
+    {
+      "id": "GATE-P1-REVIEW",
+      "name": "Phase 1 Review Gate (after 3 live deals; decision @ 5; kill if presales >35d)",
+      "phase": "phase1",
+      "track": "business",
+      "status": "pending",
+      "depends_on": [{"id": "P1-PILOT", "type": "hard"}, {"id": "G0-LEGAL", "type": "hard"}],
+      "gates": ["3 live deals", "presales <=25d", "delivery -30%", "<=50% hand-written"],
+      "evidence_ref": null
+    },
+    {
+      "id": "P2-AGENTS-CHAT",
+      "name": "Phase 2 Track 2A: C2-CDK-AGENTS (FAST + S3 Vectors), M15-AGENTS, UI-S3 (onech Assist Shadow DOM), R2-WEB-CHATBOT*, R3-DATA-CHAT",
+      "phase": "phase2",
+      "track": "A",
+      "status": "pending",
+      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}],
+      "gates": ["Amazon Quick eval for website-chatbot", "Shadow DOM :host Tailwind v4 spike"],
+      "evidence_ref": null
+    },
+    {
+      "id": "P2-DATA-LOOPS",
+      "name": "Phase 2 Track 2B: M12-KPI, M13-RUNTIME-CFG, M14-TENANCY-MC, M18-DATA + Databricks (PrivateLink Check 9), M16-FEEDBACK, M17-DEVLOOP (priors/cadence), M19-VOICE",
+      "phase": "phase2",
+      "track": "B",
+      "status": "pending",
+      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}],
+      "gates": ["evals.cadence zero-payload-in-Git + >=99% ASEAN PII recall + replay buffer delete_subject()", "Databricks 1-row in-VPC Check 9"],
+      "evidence_ref": null
+    },
+    {
+      "id": "P2-HOSTED-OSS",
+      "name": "Phase 2 Track 2C: UI-S1-P2 (Hosted Blueprint + Share/SES + Bedrock/Strands-Decider System-1), UI-S4 Playground, AWS Marketplace, Apache-2.0 OSS Release",
+      "phase": "phase2",
+      "track": "C",
+      "status": "pending",
+      "depends_on": [{"id": "GATE-P1-REVIEW", "type": "hard"}, {"id": "UI-S1-STATIC", "type": "hard"}, {"id": "F11-EJECT", "type": "hard"}],
+      "gates": ["3 OSS gates: SOW live + 3-5 deals stabilize contracts/ v1 + eject E2E pass"],
+      "evidence_ref": null
+    },
+    {
+      "id": "P3-PLATFORM",
+      "name": "Phase 3 Platform: P3-CDK-JSII (isolated TS 6.0), P3-TS-RUNTIME, UI-S2 (onech Desk), P3-ONTOLOGY, P3-POOLED, P3-HARDENED, P3-SDK-FEEDBACK, P3-MCP-HARNESS, R5/R6/R7",
+      "phase": "phase3",
+      "track": "all",
+      "status": "pending",
+      "depends_on": [
+        {"id": "P2-AGENTS-CHAT", "type": "soft"},
+        {"id": "P2-DATA-LOOPS", "type": "soft"},
+        {"id": "P2-HOSTED-OSS", "type": "soft"}
+      ],
+      "gates": ["Per-item evidence gate (3 customer groups / TS project / signed regulated customer + legal clause sign-off)"],
+      "evidence_ref": null
+    }
+  ]
+}

@@ -11,27 +11,39 @@ dependencies = [
   "pydantic==2.14.4",
   "pydantic-settings==2.16.3",
   "psycopg[binary]==3.3.9",
-  "httpx==0.28.1",
+  "alembic==1.20.1",
   "jsonschema==4.26.0",
-  "xlsxwriter==3.3.3",
-  "openpyxl==3.1.5",
-  "pypdfium2==5.15.2",
-  "pyodata==1.12.2",
-  "presidio-analyzer==2.2.366",
-  "presidio-anonymizer==2.2.366",
-  "sqlglot==30.33.0",
   "opentelemetry-sdk==1.45.2",
 ]
 
 [project.optional-dependencies]
+# Phase 1 modular runtime extras (keeps non-DocAI Lambdas under 250 MB zip / SnapStart targets)
+docai = [
+  "pypdfium2==5.15.2",
+  "xlsxwriter==3.3.3",
+  "openpyxl==3.1.5",
+]
+sap = [
+  "pyodata==1.12.2",
+  "httpx==0.28.1",
+]
+pii-nlp = [
+  "presidio-analyzer==2.2.366",
+  "presidio-anonymizer==2.2.366",
+]
 # Phase 2
 agents = [
   "strands-agents==1.65.0",
   "strands-agents-tools==0.9.0",
   "bedrock-agentcore==1.27.0",
   "ag-ui-protocol==1.0.0",
+  "sqlglot==30.33.0",
 ]
-data = ["dlt==1.32.0"]
+connectors = [
+  "dlt==1.32.0",
+  "delta-sharing==1.5.0",
+  "databricks-sql-connector==4.10.0",
+]
 
 [dependency-groups]
 cdk = [
@@ -51,6 +63,7 @@ test = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-xdist==3.8.0",
+  "pytest-copie==0.3.1",
   "hypothesis==6.170.17",
   "moto[s3,cognitoidp,stepfunctions,dynamodb]==5.2.5",
   "syrupy==7.0.3",
@@ -63,6 +76,7 @@ evals = [
   "deepeval==4.3.4",
   "ragas==0.4.4",
   "inspect-ai==0.3.291",
+  "scikit-learn==1.9.1",
 ]
 redteam = ["garak==0.17.1", "pyrit==1.2.1"]
 quality = [
@@ -71,6 +85,9 @@ quality = [
   "sqlfluff==4.5.0",
   "cfn-lint==1.61.0",
   "checkov==3.4.6",
+  "bandit==1.9.4",
+  "pip-audit==2.10.1",
+  "mutmut==3.9.0",
   "detect-secrets==1.5.0",
   "cyclonedx-bom==9.0.0",
   "pip-licenses==5.5.5",

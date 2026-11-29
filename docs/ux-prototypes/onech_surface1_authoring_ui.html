@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Blueprint — Presales Discovery &amp; Deal-Readiness Workbench</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { font-size: 15px; scroll-behavior: smooth; }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Light Mode (WCAG 2.2 AA/AAA Verified) */
+    [data-theme="light"] {
+      --ds-canvas:      #F4F7F8;
+      --ds-surface:     #FFFFFF;
+      --ds-subtle:      #EEF2F4;
+      --ds-hairline:    #D5E2E8;
+      --ds-control-bd:  #7F949E;
+      --ds-ink:         #00303F;
+      --ds-ink-muted:   #3B5B68;
+      --ds-ink-faint:   #54707C;
+
+      --ds-primary:     #00303F;
+      --ds-primary-fg:  #FFFFFF;
+      --ds-primary-hv:  #0A4457;
+      --ds-accent:      #5ECAE8;
+      --ds-accent-warm: #F87A0B;
+
+      --ds-sky-bg:      #E4F5FA;
+      --ds-sky-fg:      #07546B;
+      --ds-sky-bd:      #A9DFF0;
+
+      --ds-orange-bg:   #FEF1E4;
+      --ds-orange-fg:   #964300;
+      --ds-orange-bd:   #F5C497;
+
+      --ds-mint-bg:     #E6F7F1;
+      --ds-mint-fg:     #135C44;
+      --ds-mint-bd:     #A8DFCD;
+
+      --ds-rose-bg:     #FDECEC;
+      --ds-rose-fg:     #942222;
+      --ds-rose-bd:     #F0BABA;
+    }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Dark Mode (WCAG 2.2 AA/AAA Verified) */
+    [data-theme="dark"] {
+      --ds-canvas:      #08111D;
+      --ds-surface:     #0F1C2C;
+      --ds-subtle:      #16263A;
+      --ds-hairline:    #233850;
+      --ds-control-bd:  #5D7994;
+      --ds-ink:         #EDF4F7;
+      --ds-ink-muted:   #9EB6C4;
+      --ds-ink-faint:   #839EAE;
+
+      --ds-primary:     #5ECAE8;
+      --ds-primary-fg:  #010A14;
+      --ds-primary-hv:  #7CD6EE;
+      --ds-accent:      #5ECAE8;
+      --ds-accent-warm: #FFB26B;
+
+      --ds-sky-bg:      #102C3B;
+      --ds-sky-fg:      #8ADDF2;
+      --ds-sky-bd:      #21526B;
+
+      --ds-orange-bg:   #332011;
+      --ds-orange-fg:   #FFB26B;
+      --ds-orange-bd:   #5E381A;
+
+      --ds-mint-bg:     #112D26;
+      --ds-mint-fg:     #8AE6CA;
+      --ds-mint-bd:     #1F5246;
+
+      --ds-rose-bg:     #33171B;
+      --ds-rose-fg:     #F7A1AA;
+      --ds-rose-bd:     #5C272E;
+    }
+
+    body {
+      background-color: var(--ds-canvas);
+      color: var(--ds-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    /* ===================================================================== */
+    /* HEXEL BEVELED GEOMETRY ENGINE (Unbreakable 1px chamfered hairlines)   */
+    /* ===================================================================== */
+    .sh-card, .sh-subtle,
+    .sh-btn-secondary, .sh-btn-outline, .sh-btn-destructive,
+    .sh-switch, .sh-tabs, .sh-tab.active,
+    .sh-badge, .sh-chip, .kbd-cap, .aws-tile, .sh-bevel {
+      position: relative;
+      border-radius: 0 !important;
+      border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0,
+        calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px),
+        100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%,
+        var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)),
+        0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after, .sh-popover::after,
+    .sh-btn-secondary::after, .sh-btn-outline::after, .sh-btn-destructive::after,
+    .sh-switch::after, .sh-tabs::after, .sh-tab.active::after,
+    .sh-badge::after, .sh-chip::after, .kbd-cap::after, .aws-tile::after, .sh-bevel::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-popover {
+      --b: 8px; --bd: var(--ds-control-bd);
+      background-color: var(--ds-surface);
+      border-radius: 0 !important; border: 1px solid var(--bd);
+      clip-path: polygon(
+        var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)),
+        calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b)
+      );
+    }
+
+    .sh-input, .sh-select, .sh-textarea {
+      border-radius: 0 !important;
+      --b: 5px; --bd: var(--ds-control-bd);
+      border: 1px solid var(--bd);
+      background-origin: border-box;
+      background-color: var(--ds-surface);
+      color: var(--ds-ink);
+      font-size: 0.86rem; width: 100%;
+      background-image:
+        linear-gradient(135deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+      clip-path: polygon(
+        var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)),
+        calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b)
+      );
+    }
+    .sh-input, .sh-select { height: 2.4rem; padding: 0 0.75rem; }
+    .sh-textarea { padding: 0.65rem 0.8rem; line-height: 1.5; resize: vertical; }
+    .sh-input:focus, .sh-select:focus, .sh-textarea:focus { --bd: var(--ds-primary); outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+
+    .sh-card    { --b: 8px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle  { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+    .sh-divider { border-bottom: 1px solid var(--ds-hairline); }
+
+    /* Buttons */
+    .sh-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      height: 2.35rem; padding: 0 0.95rem; font-size: 0.84rem; font-weight: 500;
+      cursor: pointer; transition: background-color 130ms ease, transform 90ms ease;
+    }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible, .sh-switch:focus-visible, .sh-chip:focus-visible, .sb-item:focus-visible {
+      outline: 2px solid var(--ds-primary); outline-offset: 2px;
+    }
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600; padding: 0 1.1rem;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+    .sh-btn-outline     { --b: 5px; --bd: var(--ds-control-bd); background-color: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost       { background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+    .sh-btn-ghost:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+    .sh-btn-destructive { --b: 5px; --bd: var(--ds-rose-bd); background-color: var(--ds-rose-bg); color: var(--ds-rose-fg); }
+
+    /* Sidebar Navigation Item */
+    .sb-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.54rem 0.7rem; font-size: 0.84rem; font-weight: 500;
+      color: var(--ds-ink-muted); background: transparent; border: 1px solid transparent;
+      cursor: pointer; text-align: left;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .sb-item:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+    .sb-item.active { background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--ds-primary); }
+
+    aside#app-sidebar { width: 16rem; transition: width 160ms ease; }
+    aside#app-sidebar.collapsed { width: 3.75rem; }
+    aside#app-sidebar.collapsed .sb-hide { display: none; }
+    aside#app-sidebar.collapsed .sb-item { justify-content: center; padding: 0.55rem 0; }
+
+    /* Radix Switch */
+    .sh-switch { --b: 5px; --bd: var(--ds-control-bd); width: 44px; height: 24px; background-color: var(--ds-subtle); cursor: pointer; flex-shrink: 0; transition: background-color 150ms ease; }
+    .sh-switch[aria-checked="true"] { --bd: var(--ds-primary); background-color: var(--ds-primary); }
+    .sh-switch-thumb { width: 18px; height: 16px; background-color: var(--ds-ink-muted); position: absolute; top: 3px; left: 3px; clip-path: polygon(24% 0%, 76% 0%, 100% 50%, 76% 100%, 24% 100%, 0% 50%); transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease; }
+    .sh-switch[aria-checked="true"] .sh-switch-thumb { transform: translateX(18px); background-color: var(--ds-primary-fg); }
+
+    /* Segmented Tabs */
+    .sh-tabs { --b: 5px; --bd: var(--ds-hairline); display: inline-flex; padding: 3px; background-color: var(--ds-subtle); gap: 2px; }
+    .sh-tab { padding: 0.25rem 0.65rem; font-size: 0.78rem; font-weight: 500; color: var(--ds-ink-muted); cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .sh-tab.active { --b: 4px; --bd: var(--ds-hairline); background-color: var(--ds-surface); color: var(--ds-ink); font-weight: 600; }
+
+    /* Badges & Chips */
+    .sh-badge { --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.18rem 0.58rem; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .sh-chip  { --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 0.36rem; padding: 0.28rem 0.72rem; font-size: 0.8rem; font-weight: 500; background-color: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+    .sh-chip:hover { --bd: var(--ds-sky-bd); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); }
+    .sh-chip.on { --bd: var(--ds-primary); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; }
+    .hex-pip { display: inline-block; width: 7px; height: 7px; background-color: currentColor; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); flex-shrink: 0; }
+    .kbd-cap { --b: 3px; --bd: var(--ds-control-bd); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background-color: var(--ds-surface); box-shadow: inset 0 -2px 0 var(--ds-hairline); color: var(--ds-ink); padding: 1px 6px; font-size: 0.72rem; font-weight: 600; }
+    .hex-avatar { width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; font-family: ui-monospace, monospace; background-color: var(--ds-primary); color: var(--ds-primary-fg); clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); flex-shrink: 0; }
+
+    /* Workman's Desk Notices */
+    .sh-notice {
+      --b: 7px; --bd: var(--ds-hairline);
+      position: relative; border-radius: 0 !important; border: 1px solid var(--bd);
+      background-color: var(--ds-surface); color: var(--ds-ink);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.85rem;
+      padding: 0.85rem 1rem 0.85rem 1.05rem;
+      box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+    }
+    .sh-notice::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+    }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-err  { --rail: var(--ds-rose-fg);   --bd: var(--ds-rose-bd); }
+    .sh-notice-icon { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); margin-top: 1px; }
+
+    .aws-tile { --b: 6px; --bd: var(--ds-hairline); width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background-color: #FFFFFF; }
+    [data-theme="dark"] .aws-tile { --bd: #2B4561; background-color: #132234; }
+
+    @keyframes hexelTrace  { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+    .hexel-trace { stroke-dasharray: 16 32; animation: hexelTrace 1.5s linear infinite; }
+    @keyframes hexelBeacon { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.35); } }
+    .hexel-beacon { transform-origin: 21px 11px; animation: hexelBeacon 1.3s ease-in-out infinite; }
+    @keyframes hexelCheck  { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+    .hexel-check { stroke-dasharray: 16; animation: hexelCheck 260ms ease-out forwards; }
+    @keyframes toastIn     { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: toastIn 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" aria-live="polite" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-md w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SHARE WORKSPACE & INVITE COLLABORATORS MODAL                          -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(1,10,20,0.55)" onclick="if(event.target===this) toggleShareModal(false)">
+    <div class="sh-card w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+      <div class="px-5 py-3.5 sh-divider flex items-center justify-between gap-2" style="background:var(--ds-subtle)">
+        <div>
+          <h2 id="share-modal-title" class="text-sm font-bold">Share workspace</h2>
+          <p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">ACME Bank (SG) · AP invoice automation</p>
+        </div>
+        <button type="button" onclick="toggleShareModal(false)" class="sh-btn sh-btn-ghost" style="height:1.9rem;padding:0 0.55rem;">Esc ✕</button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto text-sm">
+        <!-- Invite by work email -->
+        <div class="space-y-2.5">
+          <label for="invite-email" class="text-xs font-semibold block">Invite colleagues or 1CloudHub specialists</label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="invite-email" type="email" placeholder="name@acmebank.com.sg" onkeydown="if(event.key==='Enter'){event.preventDefault();sendWorkspaceInvite();}" class="sh-input sm:col-span-6 text-xs" />
+            <select id="invite-role" aria-label="Collaborator role" class="sh-select sm:col-span-3 text-xs">
+              <option value="Collaborator">Collaborator</option>
+              <option value="Approver">Approver</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+            <button type="button" onclick="sendWorkspaceInvite()" class="sh-btn sh-btn-primary sm:col-span-3" style="height:2.4rem;font-size:0.8rem;">Send invite</button>
+          </div>
+          <input id="invite-note" type="text" placeholder="Optional note included in the invitation email…" class="sh-input text-xs" style="height:2.1rem;" />
+
+          <!-- Extensible Multi-Select Email Notification Triggers -->
+          <div class="pt-1 space-y-1.5">
+            <div class="text-[11px] font-medium" style="color:var(--ds-ink-muted)">Email alerts for this person (multi-select)</div>
+            <div id="invite-triggers" class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on" style="padding:0.16rem 0.52rem;font-size:0.72rem;">Prerequisite assigned</button>
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on" style="padding:0.16rem 0.52rem;font-size:0.72rem;">Estimate ready for sign-off</button>
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip" style="padding:0.16rem 0.52rem;font-size:0.72rem;">Weekly status digest</button>
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip" style="padding:0.16rem 0.52rem;font-size:0.72rem;">Sample records uploaded</button>
+            </div>
+            <div class="flex gap-2 max-w-sm">
+              <input id="invite-custom-trigger" type="text" placeholder="Add another alert trigger…" onkeydown="if(event.key==='Enter'){event.preventDefault();addInviteTrigger();}" class="sh-input flex-1 text-xs" style="height:1.95rem;" />
+              <button type="button" onclick="addInviteTrigger()" class="sh-btn sh-btn-outline shrink-0" style="height:1.95rem;padding:0 0.6rem;font-size:0.73rem;">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- People with access -->
+        <div class="space-y-2 pt-3" style="border-top:1px solid var(--ds-hairline)">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold">People with access (<span id="collab-count">3</span>)</span>
+            <span class="text-[11px]" style="color:var(--ds-ink-faint)">No sample data is ever sent in emails</span>
+          </div>
+          <div id="collab-list" class="divide-y sh-subtle overflow-hidden" style="border-color:var(--ds-hairline)"></div>
+        </div>
+
+        <!-- Workspace link access -->
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3" style="border-top:1px solid var(--ds-hairline)">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <select id="link-access" aria-label="Workspace link access" class="sh-select text-xs" style="height:2.1rem;width:auto;padding-right:2rem;">
+              <option value="restricted">Restricted · invited people only</option>
+              <option value="org">Anyone at ACME Bank (SG) with link</option>
+            </select>
+          </div>
+          <button type="button" onclick="copyShareLink()" class="sh-btn sh-btn-outline" style="height:2.1rem;font-size:0.78rem;">Copy workspace link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1CLOUDHUB STAFF ONLY: HEXEL AI TECHNICAL TRANSLATION DRAWER           -->
+  <!-- ===================================================================== -->
+  <div id="staff-drawer-backdrop" class="hidden fixed inset-0 z-50 flex justify-end" style="background:rgba(1,10,20,0.48)" onclick="if(event.target===this) toggleStaffDrawer(false)">
+    <div class="w-full max-w-xl h-full flex flex-col" style="background:var(--ds-surface);border-left:1px solid var(--ds-hairline)">
+      <div class="px-5 py-3.5 sh-divider flex items-center justify-between gap-2" style="background:var(--ds-subtle)">
+        <div class="flex items-center gap-2.5">
+          <svg width="24" height="24" viewBox="0 0 30 30" fill="none">
+            <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.6" fill="var(--ds-sky-bg)"/>
+            <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold">Hexel Technical Translation</span>
+              <span class="sh-badge" style="padding:0.06rem 0.45rem;font-size:0.65rem;background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)">1CloudHub Staff Only</span>
+            </div>
+            <div class="text-[11px] font-mono mt-0.5" style="color:var(--ds-ink-faint)">Backed by Jev (typesafe.ai) + Amazon Bedrock Claude</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleStaffDrawer(false)" class="sh-btn sh-btn-ghost" style="height:2rem;padding:0 0.6rem;">Esc ✕</button>
+      </div>
+
+      <div class="px-5 py-2.5 sh-divider flex items-center justify-between gap-2" style="background:var(--ds-canvas)">
+        <div class="sh-tabs" role="tablist" aria-label="Technical translation view">
+          <button class="spec-tab sh-tab active" onclick="setSpecTab('map', this)">Translation Map</button>
+          <button class="spec-tab sh-tab" onclick="setSpecTab('yaml', this)">requirements.yaml</button>
+          <button class="spec-tab sh-tab" onclick="setSpecTab('state', this)">onech.state/1</button>
+        </div>
+        <button type="button" onclick="copySpec()" class="sh-btn sh-btn-outline" style="height:1.9rem;padding:0 0.65rem;font-size:0.75rem;">Copy</button>
+      </div>
+
+      <!-- Tab 1: Structured Presales -> Technical Translation Map -->
+      <div id="staff-map-view" class="flex-1 p-5 space-y-4 overflow-y-auto">
+        <p class="text-xs" style="color:var(--ds-ink-muted)">Hexel continuously translates the customer's plain-English discovery answers into typed technical architecture decisions:</p>
+        <div id="translation-cards" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tab 2 & 3: Generated YAML / JSON -->
+      <pre id="spec-preview" class="hidden flex-1 p-5 text-xs font-mono whitespace-pre-wrap break-words leading-relaxed overflow-y-auto m-0" style="color:var(--ds-ink);background:var(--ds-surface);"></pre>
+    </div>
+  </div>
+
+  <!-- Shortcut Modal -->
+  <div id="kb-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(1,10,20,0.55)" onclick="if(event.target===this) toggleKbModal(false)">
+    <div class="sh-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between sh-divider pb-2.5">
+        <span class="font-bold text-base">onech Blueprint · Shortcuts</span>
+        <button onclick="toggleKbModal(false)" class="sh-btn sh-btn-ghost" style="height:1.8rem;padding:0 0.5rem;">Esc ✕</button>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span>Jump to Step 1 – 4</span><span><span class="kbd-cap">1</span> – <span class="kbd-cap">4</span></span></div>
+        <div class="flex justify-between"><span>Toggle Sidebar</span><span class="kbd-cap">[</span></div>
+        <div class="flex justify-between"><span>Hexel Technical Translation (Staff)</span><span class="kbd-cap">t</span></div>
+        <div class="flex justify-between"><span>Open Notifications</span><span class="kbd-cap">n</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP APP CHROME BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 h-14 px-4 flex items-center justify-between gap-3 sh-divider" style="background:var(--ds-surface)">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="sh-btn sh-btn-ghost" style="height:2rem;width:2rem;padding:0;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18"/></svg>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+          <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+          <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+        </svg>
+        <span class="text-sm font-bold tracking-tight">onech <span style="color:var(--ds-sky-fg)">Blueprint</span></span>
+      </div>
+
+      <span class="hidden sm:inline" style="color:var(--ds-hairline)">/</span>
+
+      <button type="button" onclick="fireToast('ok','Active Engagement','ACME Bank (SG) · AP Invoice Automation','Singapore',false)" class="hidden sm:inline-flex sh-chip" style="padding:0.18rem 0.58rem;font-size:0.78rem;">
+        <span class="font-semibold" style="color:var(--ds-ink)">ACME Bank (SG)</span>
+        <span style="color:var(--ds-ink-faint)">·</span>
+        <span class="text-xs">AP Invoice Automation</span>
+        <span style="color:var(--ds-ink-faint)">▾</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2.5 shrink-0">
+      <!-- Live Hexel AI Indicator (Clickable by 1CloudHub Staff to open Translation Drawer) -->
+      <button type="button" onclick="toggleStaffDrawer(true)" title="1CloudHub Staff: View Hexel technical translation (t)" class="hidden md:flex sh-bevel px-2.5 py-1 items-center gap-2 text-xs cursor-pointer" style="--b:5px;--bd:var(--ds-sky-bd);background:var(--ds-sky-bg);color:var(--ds-sky-fg)">
+        <span id="hexel-header-icon" class="inline-flex items-center"></span>
+        <span id="hexel-header-label" class="font-mono font-semibold"></span>
+      </button>
+
+      <!-- Share Workspace Button -->
+      <button id="btn-share" type="button" onclick="toggleShareModal(true)" class="sh-btn sh-btn-outline" style="height:2.1rem;padding:0 0.75rem;font-size:0.78rem;gap:0.4rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        <span>Share</span>
+        <span id="hdr-collab-count" class="font-mono text-[11px] font-semibold px-1.5 py-0.5" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg)">3</span>
+      </button>
+
+      <!-- Notifications Bell -->
+      <div class="relative">
+        <button id="btn-notif" type="button" onclick="toggleMenu('notif-pop')" aria-label="Notifications" class="sh-btn sh-btn-outline" style="height:2.1rem;width:2.25rem;padding:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <span id="notif-badge" class="pointer-events-none absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-[10px] font-mono font-bold flex items-center justify-center text-white z-20" style="background:#F87A0B;clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);">2</span>
+
+        <div id="notif-pop" class="hidden absolute right-0 mt-2 w-[23rem] max-w-[92vw] sh-popover z-50 overflow-hidden shadow-sm">
+          <div class="px-3.5 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Notifications (<span id="notif-count-txt">2</span>)</span>
+            <button type="button" onclick="markAllRead()" class="text-xs font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Mark all read</button>
+          </div>
+          <div class="p-2.5 space-y-2 max-h-80 overflow-y-auto" style="background:var(--ds-canvas)">
+            <div class="notif-item sh-notice sh-notice-warn" style="padding:0.7rem 0.8rem;">
+              <div class="flex items-start gap-2.5">
+                <span class="sh-notice-icon" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg></span>
+                <div>
+                  <div class="text-xs font-semibold">SAP Private Network Approval Pending</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--ds-ink-muted)">Awaiting Customer NetOps sign-off in Step 3.</div>
+                  <div class="text-[10px] font-mono mt-1" style="color:var(--ds-ink-faint)">12m ago · Prerequisites</div>
+                </div>
+              </div>
+            </div>
+            <div class="notif-item sh-notice sh-notice-ok" style="padding:0.7rem 0.8rem;">
+              <div class="flex items-start gap-2.5">
+                <span class="sh-notice-icon" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div>
+                  <div class="text-xs font-semibold">Hexel Translation Updated</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--ds-ink-muted)">Mapped workflow + 15k/mo volume to Singapore Bedrock tier.</div>
+                  <div class="text-[10px] font-mono mt-1" style="color:var(--ds-ink-faint)">Just now · 1CloudHub Staff</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hexagonal Avatar Menu -->
+      <div class="relative">
+        <button id="btn-avatar" type="button" onclick="toggleMenu('avatar-pop')" aria-label="User profile and settings" class="sh-btn sh-btn-outline pl-1.5 pr-2.5" style="height:2.1rem;gap:0.45rem;">
+          <span class="hex-avatar" style="width:24px;height:22px;font-size:0.65rem;">PR</span>
+          <span class="hidden sm:inline text-xs font-semibold">Phani R.</span>
+          <span class="text-[10px]" style="color:var(--ds-ink-faint)">▾</span>
+        </button>
+
+        <div id="avatar-pop" class="hidden absolute right-0 mt-2 w-72 sh-popover z-50 overflow-hidden shadow-sm">
+          <div class="p-3.5 sh-divider flex items-center gap-3" style="background:var(--ds-subtle)">
+            <span class="hex-avatar">PR</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold truncate">Phani R.</div>
+              <div class="text-xs truncate" style="color:var(--ds-ink-muted)">Solutions Architect · 1CloudHub Staff</div>
+            </div>
+          </div>
+          <div class="p-3.5 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Dark Mode</span>
+              <button id="sw-theme" type="button" role="switch" aria-checked="false" class="sh-switch" onclick="toggleThemeSwitch(this)"><span class="sh-switch-thumb"></span></button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Offline Local Mode</span>
+              <button id="sw-offline" type="button" role="switch" aria-checked="false" class="sh-switch" onclick="toggleOfflineMode(this)"><span class="sh-switch-thumb"></span></button>
+            </div>
+            <div class="pt-2.5 space-y-1" style="border-top:1px solid var(--ds-hairline)">
+              <button type="button" onclick="toggleMenu(null);toggleStaffDrawer(true)" class="sb-item" style="padding:0.38rem 0.55rem;">
+                <span>Hexel Technical Translation</span><span class="kbd-cap">t</span>
+              </button>
+              <button type="button" onclick="toggleMenu(null);toggleKbModal(true)" class="sb-item" style="padding:0.38rem 0.55rem;">
+                <span>Keyboard Shortcuts</span><span class="kbd-cap">?</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE SHELL: SIDEBAR + FOCUSED SINGLE-COLUMN DISCOVERY CANVAS     -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex min-h-0">
+
+    <aside id="app-sidebar" aria-label="Workspace navigation" class="shrink-0 flex flex-col justify-between" style="background:var(--ds-surface);border-right:1px solid var(--ds-hairline)">
+      <div class="p-3 space-y-1">
+        <div class="sb-hide px-2.5 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider" style="color:var(--ds-ink-faint)">Workspace</div>
+
+        <button type="button" class="sb-item ws-nav active" data-ws="setup" onclick="setWorkspaceView('setup', this)" title="Discovery & Blueprint">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span class="sb-hide truncate">Discovery &amp; Blueprint</span>
+          </span>
+        </button>
+
+        <button type="button" class="sb-item ws-nav" data-ws="health" onclick="setWorkspaceView('health', this)" title="Environment health">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="sb-hide truncate">Environment health</span>
+          </span>
+          <span class="sb-hide font-mono text-xs font-semibold" style="color:var(--ds-mint-fg)">OK</span>
+        </button>
+
+        <button type="button" class="sb-item ws-nav" data-ws="history" onclick="setWorkspaceView('history', this)" title="Sign-off history">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="sb-hide truncate">Sign-off history</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="p-3.5 sb-hide" style="border-top:1px solid var(--ds-hairline)">
+        <div class="text-[11px] font-medium" style="color:var(--ds-ink-muted)">Singapore (ap-southeast-1)</div>
+        <div class="text-[11px] mt-0.5" style="color:var(--ds-ink-faint)">Runs in your AWS account</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <main class="flex-1 px-6 py-6 max-w-3xl mx-auto w-full space-y-6">
+
+        <!-- WORKSPACE VIEW 1: PRESALES DISCOVERY & BLUEPRINT -->
+        <div id="ws-setup" class="space-y-6">
+
+          <!-- HORIZONTAL 4-STEP HEXEL STEPPER -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="stepper-meta" class="font-semibold" style="color:var(--ds-ink-muted)">Step 1 of 4 · Discovery</span>
+              <span id="stepper-progress-txt" class="font-mono font-semibold" style="color:var(--ds-mint-fg)">4 of 4 sections complete</span>
+            </div>
+
+            <ol id="h-stepper" class="grid grid-cols-4 gap-2" aria-label="Blueprint steps">
+              <li class="hs-item cursor-pointer space-y-1.5" data-step="0" onclick="goStep(0)">
+                <div class="flex items-center gap-1.5">
+                  <span class="hs-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">1</span>
+                  <span class="hs-line h-[2px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Discovery</div>
+              </li>
+              <li class="hs-item cursor-pointer space-y-1.5" data-step="1" onclick="goStep(1)">
+                <div class="flex items-center gap-1.5">
+                  <span class="hs-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">2</span>
+                  <span class="hs-line h-[2px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Cloud readiness</div>
+              </li>
+              <li class="hs-item cursor-pointer space-y-1.5" data-step="2" onclick="goStep(2)">
+                <div class="flex items-center gap-1.5">
+                  <span class="hs-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">3</span>
+                  <span class="hs-line h-[2px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Prerequisites <span id="step-open-ct" class="font-mono text-[11px]" style="color:var(--ds-orange-fg)">(2)</span></div>
+              </li>
+              <li class="hs-item cursor-pointer space-y-1.5" data-step="3" onclick="goStep(3)">
+                <div class="flex items-center gap-1.5">
+                  <span class="hs-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">4</span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Estimate &amp; Sign-Off</div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- STEP 1: NATURAL PRESALES DISCOVERY (Plain-English Enquiry)    -->
+          <!-- ============================================================= -->
+          <section id="pane-0" class="step-pane space-y-5">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Tell us about your workflow</h1>
+              <p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Describe how your team works today, the systems involved, your volume, and your security requirements. Our team translates this into the AWS architecture behind the scenes.</p>
+            </div>
+
+            <!-- 1. Workflow in Plain English -->
+            <div class="sh-card p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="txt-workflow" class="text-sm font-bold">1. How does this workflow operate today?</label>
+                <span id="q1-ok" class="text-xs font-mono" style="color:var(--ds-mint-fg)">✓ Captured</span>
+              </div>
+              <textarea id="txt-workflow" rows="3" oninput="runSystem1Intent(true)" class="sh-textarea" placeholder="Start typing… e.g. '15,000 vendor PDF invoices from email into SAP S/4HANA in English and Thai under MAS TRM'"></textarea>
+
+              <!-- Live System-1 Action Autocomplete Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span style="color:var(--ds-ink-faint)">Try:</span>
+                  <button type="button" onclick="loadExample('ap')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Vendor Invoices → SAP</button>
+                  <button type="button" onclick="loadExample('sop')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Policy &amp; SOP Q&amp;A</button>
+                  <button type="button" onclick="loadExample('bi')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Databricks Reporting</button>
+                  <button type="button" onclick="loadExample('clear')" class="sh-btn sh-btn-ghost" style="height:1.55rem;padding:0 0.45rem;font-size:0.72rem;">Clear</button>
+                </div>
+                <span id="s1-latency" class="font-mono text-[11px]" style="color:var(--ds-sky-fg)">Hexel System-1 · 18ms</span>
+              </div>
+
+              <!-- Dynamic Action Card Pills (Add / Jump to surfaced cards) -->
+              <div class="pt-3 flex flex-wrap items-center gap-2 text-xs" style="border-top:1px solid var(--ds-hairline)">
+                <span class="font-semibold" style="color:var(--ds-ink-muted)">Active cards:</span>
+                <button type="button" id="pill-systems" onclick="toggleCardManual('card-systems')" class="sh-chip on" style="padding:0.14rem 0.55rem;font-size:0.73rem;">Systems <span id="sc-systems" class="font-mono text-[10px]">98%</span></button>
+                <button type="button" id="pill-capacity" onclick="toggleCardManual('card-capacity')" class="sh-chip on" style="padding:0.14rem 0.55rem;font-size:0.73rem;">Volume &amp; Languages <span id="sc-capacity" class="font-mono text-[10px]">96%</span></button>
+                <button type="button" id="pill-infosec" onclick="toggleCardManual('card-infosec')" class="sh-chip on" style="padding:0.14rem 0.55rem;font-size:0.73rem;">InfoSec &amp; Residency <span id="sc-infosec" class="font-mono text-[10px]">94%</span></button>
+                <button type="button" id="pill-samples" onclick="toggleCardManual('card-samples')" class="sh-chip on" style="padding:0.14rem 0.55rem;font-size:0.73rem;">Sample records <span class="font-mono text-[10px]">2</span></button>
+                <button type="button" id="pill-groundtruth" onclick="toggleCardManual('card-groundtruth')" class="sh-chip on" style="padding:0.14rem 0.55rem;font-size:0.73rem;">Ground-truth Q&amp;A <span class="font-mono text-[10px]">2</span></button>
+              </div>
+            </div>
+
+            <!-- DYNAMIC ACTION CARD 2: Upstream & Downstream Systems -->
+            <div id="card-systems" class="sh-card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">Systems in this workflow</h2>
+                <div class="flex items-center gap-2">
+                  <span id="badge-systems" class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip"></span>Auto-filled · 98%</span>
+                  <span id="q2-ok" class="text-xs font-mono" style="color:var(--ds-mint-fg)">✓ 3 selected</span>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Where does the input come from? (Upstream)</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="up-chip sh-chip on" data-val="Email / Inbox" onclick="toggleChip(this)">Email / Shared Inbox</button>
+                  <button type="button" class="up-chip sh-chip on" data-val="SharePoint / Drive" onclick="toggleChip(this)">SharePoint / Shared Drive</button>
+                  <button type="button" class="up-chip sh-chip" data-val="Databricks Lakehouse" onclick="toggleChip(this)">Databricks / Data Warehouse</button>
+                  <button type="button" class="up-chip sh-chip" data-val="Customer Website" onclick="toggleChip(this)">Customer Website / Portal</button>
+                  <div class="inline-flex items-center gap-1"><input id="inp-up-other" type="text" placeholder="+ Add system…" class="sh-input" style="height:1.95rem;width:8.5rem;font-size:0.74rem;padding:0 0.5rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomChip('inp-up-other','up-chip');}" /><button type="button" onclick="addCustomChip('inp-up-other','up-chip')" class="sh-btn sh-btn-outline" style="height:1.95rem;padding:0 0.5rem;font-size:0.72rem;">Add</button></div>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                <div class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Where do the results go? (Downstream)</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="dn-chip sh-chip on" data-val="SAP S/4HANA" onclick="toggleChip(this)">SAP S/4HANA</button>
+                  <button type="button" class="dn-chip sh-chip" data-val="SAP ECC / B1" onclick="toggleChip(this)">SAP ECC / Business One</button>
+                  <button type="button" class="dn-chip sh-chip" data-val="ServiceNow / Jira" onclick="toggleChip(this)">ServiceNow / Ticketing</button>
+                  <button type="button" class="dn-chip sh-chip" data-val="Staff Portal / Chat" onclick="toggleChip(this)">Internal Staff Assistant</button>
+                  <button type="button" class="dn-chip sh-chip" data-val="Excel / Email Report" onclick="toggleChip(this)">Excel / Summary Report</button>
+                  <div class="inline-flex items-center gap-1"><input id="inp-dn-other" type="text" placeholder="+ Add system…" class="sh-input" style="height:1.95rem;width:8.5rem;font-size:0.74rem;padding:0 0.5rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomChip('inp-dn-other','dn-chip');}" /><button type="button" onclick="addCustomChip('inp-dn-other','dn-chip')" class="sh-btn sh-btn-outline" style="height:1.95rem;padding:0 0.5rem;font-size:0.72rem;">Add</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DYNAMIC ACTION CARD 3: Capacity, Languages & Oversight -->
+            <div id="card-capacity" class="sh-card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">Expected volume, languages, and oversight</h2>
+                <span id="badge-capacity" class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip"></span>Auto-filled · 96%</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="sel-vol" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Monthly Volume</label>
+                  <select id="sel-vol" class="sh-select text-xs" onchange="recompute()">
+                    <option value="light">Light — under 5,000 items / month</option>
+                    <option value="medium" selected>Medium — 5,000 to 25,000 items / month</option>
+                    <option value="high">High — 25,000 to 100,000 items / month</option>
+                    <option value="enterprise">Enterprise — over 100,000 items / month</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="sel-speed" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Expected Turnaround</label>
+                  <select id="sel-speed" class="sh-select text-xs" onchange="recompute()">
+                    <option value="realtime">Instant — while staff is on a call</option>
+                    <option value="near" selected>Fast — within a minute of arrival</option>
+                    <option value="batch">Scheduled — ready before morning cut-off</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                <div class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Working Languages</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="lang-chip sh-chip on" data-val="EN" onclick="toggleChip(this)">English</button>
+                  <button type="button" class="lang-chip sh-chip on" data-val="TH" onclick="toggleChip(this)">Thai</button>
+                  <button type="button" class="lang-chip sh-chip on" data-val="ID" onclick="toggleChip(this)">Bahasa Indonesia</button>
+                  <button type="button" class="lang-chip sh-chip" data-val="MS" onclick="toggleChip(this)">Bahasa Melayu</button>
+                  <button type="button" class="lang-chip sh-chip" data-val="VI" onclick="toggleChip(this)">Vietnamese</button>
+                  <div class="inline-flex items-center gap-1">
+                    <input id="inp-custom-lang" type="text" placeholder="+ Add language…" class="sh-input" style="height:1.9rem;width:8.5rem;font-size:0.74rem;padding:0 0.5rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomLang();}" />
+                    <button type="button" onclick="addCustomLang()" class="sh-btn sh-btn-outline" style="height:1.9rem;padding:0 0.5rem;font-size:0.72rem;">Add</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                <div class="space-y-1.5">
+                  <label for="sel-budget-band" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Overall Monthly Budget Comfort</label>
+                  <select id="sel-budget-band" class="sh-select text-xs" onchange="recompute()">
+                    <option value="under_1k">Under $1,000 / month</option>
+                    <option value="1k_3k" selected>$1,000 – $3,000 / month</option>
+                    <option value="3k_10k">$3,000 – $10,000 / month</option>
+                    <option value="tbd">Flexible / To be scoped</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="sel-impact" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Business Impact if an Answer Is Wrong</label>
+                  <select id="sel-impact" class="sh-select text-xs" onchange="recompute()">
+                    <option value="low">Low — minor internal rework</option>
+                    <option value="medium">Medium — customer or staff friction</option>
+                    <option value="high" selected>High — financial posting or regulatory penalty</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                <label for="sel-oversight" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">How should human approval work?</label>
+                <select id="sel-oversight" class="sh-select text-xs" onchange="recompute()">
+                  <option value="exception" selected>Auto-process high-confidence items; route exceptions to staff</option>
+                  <option value="all">Require human sign-off on every item before writing</option>
+                  <option value="readonly">Read-only answers and drafts (never writes to downstream systems)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- DYNAMIC ACTION CARD 4: InfoSec, Privacy & Regulatory Requirements -->
+            <div id="card-infosec" class="sh-card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">InfoSec, privacy, and regulatory requirements</h2>
+                <div class="flex items-center gap-2">
+                  <span id="badge-infosec" class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip"></span>Auto-filled · 94%</span>
+                  <span id="reg-badge" class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>MAS TRM</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5 sm:col-span-2">
+                  <div class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Regulatory &amp; Compliance Frameworks (Select all that apply)</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" class="reg-chip sh-chip on" data-val="MAS TRM" onclick="toggleChip(this)">MAS TRM (SG)</button>
+                    <button type="button" class="reg-chip sh-chip on" data-val="PDPA" onclick="toggleChip(this)">PDPA</button>
+                    <button type="button" class="reg-chip sh-chip" data-val="BNM RMiT" onclick="toggleChip(this)">BNM RMiT (MY)</button>
+                    <button type="button" class="reg-chip sh-chip" data-val="ISO 27001" onclick="toggleChip(this)">ISO 27001</button>
+                    <div class="inline-flex items-center gap-1"><input id="inp-reg-other" type="text" placeholder="+ Add framework…" class="sh-input" style="height:1.95rem;width:9.5rem;font-size:0.74rem;padding:0 0.5rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomChip('inp-reg-other','reg-chip');}" /><button type="button" onclick="addCustomChip('inp-reg-other','reg-chip')" class="sh-btn sh-btn-outline" style="height:1.95rem;padding:0 0.5rem;font-size:0.72rem;">Add</button></div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="sel-residency" class="text-xs font-semibold block" style="color:var(--ds-ink-muted)">Data Residency Requirement</label>
+                  <select id="sel-residency" class="sh-select text-xs" onchange="recompute()">
+                    <option value="strict_sg" selected>Must stay strictly inside Singapore</option>
+                    <option value="apac">Within APAC region</option>
+                    <option value="flexible">No geographic restriction</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <div class="text-sm font-medium">Data contains customer PII or financial records</div>
+                    <div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Enables automatic PII redaction and audit logging across all documents.</div>
+                  </div>
+                  <button id="sw-pii" type="button" role="switch" aria-checked="true" class="sh-switch" onclick="toggleSwitch(this)"><span class="sh-switch-thumb"></span></button>
+                </div>
+                <div class="flex items-center justify-between gap-4 pt-3" style="border-top:1px solid var(--ds-hairline)">
+                  <div>
+                    <div class="text-sm font-medium">No public internet egress allowed</div>
+                    <div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">All AI and ERP traffic must stay on private network links inside your VPC.</div>
+                  </div>
+                  <button id="sw-private" type="button" role="switch" aria-checked="true" class="sh-switch" onclick="toggleSwitch(this)"><span class="sh-switch-thumb"></span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- DEDICATED SECTION: Sample records upload -->
+            <div id="card-samples" class="sh-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold">Sample records</h2>
+                  <p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Upload representative redacted files so we can map your real formats and edge cases.</p>
+                </div>
+                <span id="sample-ct-badge" class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>2 files staged</span>
+              </div>
+
+              <div class="sh-subtle p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="text-xs font-semibold">Drop or choose 5–20 redacted sample files</div>
+                  <div class="text-[11px]" style="color:var(--ds-ink-muted)">Supports PDF, Excel, CSV, Word, or exported email threads</div>
+                </div>
+                <label class="sh-btn sh-btn-outline cursor-pointer" style="height:2rem;font-size:0.75rem;">
+                  Upload samples
+                  <input type="file" multiple class="hidden" onchange="addSampleFiles(this.files)" />
+                </label>
+              </div>
+
+              <div id="sample-file-list" class="divide-y text-xs" style="border-top:1px solid var(--ds-hairline);border-color:var(--ds-hairline)">
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0"><span class="font-mono font-semibold truncate">acme_inv_sg_01.pdf</span><span class="sh-chip" style="padding:0.05rem 0.4rem;font-size:0.68rem;">EN · PDF</span></div>
+                  <button type="button" onclick="this.parentElement.remove();updateSampleCount()" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.7rem;">✕</button>
+                </div>
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0"><span class="font-mono font-semibold truncate">siam_vendor_th_04.pdf</span><span class="sh-chip" style="padding:0.05rem 0.4rem;font-size:0.68rem;">TH · PDF</span></div>
+                  <button type="button" onclick="this.parentElement.remove();updateSampleCount()" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.7rem;">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- DEDICATED SECTION: Ground-truth Q&A for evaluations -->
+            <div id="card-groundtruth" class="sh-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold">Ground-truth Q&amp;A for evaluations</h2>
+                  <p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Provide example questions and expected answers. Automated evaluations are built directly against this set.</p>
+                </div>
+                <span id="gt-ct-badge" class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip"></span>2 eval pairs</span>
+              </div>
+
+              <div id="qa-rows" class="space-y-2.5">
+                <div class="qa-row grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" value="What approval is needed for invoices over SGD 10,000?" class="sh-input text-xs" placeholder="Question or scenario…" />
+                  <input type="text" value="Two-approver quorum where proposer ≠ approver (SOP-AP-4.2)" class="sh-input text-xs" placeholder="Expected answer or extracted field…" />
+                </div>
+                <div class="qa-row grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" value="What should happen if the tax code is missing in SAP?" class="sh-input text-xs" placeholder="Question or scenario…" />
+                  <input type="text" value="Hold from auto-post and route to AP reviewer with error code" class="sh-input text-xs" placeholder="Expected answer or extracted field…" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2" style="border-top:1px solid var(--ds-hairline)">
+                <span class="text-[11px]" style="color:var(--ds-ink-faint)">Recommended: at least 20 pairs per language before go-live evaluation</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="fireToast('ok','Template downloaded','Use ground_truth_template.csv to bulk upload Q&amp;A pairs.','CSV',false)" class="sh-btn sh-btn-ghost" style="height:1.9rem;padding:0 0.55rem;font-size:0.74rem;">Import CSV</button>
+                  <button type="button" onclick="addQaRow()" class="sh-btn sh-btn-outline" style="height:1.9rem;padding:0 0.65rem;font-size:0.74rem;">+ Add Q&amp;A pair</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 2: AWS ACCOUNT READINESS (Event-based branching) -->
+          <section id="pane-1" class="step-pane hidden space-y-5">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Cloud readiness</h1>
+              <p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Tell us about your AWS account setup. We only run an environment check if you already have an account ready.</p>
+            </div>
+
+            <!-- Question 1 & 2: Account Status + AWS Reselling Partner -->
+            <div class="sh-card p-5 space-y-5">
+              <div class="space-y-2.5">
+                <div class="text-sm font-bold">1. Do you already have an AWS account for this deployment?</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button type="button" id="aws-opt-existing" onclick="setAwsAccountMode('existing')" class="sh-chip on p-3.5 flex-col items-start text-left" style="padding:0.75rem 0.9rem;">
+                    <span class="text-xs font-bold" style="color:var(--ds-ink)">Yes — we have an AWS account</span>
+                    <span class="text-[11px] font-normal mt-0.5" style="color:var(--ds-ink-muted)">Run a read-only readiness check inside our account</span>
+                  </button>
+                  <button type="button" id="aws-opt-new" onclick="setAwsAccountMode('new')" class="sh-chip p-3.5 flex-col items-start text-left" style="padding:0.75rem 0.9rem;">
+                    <span class="text-xs font-bold" style="color:var(--ds-ink)">No — please create one for us</span>
+                    <span class="text-[11px] font-normal mt-0.5" style="color:var(--ds-ink-muted)">1CloudHub sets up a new dedicated AWS account</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-4" style="border-top:1px solid var(--ds-hairline)">
+                <div class="text-sm font-bold">2. Would you like 1CloudHub as your AWS Reselling Partner?</div>
+                <p class="text-xs" style="color:var(--ds-ink-muted)">Includes local-currency invoicing, AWS MAP GenAI funding assistance, and billing optimization.</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="setResellerOpt('yes', this)" class="reseller-chip sh-chip on">Yes — use 1CloudHub as AWS Reseller</button>
+                  <button type="button" onclick="setResellerOpt('no', this)" class="reseller-chip sh-chip">No — we bill directly with AWS</button>
+                  <button type="button" onclick="setResellerOpt('discuss', this)" class="reseller-chip sh-chip">Let's discuss during review</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- BRANCH A (Existing Account ONLY): Read-Only AWS Account Probe -->
+            <div id="aws-probe-card" class="sh-card overflow-hidden">
+              <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Read-Only AWS Account Check</span>
+                  <span class="text-[11px] ml-2" style="color:var(--ds-ink-faint)">No credentials leave your account</span>
+                </div>
+                <button type="button" onclick="fireToast('ok','Account Check Complete','Verified 3 of 4 AWS foundations in 1.8s.','ap-southeast-1',false)" class="sh-btn sh-btn-outline" style="height:1.95rem;font-size:0.75rem;">Re-run Check</button>
+              </div>
+              <div class="divide-y" style="border-color:var(--ds-hairline)">
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="aws-tile"><span class="w-7 h-7 flex items-center justify-center font-bold text-[10px] text-white" style="background:#01A88D">BR</span></div>
+                    <div><div class="text-sm font-semibold">AI Runtime Access (Singapore)</div><div class="text-xs" style="color:var(--ds-ink-muted)">Required foundation models active inside your region</div></div>
+                  </div>
+                  <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Ready</span>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="aws-tile"><span class="w-7 h-7 flex items-center justify-center font-bold text-[10px] text-white" style="background:#3F8624">S3</span></div>
+                    <div><div class="text-sm font-semibold">Encrypted Document Storage</div><div class="text-xs" style="color:var(--ds-ink-muted)">Customer-managed encryption key verified with rotation</div></div>
+                  </div>
+                  <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Ready</span>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="aws-tile"><span class="w-7 h-7 flex items-center justify-center font-bold text-[10px] text-white" style="background:#0070F2">SAP</span></div>
+                    <div><div class="text-sm font-semibold">Private Network Link to SAP S/4HANA</div><div class="text-xs" style="color:var(--ds-ink-muted)">Network allowlist pending Customer NetOps approval</div></div>
+                  </div>
+                  <span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip"></span>Pending</span>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="aws-tile"><span class="w-7 h-7 flex items-center justify-center font-bold text-[11px] text-white" style="background:#ED7100">λ</span></div>
+                    <div><div class="text-sm font-semibold">Deployment Permissions</div><div class="text-xs" style="color:var(--ds-ink-muted)">Least-privilege deployment boundary detected</div></div>
+                  </div>
+                  <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BRANCH B (Create New Account): No Probe Needed -->
+            <div id="aws-new-account-notice" class="hidden sh-notice sh-notice-ok">
+              <div class="flex items-start gap-3">
+                <span class="sh-notice-icon" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div class="space-y-1">
+                  <div class="text-sm font-semibold">No account check needed — 1CloudHub will provision your account</div>
+                  <p class="text-xs" style="color:var(--ds-ink-muted)">We will create a dedicated single-tenant AWS account in Singapore under your ownership with VPC, KMS encryption, and AI model access pre-configured. Added to Step 3 Prerequisites.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 3: PREREQUISITES -->
+          <section id="pane-2" class="step-pane hidden space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold tracking-tight">Resolve open prerequisites</h1>
+                <p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Clear every open item below so implementation can begin smoothly.</p>
+              </div>
+              <button type="button" id="btn-resolve-all" onclick="resolveAllBlockers()" class="sh-btn sh-btn-outline" style="height:2.1rem;font-size:0.78rem;">Mark all resolved</button>
+            </div>
+            <div class="sh-card overflow-hidden">
+              <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+                <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Needs Action (<span id="open-blk-count">2</span>)</span>
+                <span class="text-xs" style="color:var(--ds-ink-faint)">Required before deployment</span>
+              </div>
+              <div id="open-blockers-list" class="divide-y" style="border-color:var(--ds-hairline)"></div>
+            </div>
+            <div class="sh-card overflow-hidden">
+              <button type="button" onclick="document.getElementById('done-blockers-list').classList.toggle('hidden')" class="w-full px-4 py-3 flex items-center justify-between text-left cursor-pointer" style="background:var(--ds-subtle)">
+                <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-mint-fg)">Completed (<span id="done-blk-count">2</span>)</span>
+                <span class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Show / Hide ▾</span>
+              </button>
+              <div id="done-blockers-list" class="hidden divide-y" style="border-color:var(--ds-hairline)"></div>
+            </div>
+          </section>
+
+          <!-- STEP 4: ESTIMATE & SIGN-OFF -->
+          <section id="pane-3" class="step-pane hidden space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold tracking-tight">Estimated cost and sign-off</h1>
+                <p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Derived automatically from your volume, turnaround, and network security answers.</p>
+              </div>
+              <span id="pricing-freshness" class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Live AWS Pricing</span>
+            </div>
+
+            <div class="sh-card p-5 space-y-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wider" style="color:var(--ds-ink-faint)">Estimated Monthly AWS Run-Rate</div>
+                  <div id="bom-total-hero" class="text-2xl font-bold font-mono tabular-nums mt-0.5">$1,180.00 <span class="text-xs font-sans font-normal" style="color:var(--ds-ink-faint)">USD / month</span></div>
+                </div>
+                <span id="bom-vol-summary" class="font-mono text-xs" style="color:var(--ds-ink-muted)">Medium volume · Near real-time</span>
+              </div>
+              <div class="overflow-x-auto pt-2" style="border-top:1px solid var(--ds-hairline)">
+                <table class="w-full text-left text-xs border-collapse">
+                  <tbody id="bom-tbody" class="divide-y" style="border-color:var(--ds-hairline)"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="sh-notice sh-notice-ok items-center">
+              <div class="flex items-start gap-3">
+                <span class="sh-notice-icon" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div>
+                  <div class="text-sm font-semibold">Ready for sign-off</div>
+                  <div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Generates the deployment repository pull request and AWS Co-Sell brief.</div>
+                </div>
+              </div>
+              <button type="button" onclick="exportBundle()" class="sh-btn sh-btn-primary shrink-0">Generate sign-off pack</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- WORKSPACE VIEW 2 & 3 -->
+        <div id="ws-health" class="hidden space-y-5">
+          <div><h1 class="text-xl font-bold tracking-tight">Environment health</h1><p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Post-deployment monitoring across infrastructure, policy, accuracy, and spend.</p></div>
+          <div class="sh-card p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+            <div class="sh-subtle p-3 space-y-1"><div class="font-mono font-bold text-base" style="color:var(--ds-mint-fg)">Healthy</div><div>Infrastructure</div></div>
+            <div class="sh-subtle p-3 space-y-1"><div class="font-mono font-bold text-base" style="color:var(--ds-mint-fg)">Compliant</div><div>MAS TRM Policy</div></div>
+            <div class="sh-subtle p-3 space-y-1"><div class="font-mono font-bold text-base" style="color:var(--ds-mint-fg)">96.4%</div><div>Eval Accuracy</div></div>
+            <div class="sh-subtle p-3 space-y-1"><div class="font-mono font-bold text-base" style="color:var(--ds-mint-fg)">On Track</div><div>Monthly Spend</div></div>
+          </div>
+        </div>
+
+        <div id="ws-history" class="hidden space-y-5">
+          <div><h1 class="text-xl font-bold tracking-tight">Sign-off history</h1><p class="text-sm mt-1" style="color:var(--ds-ink-muted)">Record of approved blueprints and AWS Co-Sell briefs.</p></div>
+          <div class="sh-card divide-y text-xs" style="border-color:var(--ds-hairline)">
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div><span class="font-mono font-semibold">PR #14</span> · AP Invoice Automation Blueprint <span class="ml-2" style="color:var(--ds-ink-faint)">2 hours ago</span></div>
+              <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Approved</span>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- STICKY BOTTOM FOOTER -->
+      <footer id="setup-footer" class="sticky bottom-0 z-30 px-6 py-3" style="background:var(--ds-surface);border-top:1px solid var(--ds-hairline)">
+        <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <!-- 1CloudHub Staff Only Escape Hatch -->
+            <button type="button" onclick="toggleStaffDrawer(true)" class="sh-btn sh-btn-ghost" style="height:2rem;padding:0 0.6rem;font-size:0.78rem;">
+              <svg width="15" height="15" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.8" fill="var(--ds-sky-bg)"/><circle cx="15" cy="15" r="2.6" fill="#5ECAE8"/></svg>
+              <span>Hexel Technical View</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg)">1CH Staff</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-prev-step" type="button" onclick="goStep(Math.max(0, currentStep-1))" class="hidden sh-btn sh-btn-outline" style="height:2.2rem;">← Back</button>
+            <button id="btn-next-step" type="button" onclick="goStep(Math.min(3, currentStep+1))" class="sh-btn sh-btn-primary" style="height:2.2rem;">Continue to Cloud readiness →</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 0;
+    let currentSpecTab = 'map';
+    let offlineMode = false;
+    let awsAccountMode = 'existing';
+    let awsResellerOpt = 'yes';
+    window.setAwsAccountMode = function(mode) {
+      awsAccountMode = mode;
+      document.getElementById('aws-opt-existing').classList.toggle('on', mode === 'existing');
+      document.getElementById('aws-opt-new').classList.toggle('on', mode === 'new');
+      document.getElementById('aws-probe-card').classList.toggle('hidden', mode !== 'existing');
+      document.getElementById('aws-new-account-notice').classList.toggle('hidden', mode !== 'new');
+      const existingIdx = blockers.findIndex(b => b.id === 'DEP-00');
+      if (mode === 'new' && existingIdx === -1) {
+        blockers.unshift({ id: 'DEP-00', title: 'Provision new dedicated AWS account & landing zone (Singapore)', owner: '1CloudHub CloudOps', resolved: false });
+      } else if (mode === 'existing' && existingIdx !== -1) {
+        blockers.splice(existingIdx, 1);
+      }
+      renderBlockers();
+      recompute();
+    };
+    window.setResellerOpt = function(val, btn) {
+      awsResellerOpt = val;
+      document.querySelectorAll('.reseller-chip').forEach(b => b.classList.toggle('on', b === btn));
+      recompute();
+    };
+
+    const stepLabels = [
+      { title: 'Discovery',           next: 'Continue to Cloud readiness →' },
+      { title: 'Cloud readiness',       next: 'Continue to Prerequisites →' },
+      { title: 'Prerequisites',       next: 'Review Estimate & Sign-Off →' },
+      { title: 'Estimate & Sign-Off', next: 'Generate sign-off pack' }
+    ];
+
+    const blockers = [
+      { id: 'DEP-01', title: 'Approve private network route to SAP S/4HANA', owner: 'Customer NetOps', resolved: false },
+      { id: 'DEP-02', title: 'Store SAP integration credentials in AWS Secrets Manager', owner: 'Customer CloudOps', resolved: false },
+      { id: 'DEP-03', title: 'Confirm Singapore AI model access in AWS account', owner: 'Customer CloudOps', resolved: true },
+      { id: 'DEP-04', title: 'Prepare MAS TRM compliance rules & test dataset', owner: '1CloudHub Delivery', resolved: true }
+    ];
+
+    const examples = {
+      ap:  'Our Singapore AP team receives ~15,000 vendor PDF invoices per month in English, Thai, and Bahasa via email and SharePoint. Analysts manually re-key line items and match POs into SAP S/4HANA before posting.',
+      sop: 'Our 400 branch staff spend hours searching PDF policy manuals and MAS guidelines to answer customer compliance questions. They need a grounded assistant that cites exact policy clauses and never guesses.',
+      bi:  'Regional finance directors wait 3–4 days for analysts to write SQL against Databricks for monthly margin and vendor spend questions. They want natural-language queries with verifiable SQL and charts.'
+    };
+
+    const hexelIcons = {
+      ready:   '<svg width="18" height="18" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.6" fill="var(--ds-sky-bg)"/><circle cx="15" cy="15" r="2.6" fill="#5ECAE8"/></svg>',
+      offline: '<svg width="18" height="18" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink-faint)" stroke-width="1.5" stroke-dasharray="3 2.5"/><circle cx="15" cy="15" r="2" stroke="var(--ds-ink-faint)" stroke-width="1.3" fill="none"/><path d="M10.5 19.5L19.5 10.5" stroke="var(--ds-rose-fg)" stroke-width="1.7" stroke-linecap="round"/></svg>'
+    };
+
+    const manualCards = new Set();
+    window.toggleCardManual = function(cardId) {
+      const el = document.getElementById(cardId);
+      const show = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !show);
+      if (show) manualCards.add(cardId); else manualCards.delete(cardId);
+      const key = cardId.replace('card-', '');
+      document.getElementById('pill-' + key).classList.toggle('on', show);
+    };
+
+    window.runSystem1Intent = function(autoFill) {
+      const t = (document.getElementById('txt-workflow').value || '').toLowerCase();
+      const hasSys  = /sap|email|sharepoint|databricks|portal|excel|servicenow|jira|website/.test(t);
+      const hasCap  = /\d|month|thai|bahasa|english|viet|malay|staff|fast|batch|real|volume|invoice|sql|policy/.test(t);
+      const hasSec  = /singapore|mas|bnm|pdpa|pii|private|compliance|guideline|bank|security|residency/.test(t);
+
+      const showSys = hasSys || manualCards.has('card-systems');
+      const showCap = hasCap || manualCards.has('card-capacity');
+      const showSec = hasSec || manualCards.has('card-infosec');
+
+      document.getElementById('card-systems').classList.toggle('hidden', !showSys);
+      document.getElementById('card-capacity').classList.toggle('hidden', !showCap);
+      document.getElementById('card-infosec').classList.toggle('hidden', !showSec);
+
+      document.getElementById('pill-systems').classList.toggle('on', showSys);
+      document.getElementById('pill-capacity').classList.toggle('on', showCap);
+      document.getElementById('pill-infosec').classList.toggle('on', showSec);
+
+      document.getElementById('sc-systems').textContent  = hasSys ? '98%' : '+';
+      document.getElementById('sc-capacity').textContent = hasCap ? '96%' : '+';
+      document.getElementById('sc-infosec').textContent  = hasSec ? '94%' : '+';
+      document.getElementById('s1-latency').textContent  = t.trim() ? 'Hexel System-1 · 16ms' : 'Hexel System-1 · waiting';
+
+      if (autoFill && t.trim().length > 8) {
+        document.querySelectorAll('.up-chip').forEach(c => {
+          const v = c.dataset.val;
+          const on = (v.includes('Email') && /email|inbox/.test(t)) ||
+                     (v.includes('SharePoint') && /sharepoint|drive|pdf|manual/.test(t)) ||
+                     (v.includes('Databricks') && /databricks|sql|warehouse/.test(t)) ||
+                     (v.includes('Website') && /website|portal/.test(t));
+          c.classList.toggle('on', on);
+        });
+        document.querySelectorAll('.dn-chip').forEach(c => {
+          const v = c.dataset.val;
+          const on = (v === 'SAP S/4HANA' && /s\/4|sap/.test(t)) ||
+                     (v === 'Staff Portal / Chat' && /staff|branch|assistant|q&a|policy/.test(t)) ||
+                     (v === 'Excel / Email Report' && /sql|report|chart|margin/.test(t));
+          c.classList.toggle('on', on);
+        });
+        if (/read|q&a|policy|sql|chart/.test(t) && !/sap|post/.test(t)) {
+          document.getElementById('sel-oversight').value = 'readonly';
+        } else {
+          document.getElementById('sel-oversight').value = 'exception';
+        }
+      }
+      recompute();
+    };
+
+    window.addCustomChip = function(inputId, cls) {
+      const inp = document.getElementById(inputId);
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = cls + ' sh-chip on';
+      btn.dataset.val = val;
+      btn.textContent = val;
+      btn.onclick = function() { toggleChip(this); };
+      inp.parentElement.before(btn);
+      inp.value = '';
+      recompute();
+    };
+    window.addCustomLang = function() {
+      const inp = document.getElementById('inp-custom-lang');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lang-chip sh-chip on';
+      btn.dataset.val = val;
+      btn.textContent = val;
+      btn.onclick = function() { toggleChip(this); };
+      inp.parentElement.before(btn);
+      inp.value = '';
+      recompute();
+    };
+    window.updateSampleCount = function() {
+      const n = document.querySelectorAll('#sample-file-list > div').length;
+      document.getElementById('sample-ct-badge').innerHTML = `<span class="hex-pip"></span>${n} file${n===1?'':'s'} staged`;
+      document.querySelector('#pill-samples span').textContent = String(n);
+    };
+    window.addSampleFiles = function(files) {
+      const list = document.getElementById('sample-file-list');
+      Array.from(files).forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'py-2 flex items-center justify-between gap-2';
+        row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="font-mono font-semibold truncate">${f.name}</span><span class="sh-chip" style="padding:0.05rem 0.4rem;font-size:0.68rem;">Uploaded</span></div><button type="button" onclick="this.parentElement.remove();updateSampleCount()" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.7rem;">✕</button>`;
+        list.appendChild(row);
+      });
+      updateSampleCount();
+    };
+    window.addQaRow = function() {
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      row.innerHTML = '<input type="text" class="sh-input text-xs" placeholder="Customer question or edge case…" /><input type="text" class="sh-input text-xs" placeholder="Expected answer or extracted result…" />';
+      row.classList.add('qa-row');
+      document.getElementById('qa-rows').appendChild(row);
+      const n = document.querySelectorAll('#qa-rows .qa-row').length;
+      document.getElementById('gt-ct-badge').innerHTML = `<span class="hex-pip"></span>${n} eval pairs`;
+      document.querySelector('#pill-groundtruth span').textContent = String(n);
+    };
+
+    window.loadExample = function(key) {
+      manualCards.clear();
+      document.getElementById('txt-workflow').value = key === 'clear' ? '' : examples[key];
+      runSystem1Intent(true);
+    };
+    window.toggleSidebar = function() { document.getElementById('app-sidebar').classList.toggle('collapsed'); };
+    window.toggleStaffDrawer = function(show) { document.getElementById('staff-drawer-backdrop').classList.toggle('hidden', !show); };
+    window.toggleKbModal = function(show) { document.getElementById('kb-modal').classList.toggle('hidden', !show); };
+
+    window.toggleMenu = function(id) {
+      ['notif-pop', 'avatar-pop'].forEach(pid => {
+        const el = document.getElementById(pid);
+        const show = id && pid === id && el.classList.contains('hidden');
+        el.classList.toggle('hidden', !show);
+      });
+    };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#btn-notif') && !e.target.closest('#notif-pop') &&
+          !e.target.closest('#btn-avatar') && !e.target.closest('#avatar-pop')) toggleMenu(null);
+    });
+
+    window.setWorkspaceView = function(view, btn) {
+      ['setup', 'health', 'history'].forEach(v => document.getElementById('ws-' + v).classList.toggle('hidden', v !== view));
+      document.getElementById('setup-footer').classList.toggle('hidden', view !== 'setup');
+      document.querySelectorAll('.ws-nav').forEach(b => b.classList.toggle('active', b === btn));
+    };
+
+    window.markAllRead = function() {
+      document.getElementById('notif-badge').classList.add('hidden');
+      document.getElementById('notif-count-txt').textContent = '0';
+      document.querySelectorAll('.notif-item').forEach(el => el.style.opacity = '0.6');
+      fireToast('ok', 'Notifications Cleared', 'All alerts marked as read.', 'inbox', false);
+    };
+
+    window.toggleThemeSwitch = function(btn) {
+      const dark = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(dark));
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    };
+
+    window.toggleOfflineMode = function(btn) {
+      offlineMode = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(offlineMode));
+      const pf = document.getElementById('pricing-freshness');
+      if (offlineMode) {
+        pf.innerHTML = '<span class="hex-pip"></span>Offline Snapshot';
+        pf.setAttribute('style', 'background:var(--ds-subtle);color:var(--ds-ink-muted);--bd:var(--ds-control-bd);border:1px dashed var(--ds-control-bd)');
+      } else {
+        pf.innerHTML = '<span class="hex-pip"></span>Live AWS Pricing';
+        pf.setAttribute('style', 'background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)');
+      }
+      recompute();
+    };
+
+    window.toggleChip = function(el) { el.classList.toggle('on'); recompute(); };
+    window.toggleSwitch = function(btn) {
+      btn.setAttribute('aria-checked', btn.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+      recompute();
+    };
+    window.setSpecTab = function(tab, btn) {
+      currentSpecTab = tab;
+      document.querySelectorAll('.spec-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('staff-map-view').classList.toggle('hidden', tab !== 'map');
+      document.getElementById('spec-preview').classList.toggle('hidden', tab === 'map');
+      recompute();
+    };
+
+    window.goStep = function(idx) {
+      currentStep = idx;
+      document.querySelectorAll('.step-pane').forEach((p, i) => p.classList.toggle('hidden', i !== idx));
+      document.getElementById('stepper-meta').textContent = `Step ${idx + 1} of 4 · ${stepLabels[idx].title}`;
+      document.getElementById('btn-prev-step').classList.toggle('hidden', idx === 0);
+      const nextBtn = document.getElementById('btn-next-step');
+      nextBtn.textContent = stepLabels[idx].next;
+      nextBtn.onclick = idx === 3 ? exportBundle : () => goStep(idx + 1);
+
+      document.querySelectorAll('#h-stepper .hs-item').forEach((el, i) => {
+        const hex = el.querySelector('.hs-hex');
+        const line = el.querySelector('.hs-line');
+        if (i < idx) {
+          hex.textContent = '✓'; hex.style.background = 'var(--ds-mint-bg)'; hex.style.color = 'var(--ds-mint-fg)';
+          if (line) line.style.background = 'var(--ds-mint-fg)';
+        } else if (i === idx) {
+          hex.textContent = String(i + 1); hex.style.background = 'var(--ds-primary)'; hex.style.color = 'var(--ds-primary-fg)';
+          if (line) line.style.background = 'var(--ds-hairline)';
+        } else {
+          hex.textContent = String(i + 1); hex.style.background = 'var(--ds-subtle)'; hex.style.color = 'var(--ds-ink-faint)';
+          if (line) line.style.background = 'var(--ds-hairline)';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleBlocker = function(id) { const b = blockers.find(x => x.id === id); if (b) b.resolved = !b.resolved; renderBlockers(); recompute(); };
+    window.resolveAllBlockers = function() { blockers.forEach(b => b.resolved = true); renderBlockers(); recompute(); fireToast('ok', 'All Prerequisites Cleared', 'Ready for Estimate & Sign-Off.', 'clear', false); };
+
+    function renderBlockers() {
+      const open = blockers.filter(b => !b.resolved);
+      const done = blockers.filter(b => b.resolved);
+      document.getElementById('open-blk-count').textContent = String(open.length);
+      document.getElementById('done-blk-count').textContent = String(done.length);
+      document.getElementById('step-open-ct').textContent = open.length ? `(${open.length})` : '';
+      document.getElementById('btn-resolve-all').classList.toggle('hidden', open.length === 0);
+
+      document.getElementById('open-blockers-list').innerHTML = open.length
+        ? open.map(b => `
+          <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-sm font-semibold">${b.title}</div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono" style="color:var(--ds-ink-faint)">${b.id}</span>
+                <span class="sh-chip" style="padding:0.08rem 0.45rem;font-size:0.7rem;">Owner: ${b.owner}</span>
+              </div>
+            </div>
+            <button type="button" onclick="toggleBlocker('${b.id}')" class="sh-btn sh-btn-outline" style="height:2rem;font-size:0.76rem;">Mark Resolved</button>
+          </div>`).join('')
+        : '<div class="p-5 text-sm font-medium" style="color:var(--ds-mint-fg)">✓ All prerequisites resolved.</div>';
+
+      document.getElementById('done-blockers-list').innerHTML = done.map(b => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+          <div><span class="font-mono font-semibold mr-2" style="color:var(--ds-mint-fg)">✓ ${b.id}</span><span style="color:var(--ds-ink-muted)">${b.title}</span></div>
+          <button type="button" onclick="toggleBlocker('${b.id}')" class="sh-btn sh-btn-ghost" style="height:1.75rem;padding:0 0.5rem;font-size:0.72rem;">Reopen</button>
+        </div>`).join('');
+    }
+
+    function recompute() {
+      const wfText   = (document.getElementById('txt-workflow').value || '').toLowerCase();
+      const upstream = Array.from(document.querySelectorAll('.up-chip.on')).map(c => c.dataset.val);
+      const down     = Array.from(document.querySelectorAll('.dn-chip.on')).map(c => c.dataset.val);
+      const langs    = Array.from(document.querySelectorAll('.lang-chip.on')).map(c => c.dataset.val);
+      const vol      = document.getElementById('sel-vol').value;
+      const speed    = document.getElementById('sel-speed').value;
+      const oversight= document.getElementById('sel-oversight').value;
+      const regs     = Array.from(document.querySelectorAll('.reg-chip.on')).map(c => c.dataset.val);
+      const reg      = regs.join(', ') || 'Standard';
+      const residency= document.getElementById('sel-residency').value;
+      const pii      = document.getElementById('sw-pii').getAttribute('aria-checked') === 'true';
+      const privNet  = document.getElementById('sw-private').getAttribute('aria-checked') === 'true';
+
+      // Hexel AI Behind-the-Scenes Translation (Presales -> Technical)
+      const recipes = [];
+      if (wfText.includes('invoice') || wfText.includes('pdf') || down.some(d => d.includes('SAP'))) recipes.push('doc-ai-erp');
+      if (wfText.includes('policy') || wfText.includes('sop') || down.includes('Staff Portal / Chat')) recipes.push('enterprise-rag');
+      if (wfText.includes('sql') || upstream.includes('Databricks Lakehouse')) recipes.push('data-chat-databricks');
+      if (recipes.length === 0) recipes.push('enterprise-rag');
+
+      const derivedModel = (speed === 'batch' && vol === 'enterprise')
+        ? 'apac.amazon.nova-pro-v1:0'
+        : 'apac.anthropic.claude-sonnet-4-5-v1:0';
+      const volCost = { light: 320, medium: 840, high: 2150, enterprise: 4600 }[vol];
+      const netCost = privNet ? 280 : 120;
+      const totalEst = volCost + netCost + down.length * 60;
+
+      document.getElementById('q1-ok').textContent = wfText.trim().length > 15 ? '✓ Captured' : 'Add description';
+      document.getElementById('q2-ok').textContent = `✓ ${upstream.length + down.length} selected`;
+      document.getElementById('reg-badge').innerHTML = `<span class="hex-pip"></span>${regs.slice(0,2).join(' · ') || 'Custom'}`;
+
+      const hIcon = document.getElementById('hexel-header-icon');
+      const hLbl  = document.getElementById('hexel-header-label');
+      if (offlineMode) { hIcon.innerHTML = hexelIcons.offline; hLbl.textContent = 'Hexel · Offline'; }
+      else { hIcon.innerHTML = hexelIcons.ready; hLbl.textContent = `Hexel · ${recipes.join(' + ')}`; }
+
+      // Populate 1CloudHub-Staff-Only Translation Map
+      const mappings = [
+        { from: 'Plain-English Workflow + Systems', to: `Recipes: ${recipes.join(', ')}`, why: `Derived from "${upstream.join(', ') || 'input'}" → "${down.join(', ') || 'output'}"` },
+        { from: `Volume (${vol}) · Speed (${speed}) · ${langs.join('/')}`, to: `Model: ${derivedModel}`, why: 'Auto-selected Singapore Bedrock inference profile + ASEAN multilingual accuracy prior.' },
+        { from: `Oversight: ${oversight}`, to: oversight === 'exception' ? 'HITL Queue (< 0.95 conf)' : (oversight === 'all' ? 'Mandatory HITL Gate' : 'Read-only Tool Policy'), why: 'Controls Step Functions approval gate and write idempotency.' },
+        { from: `${reg.toUpperCase()} · ${residency} · Private=${privNet}`, to: `hardened: ${privNet}, pii_redaction: ${pii}`, why: 'Enforces AWS PrivateLink endpoints, Bedrock Guardrails, and customer KMS CMK.' }
+      ];
+      document.getElementById('translation-cards').innerHTML = mappings.map(m => `
+        <div class="sh-subtle p-3 space-y-1">
+          <div class="text-[11px]" style="color:var(--ds-ink-faint)">Customer input: ${m.from}</div>
+          <div class="text-xs font-mono font-bold" style="color:var(--ds-sky-fg)">→ ${m.to}</div>
+          <div class="text-[11px]" style="color:var(--ds-ink-muted)">${m.why}</div>
+        </div>`).join('');
+
+      // Populate YAML / State JSON for 1CH Staff
+      const pre = document.getElementById('spec-preview');
+      if (currentSpecTab === 'yaml') {
+        pre.textContent = `schema: onech.requirements/1\nregion: ap-southeast-1\nderived_by: hexel-jev-v1\nrecipes:\n${recipes.map(r => '  - ' + r).join('\n')}\nbedrock:\n  primary_model: ${derivedModel}\n  derived_cap_usd: ${Math.ceil((totalEst * 1.35) / 100) * 100}\n  languages: [${langs.join(', ')}]\npolicy:\n  framework: ${reg}\n  data_residency: ${residency}\n  hardened: ${privNet}\n  pii_guardrail: ${pii}`;
+      } else if (currentSpecTab === 'state') {
+        pre.textContent = JSON.stringify({ schema: 'onech.state/1', recipes, derived_model: derivedModel, estimated_monthly_usd: totalEst, residency, hardened: privNet }, null, 2);
+      }
+
+      // Cost Estimate Step 4
+      document.getElementById('bom-total-hero').innerHTML = `$${totalEst.toLocaleString('en-US', {minimumFractionDigits:2})} <span class="text-xs font-sans font-normal" style="color:var(--ds-ink-faint)">USD / month</span>`;
+      document.getElementById('bom-vol-summary').textContent = `${vol} volume · ${speed} turnaround`;
+      document.getElementById('bom-tbody').innerHTML = `
+        <tr><td class="py-2.5 font-medium">AI Processing &amp; Extraction (Singapore)</td><td class="py-2.5" style="color:var(--ds-ink-muted)">${vol} volume · ${langs.join(', ')}</td><td class="py-2.5 font-mono tabular-nums text-right">$${volCost.toFixed(2)}</td></tr>
+        <tr><td class="py-2.5 font-medium">Private Network, Storage &amp; Security</td><td class="py-2.5" style="color:var(--ds-ink-muted)">${privNet ? 'PrivateLink VPC' : 'Standard VPC'} · ${down.length} downstream link(s)</td><td class="py-2.5 font-mono tabular-nums text-right">$${(netCost + down.length * 60).toFixed(2)}</td></tr>`;
+    }
+
+    window.copySpec = function() { navigator.clipboard?.writeText(document.getElementById('spec-preview').textContent || ''); fireToast('ok', 'Copied', 'Copied technical translation to clipboard.', '1CH Staff', false); };
+    window.exportBundle = function() { fireToast('ok', 'Sign-Off Pack Generated', 'Created deployment pull request and AWS Co-Sell brief.', 'Ready', false); };
+
+    window.fireToast = function(kind, title, msg, tag, sticky) {
+      const stack = document.getElementById('toast-stack');
+      if (stack.children.length >= 3) stack.firstChild.remove();
+      const meta = {
+        ok:   { cls: 'sh-notice-ok',   bg: 'var(--ds-mint-bg)',   fg: 'var(--ds-mint-fg)',   svg: '<path d="M20 6 9 17l-5-5"/>' },
+        warn: { cls: 'sh-notice-warn', bg: 'var(--ds-orange-bg)', fg: 'var(--ds-orange-fg)', svg: '<path d="M12 7v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>' },
+        err:  { cls: 'sh-notice-err',  bg: 'var(--ds-rose-bg)',   fg: 'var(--ds-rose-fg)',   svg: '<path d="M18 6 6 18M6 6l12 12"/>' }
+      }[kind];
+      const t = document.createElement('div');
+      t.className = `toast-enter sh-notice ${meta.cls} pointer-events-auto`;
+      t.innerHTML =
+        `<div class="flex items-start gap-2.5 min-w-0">` +
+          `<span class="sh-notice-icon" style="background:${meta.bg};color:${meta.fg}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${meta.svg}</svg></span>` +
+          `<div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="text-sm font-semibold">${title}</span>` +
+          (tag ? `<span class="sh-chip" style="padding:0.04rem 0.4rem;font-size:0.68rem;">${tag}</span>` : '') +
+          `</div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">${msg}</div></div></div>` +
+        `<button onclick="this.parentElement.remove()" aria-label="Dismiss" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.72rem;">✕</button>`;
+      stack.appendChild(t);
+      if (!sticky) setTimeout(() => t.remove(), kind === 'warn' ? 5000 : 4000);
+    };
+
+    const collaborators = [
+      { initials: 'PN', name: 'Priya Nair', email: 'priya.nair@acmebank.com.sg', org: 'ACME Bank (SG)', role: 'Owner', status: 'Active' },
+      { initials: 'PR', name: 'Phani R.', email: 'phani@1cloudhub.com', org: '1CloudHub', role: 'Collaborator', status: 'Active' },
+      { initials: 'WL', name: 'Wei Lin Tan', email: 'weilin.tan@acmebank.com.sg', org: 'ACME Bank (SG · NetOps)', role: 'Approver', status: 'Pending invite' }
+    ];
+
+    window.toggleShareModal = function(show) {
+      document.getElementById('share-modal').classList.toggle('hidden', !show);
+      if (show) { renderCollabs(); document.getElementById('invite-email').focus(); }
+    };
+
+    function renderCollabs() {
+      document.getElementById('collab-count').textContent = String(collaborators.length);
+      document.getElementById('hdr-collab-count').textContent = String(collaborators.length);
+      const list = document.getElementById('collab-list');
+      list.innerHTML = collaborators.map((c, idx) => `
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-3" style="background:var(--ds-surface)">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <span class="hex-avatar" style="width:26px;height:24px;font-size:0.65rem;">${c.initials}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold truncate">${c.name}</span>
+                ${c.status === 'Pending invite' ? `<span class="sh-badge" style="padding:0.04rem 0.42rem;font-size:0.65rem;background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)">Pending</span>` : ''}
+              </div>
+              <div class="text-[11px] truncate" style="color:var(--ds-ink-faint)">${c.email} · ${c.org}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${c.role === 'Owner'
+              ? `<span class="text-xs font-mono px-2" style="color:var(--ds-ink-muted)">Owner</span>`
+              : `<select onchange="collaborators[${idx}].role=this.value;fireToast('ok','Role updated','${c.name} is now '+this.value+'.','Access',false)" aria-label="Role for ${c.name}" class="sh-select text-xs" style="height:1.85rem;width:auto;padding:0 1.6rem 0 0.5rem;">
+                  <option ${c.role==='Collaborator'?'selected':''}>Collaborator</option>
+                  <option ${c.role==='Approver'?'selected':''}>Approver</option>
+                  <option ${c.role==='Viewer'?'selected':''}>Viewer</option>
+                </select>
+                ${c.status === 'Pending invite' ? `<button type="button" onclick="fireToast('ok','Invite resent','Resent invitation email to ${c.email}.','Email',false)" class="sh-btn sh-btn-ghost" style="height:1.85rem;padding:0 0.45rem;font-size:0.72rem;">Resend</button>` : ''}
+                <button type="button" onclick="removeCollab(${idx})" aria-label="Remove ${c.name}" class="sh-btn sh-btn-ghost" style="height:1.85rem;padding:0 0.4rem;font-size:0.72rem;color:var(--ds-rose-fg)">✕</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.removeCollab = function(idx) {
+      const removed = collaborators.splice(idx, 1)[0];
+      renderCollabs();
+      fireToast('warn', 'Access removed', `${removed.email} no longer has access to this workspace.`, 'Access', false);
+    };
+
+    window.addInviteTrigger = function() {
+      const inp = document.getElementById('invite-custom-trigger');
+      const val = inp.value.trim();
+      if (!val) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sh-chip on';
+      btn.style.cssText = 'padding:0.16rem 0.52rem;font-size:0.72rem;';
+      btn.textContent = val;
+      btn.onclick = () => btn.classList.toggle('on');
+      document.getElementById('invite-triggers').appendChild(btn);
+      inp.value = '';
+    };
+
+    window.sendWorkspaceInvite = function() {
+      const emailEl = document.getElementById('invite-email');
+      const email = emailEl.value.trim();
+      if (!email || !email.includes('@')) {
+        fireToast('err', 'Invalid work email', 'Enter a valid corporate email address (e.g. name@acmebank.com.sg).', 'Validation', false);
+        emailEl.focus();
+        return;
+      }
+      const role = document.getElementById('invite-role').value;
+      const local = email.split('@')[0];
+      const initials = local.split(/[._-]/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('') || email.slice(0, 2).toUpperCase();
+      const name = local.split(/[._-]/).filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1)).join(' ');
+      collaborators.push({ initials, name, email, org: email.endsWith('1cloudhub.com') ? '1CloudHub' : 'Invited guest', role, status: 'Pending invite' });
+      emailEl.value = '';
+      document.getElementById('invite-note').value = '';
+      renderCollabs();
+      fireToast('ok', 'Invitation email sent', `Invited ${email} as ${role}.`, 'Email', false);
+    };
+
+    window.copyShareLink = function() {
+      const mode = document.getElementById('link-access').value === 'restricted' ? 'Restricted link' : 'Org-wide link';
+      navigator.clipboard?.writeText('https://blueprint.1cloudhub.com/w/acme-bank-sg-ap-invoices');
+      fireToast('ok', 'Workspace link copied', `${mode} copied to clipboard.`, 'Share', false);
+    };
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { toggleKbModal(false); toggleMenu(null); toggleStaffDrawer(false); toggleShareModal(false); return; }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === '?') { toggleKbModal(document.getElementById('kb-modal').classList.contains('hidden')); return; }
+      if (e.key === '[') { toggleSidebar(); return; }
+      if (e.key === 't') { toggleStaffDrawer(document.getElementById('staff-drawer-backdrop').classList.contains('hidden')); return; }
+      if (e.key === 'n') { toggleMenu('notif-pop'); return; }
+      if (['1','2','3','4'].includes(e.key)) goStep(Number(e.key) - 1);
+    });
+
+    goStep(0);
+    renderBlockers();
+    renderCollabs();
+    loadExample('ap');
+  </script>
+</body>
+</html>

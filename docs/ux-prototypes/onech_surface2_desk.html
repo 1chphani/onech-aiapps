@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Desk — Operations &amp; HITL Review Console</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { font-size: 15px; scroll-behavior: smooth; }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Light Mode (WCAG 2.2 AA/AAA Verified) */
+    [data-theme="light"] {
+      --ds-canvas:      #F4F7F8;
+      --ds-surface:     #FFFFFF;
+      --ds-subtle:      #EEF2F4;
+      --ds-hairline:    #D5E2E8;
+      --ds-control-bd:  #7F949E;
+      --ds-ink:         #00303F;
+      --ds-ink-muted:   #3B5B68;
+      --ds-ink-faint:   #54707C;
+
+      --ds-primary:     #00303F;
+      --ds-primary-fg:  #FFFFFF;
+      --ds-primary-hv:  #0A4457;
+      --ds-accent:      #5ECAE8;
+
+      --ds-sky-bg:      #E4F5FA;
+      --ds-sky-fg:      #07546B;
+      --ds-sky-bd:      #A9DFF0;
+
+      --ds-orange-bg:   #FEF1E4;
+      --ds-orange-fg:   #964300;
+      --ds-orange-bd:   #F5C497;
+
+      --ds-mint-bg:     #E6F7F1;
+      --ds-mint-fg:     #135C44;
+      --ds-mint-bd:     #A8DFCD;
+
+      --ds-rose-bg:     #FDECEC;
+      --ds-rose-fg:     #942222;
+      --ds-rose-bd:     #F0BABA;
+    }
+
+    /* 1CloudHub.com Pastel Workman's Desk — Dark Mode */
+    [data-theme="dark"] {
+      --ds-canvas:      #08111D;
+      --ds-surface:     #0F1C2C;
+      --ds-subtle:      #16263A;
+      --ds-hairline:    #233850;
+      --ds-control-bd:  #5D7994;
+      --ds-ink:         #EDF4F7;
+      --ds-ink-muted:   #9EB6C4;
+      --ds-ink-faint:   #839EAE;
+
+      --ds-primary:     #5ECAE8;
+      --ds-primary-fg:  #010A14;
+      --ds-primary-hv:  #7CD6EE;
+      --ds-accent:      #5ECAE8;
+
+      --ds-sky-bg:      #102C3B;
+      --ds-sky-fg:      #8ADDF2;
+      --ds-sky-bd:      #21526B;
+
+      --ds-orange-bg:   #332011;
+      --ds-orange-fg:   #FFB26B;
+      --ds-orange-bd:   #5E381A;
+
+      --ds-mint-bg:     #112D26;
+      --ds-mint-fg:     #8AE6CA;
+      --ds-mint-bd:     #1F5246;
+
+      --ds-rose-bg:     #33171B;
+      --ds-rose-fg:     #F7A1AA;
+      --ds-rose-bd:     #5C272E;
+    }
+
+    body {
+      background-color: var(--ds-canvas);
+      color: var(--ds-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    /* Hexel Beveled Geometry Engine (Unbreakable ::after hairlines) */
+    .sh-card, .sh-subtle,
+    .sh-btn-secondary, .sh-btn-outline, .sh-btn-destructive,
+    .sh-switch, .sh-tabs, .sh-tab.active,
+    .sh-badge, .sh-chip, .kbd-cap, .sh-bevel {
+      position: relative;
+      border-radius: 0 !important;
+      border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after, .sh-popover::after,
+    .sh-btn-secondary::after, .sh-btn-outline::after, .sh-btn-destructive::after,
+    .sh-switch::after, .sh-tabs::after, .sh-tab.active::after,
+    .sh-badge::after, .sh-chip::after, .kbd-cap::after, .sh-bevel::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-popover {
+      --b: 8px; --bd: var(--ds-control-bd);
+      background-color: var(--ds-surface); border-radius: 0 !important; border: 1px solid var(--bd);
+      clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b));
+    }
+    .sh-input {
+      border-radius: 0 !important; --b: 5px; --bd: var(--ds-control-bd);
+      border: 1px solid var(--bd); background-origin: border-box;
+      background-color: var(--ds-surface); color: var(--ds-ink);
+      height: 2.3rem; padding: 0 0.75rem; font-size: 0.85rem; width: 100%;
+      background-image:
+        linear-gradient(135deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+      clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b));
+    }
+    .sh-input:focus { --bd: var(--ds-primary); outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    .sh-input-err { --bd: var(--ds-rose-fg); background-color: color-mix(in srgb, var(--ds-rose-bg) 32%, var(--ds-surface)); }
+
+    .sh-card    { --b: 8px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle  { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+    .sh-divider { border-bottom: 1px solid var(--ds-hairline); }
+
+    /* Buttons (Exact 2-corner asymmetric Primary CTA matching UI Primitives Spec) */
+    .sh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 2.3rem; padding: 0 0.95rem; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: background-color 130ms ease, transform 90ms ease; }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible, .sh-switch:focus-visible, .sh-chip:focus-visible, .sb-item:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600; padding: 0 1.1rem;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+    .sh-btn-outline     { --b: 5px; --bd: var(--ds-control-bd); background-color: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost       { background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+    .sh-btn-ghost:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+    .sh-btn-destructive { --b: 5px; --bd: var(--ds-rose-bd); background-color: var(--ds-rose-bg); color: var(--ds-rose-fg); }
+
+    /* Sidebar */
+    .sb-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.54rem 0.7rem; font-size: 0.84rem; font-weight: 500; color: var(--ds-ink-muted); background: transparent; border: 1px solid transparent; cursor: pointer; text-align: left; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); transition: background-color 120ms ease, color 120ms ease; }
+    .sb-item:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+    .sb-item.active { background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--ds-primary); }
+    aside#app-sidebar { width: 16rem; transition: width 160ms ease; }
+    aside#app-sidebar.collapsed { width: 3.75rem; }
+    aside#app-sidebar.collapsed .sb-hide { display: none; }
+    aside#app-sidebar.collapsed .sb-item { justify-content: center; padding: 0.55rem 0; }
+
+    /* Switch, Tabs, Badges, Chips, Avatar */
+    .sh-switch { --b: 5px; --bd: var(--ds-control-bd); width: 44px; height: 24px; background-color: var(--ds-subtle); cursor: pointer; flex-shrink: 0; }
+    .sh-switch[aria-checked="true"] { --bd: var(--ds-primary); background-color: var(--ds-primary); }
+    .sh-switch-thumb { width: 18px; height: 16px; background-color: var(--ds-ink-muted); position: absolute; top: 3px; left: 3px; clip-path: polygon(24% 0%, 76% 0%, 100% 50%, 76% 100%, 24% 100%, 0% 50%); transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .sh-switch[aria-checked="true"] .sh-switch-thumb { transform: translateX(18px); background-color: var(--ds-primary-fg); }
+    .sh-tabs { --b: 5px; --bd: var(--ds-hairline); display: inline-flex; padding: 3px; background-color: var(--ds-subtle); gap: 2px; }
+    .sh-tab  { padding: 0.24rem 0.65rem; font-size: 0.77rem; font-weight: 500; color: var(--ds-ink-muted); cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+    .sh-tab.active { --b: 4px; --bd: var(--ds-hairline); background-color: var(--ds-surface); color: var(--ds-ink); font-weight: 600; }
+    .sh-badge { --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.16rem 0.56rem; font-size: 0.73rem; font-weight: 600; white-space: nowrap; }
+    .sh-chip  { --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.22rem 0.62rem; font-size: 0.76rem; font-weight: 500; background-color: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer; }
+    .sh-chip:hover { --bd: var(--ds-sky-bd); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); }
+    .sh-chip.on { --bd: var(--ds-primary); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; }
+    .hex-pip  { display: inline-block; width: 7px; height: 7px; background-color: currentColor; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); flex-shrink: 0; }
+    .kbd-cap  { --b: 3px; --bd: var(--ds-control-bd); font-family: ui-monospace, monospace; background-color: var(--ds-surface); box-shadow: inset 0 -2px 0 var(--ds-hairline); color: var(--ds-ink); padding: 1px 6px; font-size: 0.72rem; font-weight: 600; }
+    .hex-avatar { width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; font-family: ui-monospace, monospace; background-color: var(--ds-primary); color: var(--ds-primary-fg); clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); flex-shrink: 0; }
+
+    /* Workman's Desk Notices */
+    .sh-notice { --b: 7px; --bd: var(--ds-hairline); position: relative; border-radius: 0 !important; border: 1px solid var(--bd); background-color: var(--ds-surface); color: var(--ds-ink); display: flex; align-items: flex-start; justify-content: space-between; gap: 0.85rem; padding: 0.8rem 0.95rem; box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary)); clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%); }
+    .sh-notice::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5; background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)); }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-err  { --rail: var(--ds-rose-fg);   --bd: var(--ds-rose-bd); }
+    .sh-notice-icon { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); margin-top: 1px; }
+
+    /* Source-Proof Grounding: Low-confidence highlighted by default; high-confidence quiet until toggled */
+    .doc-bbox { position: relative; display: inline-block; padding: 2px 5px; border: 1.5px solid transparent; transition: all 140ms ease; cursor: pointer; }
+    .doc-bbox-low {
+      background: var(--ds-orange-bg); border-color: var(--ds-orange-fg); color: var(--ds-orange-fg);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-orange-fg) 16%, transparent);
+    }
+    .doc-bbox-high { background: transparent; border-color: transparent; color: inherit; }
+    .show-high-conf .doc-bbox-high,
+    .doc-bbox-high.bbox-active {
+      background: var(--ds-mint-bg); border-color: var(--ds-mint-fg); color: var(--ds-mint-fg);
+    }
+    .bbox-tag {
+      display: none; position: absolute; top: -15px; right: -1px; font-size: 9px; line-height: 1;
+      padding: 2px 4px; font-family: ui-monospace, monospace; font-weight: 700; white-space: nowrap;
+    }
+    .doc-bbox-low .bbox-tag { display: inline-block; background: var(--ds-orange-fg); color: #FFFFFF; }
+    .show-high-conf .doc-bbox-high .bbox-tag,
+    .doc-bbox-high.bbox-active .bbox-tag { display: inline-block; background: var(--ds-mint-fg); color: #FFFFFF; }
+
+    /* Audio Waveform & Transcript Source Proof */
+    .wave-bar { width: 4px; border-radius: 1px; background: var(--ds-hairline); transition: background-color 140ms ease; }
+    .wave-bar.seg-low { background: var(--ds-orange-fg); }
+    .show-high-conf .wave-bar.seg-high { background: var(--ds-mint-fg); }
+    .tx-span { padding: 1px 4px; border-bottom: 2px solid transparent; transition: all 140ms ease; cursor: pointer; }
+    .tx-low { background: var(--ds-orange-bg); border-bottom-color: var(--ds-orange-fg); color: var(--ds-orange-fg); font-weight: 600; }
+    .tx-high { background: transparent; }
+    .show-high-conf .tx-high, .tx-high.bbox-active { background: var(--ds-mint-bg); border-bottom-color: var(--ds-mint-fg); color: var(--ds-mint-fg); font-weight: 600; }
+
+    @keyframes bboxPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(248,122,11,0); } 50% { box-shadow: 0 0 0 5px var(--ds-orange-bd); } }
+    .bbox-pulse { animation: bboxPulse 0.85s ease-in-out 2; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: toastIn 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Shortcut Help Modal -->
+  <div id="kb-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(1,10,20,0.55)" onclick="if(event.target===this) toggleKbModal(false)">
+    <div class="sh-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between sh-divider pb-2.5">
+        <span class="font-bold text-base">onech Desk · Keyboard shortcuts</span>
+        <button onclick="toggleKbModal(false)" class="sh-btn sh-btn-ghost" style="height:1.8rem;padding:0 0.5rem;">Esc ✕</button>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span>Next / previous invoice in queue</span><span><span class="kbd-cap">j</span> / <span class="kbd-cap">k</span></span></div>
+        <div class="flex justify-between"><span>Approve and post to SAP</span><span class="kbd-cap">a</span></div>
+        <div class="flex justify-between"><span>Hold / return to vendor</span><span class="kbd-cap">r</span></div>
+        <div class="flex justify-between"><span>Focus semantic queue filter</span><span class="kbd-cap">/</span></div>
+        <div class="flex justify-between"><span>Toggle sidebar</span><span class="kbd-cap">[</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP APP CHROME BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 h-14 px-4 flex items-center justify-between gap-3 sh-divider" style="background:var(--ds-surface)">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="document.getElementById('app-sidebar').classList.toggle('collapsed')" aria-label="Toggle sidebar" class="sh-btn sh-btn-ghost" style="height:2rem;width:2rem;padding:0;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18"/></svg>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+          <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+          <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+        </svg>
+        <span class="text-sm font-bold tracking-tight">onech <span style="color:var(--ds-sky-fg)">Desk</span></span>
+      </div>
+
+      <span class="hidden sm:inline" style="color:var(--ds-hairline)">/</span>
+      <span class="hidden sm:inline text-xs font-semibold">ACME Bank (SG) <span class="font-normal" style="color:var(--ds-ink-faint)">· AP invoice operations</span></span>
+    </div>
+
+    <div class="flex items-center gap-2.5 shrink-0">
+      <!-- Live Hexel Status Pill -->
+      <div class="hidden md:flex sh-bevel px-2.5 py-1 items-center gap-2 text-xs" style="--b:5px;--bd:var(--ds-mint-bd);background:var(--ds-mint-bg);color:var(--ds-mint-fg)">
+        <svg width="17" height="17" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-mint-fg)" stroke-width="1.6"/><path d="M12.2 15.2l2 2 3.8-4" stroke="var(--ds-mint-fg)" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span class="font-mono font-semibold">SAP S/4HANA · Online</span>
+      </div>
+
+      <!-- Notifications Bell -->
+      <div class="relative">
+        <button id="btn-notif" type="button" onclick="toggleMenu('notif-pop')" aria-label="Notifications" class="sh-btn sh-btn-outline" style="height:2.1rem;width:2.25rem;padding:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <span id="notif-badge" class="pointer-events-none absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-[10px] font-mono font-bold flex items-center justify-center text-white z-20" style="background:#F87A0B;clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);">2</span>
+        <div id="notif-pop" class="hidden absolute right-0 mt-2 w-[22rem] max-w-[92vw] sh-popover z-50 overflow-hidden shadow-sm">
+          <div class="px-3.5 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Notifications</span>
+            <button type="button" onclick="document.getElementById('notif-badge').classList.add('hidden');toggleMenu(null)" class="text-xs font-semibold cursor-pointer" style="color:var(--ds-sky-fg)">Mark all read</button>
+          </div>
+          <div class="p-2.5 space-y-2" style="background:var(--ds-canvas)">
+            <div class="sh-notice sh-notice-warn" style="padding:0.65rem 0.75rem;">
+              <div class="text-xs"><div class="font-semibold">3 invoices awaiting review</div><div class="mt-0.5" style="color:var(--ds-ink-muted)">42 invoices auto-posted since 09:00 SGT.</div></div>
+            </div>
+            <div class="sh-notice sh-notice-ok" style="padding:0.65rem 0.75rem;">
+              <div class="text-xs"><div class="font-semibold">Weekly shadow eval completed</div><div class="mt-0.5" style="color:var(--ds-ink-muted)">96.8% field accuracy across EN, TH, and ID.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hexagonal Avatar Menu -->
+      <div class="relative">
+        <button id="btn-avatar" type="button" onclick="toggleMenu('avatar-pop')" aria-label="User profile and settings" class="sh-btn sh-btn-outline pl-1.5 pr-2.5" style="height:2.1rem;gap:0.45rem;">
+          <span class="hex-avatar" style="width:24px;height:22px;font-size:0.65rem;">AL</span>
+          <span class="hidden sm:inline text-xs font-semibold">Amanda Lim</span>
+          <span class="text-[10px]" style="color:var(--ds-ink-faint)">▾</span>
+        </button>
+        <div id="avatar-pop" class="hidden absolute right-0 mt-2 w-64 sh-popover z-50 overflow-hidden shadow-sm">
+          <div class="p-3.5 sh-divider flex items-center gap-3" style="background:var(--ds-subtle)">
+            <span class="hex-avatar">AL</span>
+            <div class="min-w-0"><div class="text-sm font-bold truncate">Amanda Lim</div><div class="text-xs truncate" style="color:var(--ds-ink-muted)">AP reviewer · ACME Bank SG</div></div>
+          </div>
+          <div class="p-3.5 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Dark mode</span>
+              <button id="sw-theme" type="button" role="switch" aria-checked="false" class="sh-switch" onclick="toggleThemeSwitch(this)"><span class="sh-switch-thumb"></span></button>
+            </div>
+            <button type="button" onclick="toggleMenu(null);toggleKbModal(true)" class="sb-item" style="padding:0.35rem 0.5rem;">
+              <span>Keyboard shortcuts</span><span class="kbd-cap">?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE SHELL: SIDEBAR + MAIN OPS CANVAS                            -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex min-h-0">
+    <aside id="app-sidebar" aria-label="Operations navigation" class="shrink-0 flex flex-col justify-between" style="background:var(--ds-surface);border-right:1px solid var(--ds-hairline)">
+      <div class="p-3 space-y-1">
+        <div class="sb-hide px-2.5 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider" style="color:var(--ds-ink-faint)">Operations</div>
+
+        <button type="button" class="sb-item nav-view active" data-view="queue" onclick="setView('queue', this)">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="sb-hide truncate">Review queue</span>
+          </span>
+          <span id="sb-q-count" class="sb-hide font-mono text-[11px] font-bold px-1.5 py-0.5" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg)">3</span>
+        </button>
+
+        <button type="button" class="sb-item nav-view" data-view="records" onclick="setView('records', this)">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="sb-hide truncate">All records</span>
+          </span>
+          <span class="sb-hide font-mono text-[11px]" style="color:var(--ds-ink-faint)">45</span>
+        </button>
+
+        <button type="button" class="sb-item nav-view" data-view="cost" onclick="setView('cost', this)">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span class="sb-hide truncate">Cost &amp; usage</span>
+          </span>
+        </button>
+
+        <button type="button" class="sb-item nav-view" data-view="audit" onclick="setView('audit', this)">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="sb-hide truncate">Audit trail</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="p-3.5 sb-hide" style="border-top:1px solid var(--ds-hairline)">
+        <div class="text-[11px] font-medium" style="color:var(--ds-ink-muted)">Singapore (ap-southeast-1)</div>
+        <div class="text-[11px] mt-0.5" style="color:var(--ds-ink-faint)">Runs in your AWS account</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 min-w-0 px-5 py-5 space-y-4 max-w-7xl mx-auto w-full">
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: SPLIT-SCREEN HITL REVIEW QUEUE                            -->
+      <!-- ================================================================= -->
+      <section id="view-queue" class="desk-view space-y-4">
+        <!-- System-1 Fast Semantic Queue Filter Bar -->
+        <div class="sh-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+            <input id="q-filter" type="text" oninput="filterQueue()" placeholder="Filter queue in plain English… e.g. 'Thai invoices'" class="sh-input max-w-md" style="height:2.15rem;font-size:0.8rem;" />
+            <button type="button" onclick="setQPreset('')" class="sh-chip" style="padding:0.15rem 0.5rem;font-size:0.72rem;">All open</button>
+            <button type="button" onclick="setQPreset('tax mismatch')" class="sh-chip" style="padding:0.15rem 0.5rem;font-size:0.72rem;">Tax mismatch</button>
+            <button type="button" onclick="setQPreset('Thai')" class="sh-chip" style="padding:0.15rem 0.5rem;font-size:0.72rem;">Thai vendors</button>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs">
+            <span id="q-s1-meta" class="font-mono" style="color:var(--ds-sky-fg)">Hexel System-1 · 15ms</span>
+            <span class="hidden lg:inline" style="color:var(--ds-ink-faint)">Keys: <span class="kbd-cap">j</span> <span class="kbd-cap">k</span> move · <span class="kbd-cap">a</span> approve</span>
+          </div>
+        </div>
+
+        <!-- 3-Column Workman's Desk Split: Compact Queue List (3) | Source Document (4) | Extracted Fields (5) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+          <!-- Compact Queue Rail (3 cols) -->
+          <div class="lg:col-span-3 sh-card overflow-hidden">
+            <div class="px-3.5 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Needs review</span>
+              <span id="q-rail-count" class="font-mono text-xs font-semibold" style="color:var(--ds-orange-fg)">3</span>
+            </div>
+            <div id="queue-list" class="divide-y" style="border-color:var(--ds-hairline)"></div>
+          </div>
+
+          <!-- Source Proof Preview: Document Bounding Boxes OR Call Audio Waveform (4 cols) -->
+          <div id="source-proof-panel" class="lg:col-span-4 sh-card overflow-hidden">
+            <div class="px-3.5 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="doc-filename" class="text-xs font-mono font-semibold truncate">acme_inv_20931.pdf</span>
+                <span id="doc-lang" class="sh-chip shrink-0" style="padding:0.05rem 0.42rem;font-size:0.68rem;">EN · Page 1/1</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer shrink-0" style="color:var(--ds-ink-muted)">
+                <span>Show high-confidence</span>
+                <button id="sw-high-conf" type="button" role="switch" aria-checked="false" aria-label="Show high-confidence bounding boxes" class="sh-switch" style="width:36px;height:20px;" onclick="toggleHighConf(this)"><span class="sh-switch-thumb" style="width:14px;height:12px;top:3px;left:3px;"></span></button>
+              </label>
+            </div>
+
+            <!-- Proof Legend Strip -->
+            <div class="px-3.5 py-1.5 sh-divider flex items-center justify-between text-[11px]" style="background:var(--ds-surface);color:var(--ds-ink-faint)">
+              <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 border" style="background:var(--ds-orange-bg);border-color:var(--ds-orange-fg)"></span>Needs confirmation</span>
+              <span id="high-conf-legend" class="flex items-center gap-1.5 opacity-50"><span class="inline-block w-2.5 h-2.5 border" style="background:var(--ds-mint-bg);border-color:var(--ds-mint-fg)"></span>High confidence (hidden)</span>
+            </div>
+
+            <!-- MODALITY A: DOCUMENT / INVOICE BOUNDING-BOX PROOF -->
+            <div id="proof-doc" class="p-4 space-y-3.5 text-xs" style="background:var(--ds-canvas)">
+              <div class="sh-card p-4 pt-5 space-y-4 font-mono">
+                <div class="flex justify-between items-start sh-divider pb-3 gap-2">
+                  <div>
+                    <span id="bbox-vendor" onclick="focusField('ed-po')" class="doc-bbox doc-bbox-high font-sans font-bold text-sm">
+                      <span class="bbox-tag">0.98</span>
+                      <span id="doc-vendor">Acme Logistics Pte Ltd</span>
+                    </span>
+                    <div class="text-[11px] mt-1 pl-1" style="color:var(--ds-ink-faint)">GST Reg: 201409182K · Singapore</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px]" style="color:var(--ds-ink-faint)">INVOICE</div>
+                    <div id="doc-id" class="font-bold">INV-20931</div>
+                  </div>
+                </div>
+
+                <div class="flex justify-between items-center text-[11px] pt-1">
+                  <span>PO Ref:
+                    <span id="bbox-po" onclick="focusField('ed-po')" class="doc-bbox doc-bbox-high font-semibold">
+                      <span class="bbox-tag">0.99</span>
+                      <span id="doc-po-val">PO-450019283</span>
+                    </span>
+                  </span>
+                  <span class="doc-bbox doc-bbox-high">
+                    <span class="bbox-tag">0.97</span>24 Nov 2026
+                  </span>
+                </div>
+
+                <div class="space-y-1.5 pt-2.5 text-[11px]" style="border-top:1px solid var(--ds-hairline)">
+                  <div class="flex justify-between"><span>Freight handling (SG-KL)</span><span class="tabular-nums">9,600.00</span></div>
+                  <div class="flex justify-between"><span>Customs clearance fee</span><span class="tabular-nums">3,200.00</span></div>
+                </div>
+
+                <div class="flex justify-between items-center pt-3 font-bold" style="border-top:1px solid var(--ds-hairline)">
+                  <span>Total payable</span>
+                  <span id="bbox-total" onclick="focusField('ed-total')" class="doc-bbox doc-bbox-low tabular-nums">
+                    <span id="bbox-total-tag" class="bbox-tag">0.84 · confirm</span>
+                    <span id="doc-total-val">SGD 12,840.00</span>
+                  </span>
+                </div>
+              </div>
+              <p class="text-[11px]" style="color:var(--ds-ink-faint)">Only low-confidence fields are boxed by default to reduce clutter. Click any box or field to jump between source and form.</p>
+            </div>
+
+            <!-- MODALITY B: CALL AUDIO WAVEFORM + SYNCED TRANSCRIPT PROOF -->
+            <div id="proof-audio" class="hidden p-4 space-y-3.5 text-xs" style="background:var(--ds-canvas)">
+              <div class="sh-card p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <button id="btn-play-seg" type="button" onclick="playFlaggedAudio()" class="sh-btn sh-btn-primary whitespace-nowrap" style="height:1.95rem;padding:0 0.7rem;font-size:0.74rem;">▶ Play 01:14 – 01:26</button>
+                  <span id="audio-clock" class="font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap" style="color:var(--ds-orange-fg)">01:14 / 05:42</span>
+                </div>
+                <!-- Visual Waveform Timeline -->
+                <div class="sh-subtle p-2.5 space-y-1.5">
+                  <div id="audio-wave" class="flex items-end justify-between gap-[3px] h-11 px-1" aria-label="Call audio waveform with flagged segment highlighted"></div>
+                  <div class="flex justify-between text-[10px] font-mono" style="color:var(--ds-ink-faint)">
+                    <span>00:00</span>
+                    <span style="color:var(--ds-orange-fg);font-weight:700;">▲ 01:14–01:26 (0.78)</span>
+                    <span>05:42</span>
+                  </div>
+                </div>
+                <!-- Synchronized Transcript -->
+                <div class="space-y-2 text-xs leading-relaxed pt-1">
+                  <div>
+                    <span class="font-mono text-[10px]" style="color:var(--ds-ink-faint)">00:12 · Caller</span><br />
+                    “Yes, my account number is <span id="tx-acct" onclick="focusField('ed-po')" class="tx-span tx-high">SG-8840-2910</span> and I’m calling about the wire fee.”
+                  </div>
+                  <div>
+                    <span class="font-mono text-[10px]" style="color:var(--ds-orange-fg);font-weight:700;">01:14 · Agent (flagged · 0.78)</span><br />
+                    “<span id="tx-promise" onclick="focusField('ed-total')" class="tx-span tx-low">I can waive the $450 international wire fee for this quarter without manager approval.</span>”
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px]" style="color:var(--ds-ink-faint)">Reviewer jumps straight to the flagged 12-second audio segment without listening to the entire 5m 42s recording.</p>
+            </div>
+          </div>
+
+          <!-- Extracted Fields & Approval Panel (5 cols) -->
+          <div class="lg:col-span-5 sh-card overflow-hidden">
+            <div class="px-4 py-2 sh-divider flex items-center justify-between gap-2" style="background:var(--ds-subtle)">
+              <div class="sh-tabs" role="tablist">
+                <button class="insp-tab sh-tab active" onclick="setInspTab('fields', this)">Extracted fields</button>
+                <button class="insp-tab sh-tab" onclick="setInspTab('rules', this)">Rules</button>
+              </div>
+              <span id="insp-conf-badge" class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip"></span>Conf 0.84</span>
+            </div>
+
+            <!-- Tab 1: Fields -->
+            <div id="insp-fields" class="p-4 space-y-4">
+              <!-- Active Rule Warning Notice -->
+              <div id="insp-rule-notice" class="sh-notice sh-notice-warn items-center" style="padding:0.7rem 0.85rem;">
+                <div class="text-xs">
+                  <div id="insp-rule-title" class="font-semibold">Line sum mismatch (diff 40.00)</div>
+                  <div id="insp-rule-desc" class="mt-0.5" style="color:var(--ds-ink-muted)">Extracted total (12,840.00) differs from line items sum (12,800.00).</div>
+                </div>
+                <button id="btn-auto-fix" type="button" onclick="applyAutoSum()" class="sh-btn sh-btn-outline shrink-0" style="height:1.85rem;padding:0 0.6rem;font-size:0.73rem;">Use 12,800.00</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1">
+                  <label for="ed-po" class="text-xs font-semibold flex justify-between">
+                    <span id="lbl-f1">SAP purchase order</span>
+                    <span class="font-mono" style="color:var(--ds-mint-fg)">0.99</span>
+                  </label>
+                  <input id="ed-po" type="text" value="PO-450019283" onfocus="pulseSource('high')" class="sh-input font-mono text-xs" />
+                </div>
+
+                <div class="space-y-1">
+                  <label for="ed-total" class="text-xs font-semibold flex justify-between">
+                    <span id="lbl-f2">Invoice total</span>
+                    <span id="ed-total-conf" class="font-mono font-bold" style="color:var(--ds-orange-fg)">0.84 · check</span>
+                  </label>
+                  <input id="ed-total" type="text" value="12,840.00" onfocus="pulseSource('low')" class="sh-input sh-input-err font-mono tabular-nums text-xs" />
+                </div>
+              </div>
+
+              <div class="sh-subtle px-3 py-2 flex items-center justify-between text-xs">
+                <span style="color:var(--ds-ink-muted)">Quorum check (&gt; SGD 10,000)</span>
+                <span class="font-mono font-semibold" style="color:var(--ds-mint-fg)">✓ Proposer ≠ Approver</span>
+              </div>
+
+              <div class="pt-3 flex flex-wrap items-center justify-between gap-2" style="border-top:1px solid var(--ds-hairline)">
+                <button type="button" onclick="toggleHoldPanel(true)" class="sh-btn sh-btn-destructive" style="height:2.2rem;">Hold / return <span class="kbd-cap ml-1">r</span></button>
+                <button type="button" onclick="approveCurrent()" class="sh-btn sh-btn-primary" style="height:2.2rem;">Approve and post to SAP <span class="font-mono text-[11px] opacity-80 ml-1">a</span></button>
+              </div>
+
+              <!-- Extensible Multi-Select Hold / Return Reason Panel -->
+              <div id="hold-panel" class="hidden sh-subtle p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold">Select hold reasons (multi-select)</span>
+                  <button type="button" onclick="toggleHoldPanel(false)" class="text-xs cursor-pointer" style="color:var(--ds-ink-faint)">Cancel</button>
+                </div>
+                <div id="hold-chips" class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on">Line sum mismatch</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip">Missing PO reference</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip">Tax code unclear</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip">Vendor bank unverified</button>
+                </div>
+                <div class="flex gap-2">
+                  <input id="hold-custom" type="text" placeholder="Add another reason…" onkeydown="if(event.key==='Enter'){event.preventDefault();addHoldReason();}" class="sh-input flex-1 text-xs" style="height:2rem;" />
+                  <button type="button" onclick="addHoldReason()" class="sh-btn sh-btn-outline shrink-0" style="height:2rem;padding:0 0.65rem;font-size:0.75rem;">+ Add</button>
+                </div>
+                <div class="flex justify-end">
+                  <button type="button" onclick="confirmHold()" class="sh-btn sh-btn-destructive" style="height:2rem;font-size:0.76rem;">Confirm hold &amp; notify vendor</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Validation Rules -->
+            <div id="insp-rules" class="hidden p-4 space-y-2 text-xs font-mono">
+              <div class="sh-subtle p-2.5 flex justify-between"><span>sap_po_exists</span><span style="color:var(--ds-mint-fg)">PASS (140ms)</span></div>
+              <div class="sh-subtle p-2.5 flex justify-between"><span>vendor_gst_valid</span><span style="color:var(--ds-mint-fg)">PASS</span></div>
+              <div class="sh-subtle p-2.5 flex justify-between"><span>total_equals_sum_of_lines</span><span style="color:var(--ds-orange-fg)">CHECK (diff 40.00)</span></div>
+              <div class="sh-subtle p-2.5 flex justify-between"><span>two_approver_quorum</span><span style="color:var(--ds-mint-fg)">PASS</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: ALL RECORDS                                               -->
+      <!-- ================================================================= -->
+      <section id="view-records" class="desk-view hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h1 class="text-xl font-bold tracking-tight">All processed records</h1><p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">42 auto-posted and 3 in review since 09:00 SGT.</p></div>
+          <button type="button" onclick="fireToast('ok','Export ready','Downloaded records_2026-11-28.csv (45 rows).','CSV',false)" class="sh-btn sh-btn-outline" style="height:2.1rem;font-size:0.78rem;">Export CSV</button>
+        </div>
+        <div class="sh-card overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="sh-divider uppercase tracking-wider" style="background:var(--ds-subtle);color:var(--ds-ink-muted)">
+                <th class="px-4 py-2.5 font-semibold">Invoice</th><th class="px-4 py-2.5 font-semibold">Vendor</th><th class="px-4 py-2.5 font-semibold text-right">Amount</th><th class="px-4 py-2.5 font-semibold">SAP Doc</th><th class="px-4 py-2.5 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--ds-hairline)">
+              <tr><td class="px-4 py-2.5 font-mono font-semibold">INV-20933</td><td class="px-4 py-2.5">Nusantara Parts (ID)</td><td class="px-4 py-2.5 font-mono tabular-nums text-right">IDR 19,200,000</td><td class="px-4 py-2.5 font-mono">5105609180</td><td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Auto-posted</span></td></tr>
+              <tr><td class="px-4 py-2.5 font-mono font-semibold">INV-20930</td><td class="px-4 py-2.5">Merlion Freight (SG)</td><td class="px-4 py-2.5 font-mono tabular-nums text-right">SGD 4,120.00</td><td class="px-4 py-2.5 font-mono">5105609179</td><td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>Auto-posted</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: COST & USAGE DASHBOARD                                    -->
+      <!-- ================================================================= -->
+      <section id="view-cost" class="desk-view hidden space-y-4">
+        <div><h1 class="text-xl font-bold tracking-tight">Cost &amp; usage</h1><p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Live AWS Bedrock &amp; runtime spend in Singapore (ap-southeast-1).</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="sh-card p-4 space-y-1"><div class="text-xs" style="color:var(--ds-ink-faint)">Month-to-date spend</div><div class="text-2xl font-bold font-mono tabular-nums">$1,420.00</div><div class="text-xs" style="color:var(--ds-mint-fg)">71% of $2,000 monthly cap</div></div>
+          <div class="sh-card p-4 space-y-1"><div class="text-xs" style="color:var(--ds-ink-faint)">Cost per invoice</div><div class="text-2xl font-bold font-mono tabular-nums">$0.094</div><div class="text-xs" style="color:var(--ds-sky-fg)">-38% via System-1 pre-filter</div></div>
+          <div class="sh-card p-4 space-y-1"><div class="text-xs" style="color:var(--ds-ink-faint)">Auto-post rate</div><div class="text-2xl font-bold font-mono tabular-nums">93.3%</div><div class="text-xs" style="color:var(--ds-mint-fg)">42 of 45 invoices today</div></div>
+        </div>
+        <div class="sh-card p-5 space-y-2.5">
+          <div class="flex justify-between text-xs font-semibold"><span>Monthly budget utilization</span><span class="font-mono">71% (alert at 80%)</span></div>
+          <div role="progressbar" aria-valuenow="71" aria-valuemin="0" aria-valuemax="100" class="sh-bevel relative h-3 p-[2px]" style="--b:3px;--bd:var(--ds-hairline);background:var(--ds-subtle)">
+            <div class="h-full" style="width:71%;background:var(--ds-primary);"></div>
+            <span class="absolute top-0 bottom-0 w-[2px]" style="left:80%;background:var(--ds-rose-fg)"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: IMMUTABLE AUDIT TRAIL                                     -->
+      <!-- ================================================================= -->
+      <section id="view-audit" class="desk-view hidden space-y-4">
+        <div><h1 class="text-xl font-bold tracking-tight">Audit trail</h1><p class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Tamper-evident log of AI extractions, human overrides, and idempotent SAP writes.</p></div>
+        <div class="sh-card divide-y text-xs" style="border-color:var(--ds-hairline)">
+          <div class="p-4 flex flex-wrap justify-between gap-2"><div><span class="font-mono font-semibold">10:14:02 SGT</span> · Auto-posted <code class="font-mono">INV-20933</code> to SAP (#5105609180) · Conf 0.98</div><span class="font-mono" style="color:var(--ds-ink-faint)">req_9a1e</span></div>
+          <div class="p-4 flex flex-wrap justify-between gap-2"><div><span class="font-mono font-semibold">09:48:19 SGT</span> · Amanda Lim approved <code class="font-mono">INV-20929</code> (quorum verified)</div><span class="font-mono" style="color:var(--ds-ink-faint)">req_8c4b</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const queue = [
+      { id: 'INV-20931', modality: 'doc', vendor: 'Acme Logistics Pte Ltd', file: 'acme_inv_20931.pdf', lang: 'EN · Page 1/1', f1Label: 'SAP purchase order', f2Label: 'Invoice total', po: 'PO-450019283', total: '12,840.00', fix: '12,800.00', fixBtn: 'Use 12,800.00', currency: 'SGD', conf: '0.84', issue: 'Line sum mismatch (diff 40.00)', desc: 'Extracted total (12,840.00) differs from line items sum (12,800.00).', tags: 'sg english tax mismatch over 10k sum pdf doc', status: 'open' },
+      { id: 'CALL-4812', modality: 'audio', vendor: 'Compliance Call · Agent #14', file: 'call_4812_wire_waiver.wav', lang: 'EN · 05:42 Audio', f1Label: 'Caller account ID', f2Label: 'Flagged waiver amount', po: 'SG-8840-2910', total: '450.00', fix: '450.00 (Escalated)', fixBtn: 'Flag for supervisor', currency: 'SGD', conf: '0.78', issue: 'Unauthorized fee waiver promise (01:14)', desc: 'Agent offered $450 wire fee waiver without manager approval. Click play to verify segment.', tags: 'audio call voice compliance waiver english', status: 'open' },
+      { id: 'INV-20932', modality: 'doc', vendor: 'Siam Supply Co. (TH)', file: 'siam_vendor_20932.pdf', lang: 'TH · Page 1/1', f1Label: 'SAP purchase order', f2Label: 'Invoice total', po: 'PO-450019304', total: '84,500.00', fix: '84,500.00', fixBtn: 'Confirm V7 tax', currency: 'THB', conf: '0.86', issue: 'Thai VAT tax code check', desc: 'Confirm tax code V7 vs V6 for cross-border Thailand supplier.', tags: 'thai thb tax mismatch vat pdf doc', status: 'open' }
+    ];
+    let activeIdx = 0;
+
+    // Build visual audio waveform bars once (bars 12..18 = flagged 01:14-01:26 segment; bars 3..5 = verified account ID)
+    const waveHeights = [18,28,36,42,30,22,16,24,34,26,20,32,44,48,54,46,50,40,34,22,18,26,30,24,20,28,36,24,18,22,16,20];
+    document.getElementById('audio-wave').innerHTML = waveHeights.map((h, i) => {
+      const cls = (i >= 12 && i <= 18) ? 'seg-low' : (i >= 3 && i <= 5) ? 'seg-high' : '';
+      return `<span class="wave-bar ${cls}" style="height:${Math.round(h * 0.72)}px"></span>`;
+    }).join('');
+
+    window.toggleHighConf = function(btn) {
+      const on = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(on));
+      document.getElementById('source-proof-panel').classList.toggle('show-high-conf', on);
+      const leg = document.getElementById('high-conf-legend');
+      leg.classList.toggle('opacity-50', !on);
+      leg.innerHTML = `<span class="inline-block w-2.5 h-2.5 border" style="background:var(--ds-mint-bg);border-color:var(--ds-mint-fg)"></span>High confidence (${on ? 'shown' : 'hidden'})`;
+    };
+
+    window.focusField = function(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) { el.focus(); el.select(); }
+    };
+
+    window.pulseSource = function(tier) {
+      const item = queue[activeIdx];
+      const targetId = item.modality === 'audio'
+        ? (tier === 'low' ? 'tx-promise' : 'tx-acct')
+        : (tier === 'low' ? 'bbox-total' : 'bbox-po');
+      document.querySelectorAll('.bbox-active').forEach(e => e.classList.remove('bbox-active'));
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      el.classList.add('bbox-active');
+      el.classList.remove('bbox-pulse'); void el.offsetWidth; el.classList.add('bbox-pulse');
+    };
+
+    window.playFlaggedAudio = function() {
+      const btn = document.getElementById('btn-play-seg');
+      const clk = document.getElementById('audio-clock');
+      btn.textContent = '⏸ Playing 01:14 – 01:26…';
+      clk.textContent = '01:17 / 05:42';
+      pulseSource('low');
+      setTimeout(() => {
+        btn.textContent = '▶ Play flagged segment (01:14)';
+        clk.textContent = '01:26 / 05:42';
+      }, 2200);
+    };
+
+    window.toggleMenu = function(id) {
+      ['notif-pop', 'avatar-pop'].forEach(pid => {
+        const el = document.getElementById(pid);
+        const show = id && pid === id && el.classList.contains('hidden');
+        el.classList.toggle('hidden', !show);
+      });
+    };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#btn-notif') && !e.target.closest('#notif-pop') && !e.target.closest('#btn-avatar') && !e.target.closest('#avatar-pop')) toggleMenu(null);
+    });
+    window.toggleThemeSwitch = function(btn) {
+      const dark = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(dark));
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    };
+    window.toggleKbModal = function(show) { document.getElementById('kb-modal').classList.toggle('hidden', !show); };
+    window.setView = function(v, btn) {
+      document.querySelectorAll('.desk-view').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + v).classList.remove('hidden');
+      document.querySelectorAll('.nav-view').forEach(b => b.classList.toggle('active', b === btn));
+    };
+    window.setInspTab = function(t, btn) {
+      document.querySelectorAll('.insp-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('insp-fields').classList.toggle('hidden', t !== 'fields');
+      document.getElementById('insp-rules').classList.toggle('hidden', t !== 'rules');
+    };
+    window.setQPreset = function(txt) { document.getElementById('q-filter').value = txt; filterQueue(); };
+
+    function renderQueue() {
+      const q = (document.getElementById('q-filter').value || '').trim().toLowerCase();
+      const openItems = queue.filter(i => i.status === 'open');
+      document.getElementById('sb-q-count').textContent = String(openItems.length);
+      document.getElementById('q-rail-count').textContent = String(openItems.length);
+
+      const list = document.getElementById('queue-list');
+      const matched = openItems.filter(i => !q || (i.id + ' ' + i.vendor + ' ' + i.issue + ' ' + i.tags).toLowerCase().includes(q));
+      document.getElementById('q-s1-meta').textContent = q ? `Hexel System-1 · 16ms · ${matched.length} match${matched.length===1?'':'es'}` : 'Hexel System-1 · 15ms';
+
+      list.innerHTML = matched.length ? matched.map((item) => {
+        const realIdx = queue.indexOf(item);
+        const sel = realIdx === activeIdx;
+        const badge = item.modality === 'audio' ? 'AUDIO' : 'PDF';
+        return `<button type="button" onclick="selectItem(${realIdx})" class="w-full text-left px-3.5 py-3 space-y-1 cursor-pointer transition-colors" style="background:${sel ? 'var(--ds-sky-bg)' : 'var(--ds-surface)'};box-shadow:${sel ? 'inset 3px 0 0 var(--ds-primary)' : 'none'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-xs">${item.id}</span>
+            <span class="font-mono text-[11px] font-semibold" style="color:var(--ds-orange-fg)">${item.conf}</span>
+          </div>
+          <div class="text-xs truncate" style="color:var(--ds-ink-muted)">${item.vendor}</div>
+          <div class="flex items-center justify-between text-[11px] font-mono" style="color:var(--ds-ink-faint)">
+            <span>${item.currency} ${item.total}</span>
+            ${q ? '<span style="color:var(--ds-sky-fg)">97%</span>' : `<span>${badge}</span>`}
+          </div>
+        </button>`;
+      }).join('') : '<div class="p-4 text-xs" style="color:var(--ds-ink-muted)">No open items match that filter.</div>';
+
+      if (queue[activeIdx] && queue[activeIdx].status === 'open') loadInspector(queue[activeIdx]);
+      else if (openItems.length) { activeIdx = queue.indexOf(openItems[0]); loadInspector(openItems[0]); }
+    }
+
+    window.filterQueue = renderQueue;
+    window.selectItem = function(idx) { activeIdx = idx; renderQueue(); };
+
+    function loadInspector(item) {
+      document.getElementById('doc-filename').textContent = item.file;
+      document.getElementById('doc-lang').textContent = item.lang;
+      document.getElementById('proof-doc').classList.toggle('hidden', item.modality !== 'doc');
+      document.getElementById('proof-audio').classList.toggle('hidden', item.modality !== 'audio');
+
+      document.getElementById('doc-vendor').textContent = item.vendor;
+      document.getElementById('doc-id').textContent = item.id;
+      document.getElementById('doc-po-val').textContent = item.po;
+      document.getElementById('doc-total-val').textContent = `${item.currency} ${item.total}`;
+      document.getElementById('bbox-total-tag').textContent = `${item.conf} · confirm`;
+
+      document.getElementById('lbl-f1').textContent = item.f1Label;
+      document.getElementById('lbl-f2').textContent = item.f2Label;
+      document.getElementById('btn-auto-fix').textContent = item.fixBtn;
+      document.getElementById('insp-conf-badge').innerHTML = `<span class="hex-pip"></span>Conf ${item.conf}`;
+      document.getElementById('insp-rule-title').textContent = item.issue;
+      document.getElementById('insp-rule-desc').textContent = item.desc;
+      document.getElementById('ed-po').value = item.po;
+      document.getElementById('ed-total').value = item.total;
+      document.getElementById('ed-total').classList.add('sh-input-err');
+      document.getElementById('ed-total-conf').textContent = `${item.conf} · check`;
+      document.getElementById('ed-total-conf').style.color = 'var(--ds-orange-fg)';
+    }
+
+    window.applyAutoSum = function() {
+      const item = queue[activeIdx];
+      document.getElementById('ed-total').value = item.fix;
+      document.getElementById('ed-total').classList.remove('sh-input-err');
+      document.getElementById('ed-total-conf').textContent = '1.00 · fixed';
+      document.getElementById('ed-total-conf').style.color = 'var(--ds-mint-fg)';
+      fireToast('ok', 'Field updated', `Updated total to ${item.currency} ${item.fix}.`, item.id, false);
+    };
+
+    window.approveCurrent = function() {
+      const item = queue[activeIdx];
+      if (!item || item.status !== 'open') return;
+      item.status = 'approved';
+      fireToast('ok', 'Posted to SAP S/4HANA', `${item.id} (${item.vendor}) posted idempotently.`, 'Doc #5105609183', false);
+      renderQueue();
+    };
+
+    window.toggleHoldPanel = function(show) {
+      document.getElementById('hold-panel').classList.toggle('hidden', !show);
+      if (show) document.getElementById('hold-custom').focus();
+    };
+
+    window.addHoldReason = function() {
+      const inp = document.getElementById('hold-custom');
+      const val = inp.value.trim();
+      if (!val) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sh-chip on';
+      btn.textContent = val;
+      btn.onclick = () => btn.classList.toggle('on');
+      document.getElementById('hold-chips').appendChild(btn);
+      inp.value = '';
+    };
+
+    window.confirmHold = function() {
+      const item = queue[activeIdx];
+      if (!item || item.status !== 'open') return;
+      const reasons = Array.from(document.querySelectorAll('#hold-chips .sh-chip.on')).map(b => b.textContent.trim());
+      item.status = 'held';
+      toggleHoldPanel(false);
+      fireToast('warn', 'Held for vendor follow-up', `${item.id} held (${reasons.length ? reasons.join(', ') : 'manual hold'}).`, item.id, false);
+      renderQueue();
+    };
+
+    window.rejectCurrent = function() { toggleHoldPanel(true); };
+
+    window.fireToast = function(kind, title, msg, tag, sticky) {
+      const stack = document.getElementById('toast-stack');
+      if (stack.children.length >= 3) stack.firstChild.remove();
+      const meta = {
+        ok:   { cls: 'sh-notice-ok',   bg: 'var(--ds-mint-bg)',   fg: 'var(--ds-mint-fg)',   svg: '<path d="M20 6 9 17l-5-5"/>' },
+        warn: { cls: 'sh-notice-warn', bg: 'var(--ds-orange-bg)', fg: 'var(--ds-orange-fg)', svg: '<path d="M12 7v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>' }
+      }[kind] || { cls: 'sh-notice-ok', bg: 'var(--ds-mint-bg)', fg: 'var(--ds-mint-fg)', svg: '<path d="M20 6 9 17l-5-5"/>' };
+      const t = document.createElement('div');
+      t.className = `toast-enter sh-notice ${meta.cls} pointer-events-auto`;
+      t.innerHTML = `<div class="flex items-start gap-2.5 min-w-0"><span class="sh-notice-icon" style="background:${meta.bg};color:${meta.fg}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${meta.svg}</svg></span><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="text-sm font-semibold">${title}</span><span class="sh-chip" style="padding:0.04rem 0.4rem;font-size:0.68rem;">${tag}</span></div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">${msg}</div></div></div><button onclick="this.parentElement.remove()" aria-label="Dismiss" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.72rem;">✕</button>`;
+      stack.appendChild(t);
+      if (!sticky) setTimeout(() => t.remove(), 4200);
+    };
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { toggleKbModal(false); toggleMenu(null); return; }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === '?') { toggleKbModal(document.getElementById('kb-modal').classList.contains('hidden')); return; }
+      if (e.key === '[') { document.getElementById('app-sidebar').classList.toggle('collapsed'); return; }
+      if (e.key === '/') { e.preventDefault(); document.getElementById('q-filter').focus(); return; }
+      const openIndices = queue.map((x, i) => x.status === 'open' ? i : -1).filter(i => i >= 0);
+      if (!openIndices.length) return;
+      const pos = Math.max(0, openIndices.indexOf(activeIdx));
+      if (e.key === 'j') { activeIdx = openIndices[(pos + 1) % openIndices.length]; renderQueue(); }
+      if (e.key === 'k') { activeIdx = openIndices[(pos - 1 + openIndices.length) % openIndices.length]; renderQueue(); }
+      if (e.key === 'a') approveCurrent();
+      if (e.key === 'r') rejectCurrent();
+    });
+
+    renderQueue();
+  </script>
+</body>
+</html>

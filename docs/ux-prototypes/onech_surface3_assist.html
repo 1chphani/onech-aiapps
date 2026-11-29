@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Assist · ACME Bank (SG) Embedded Assistant</title>
+  <style>
+    /* ===================================================================== */
+    /* 1CLOUDHUB HEXEL DESIGN SYSTEM · SURFACE 3 (onech Assist)              */
+    /* 100% Self-Contained CSS (Zero external CDN dependencies)              */
+    /* ===================================================================== */
+    :root {
+      --ds-canvas: #F4F7F8; --ds-surface: #FFFFFF; --ds-subtle: #EDF3F6;
+      --ds-hairline: #C8D6DE; --ds-control-bd: #88A0B0;
+      --ds-ink: #0E1D2D; --ds-ink-muted: #465B6F; --ds-ink-faint: #586F85;
+      --ds-primary: #004258; --ds-primary-hv: #00587A; --ds-primary-fg: #FFFFFF;
+      --ds-accent: #5ECAE8;
+      --ds-sky-bg: #E5F4FA; --ds-sky-fg: #00587A; --ds-sky-bd: #9CD5EB;
+      --ds-mint-bg: #E6F7F1; --ds-mint-fg: #0D6449; --ds-mint-bd: #9ADCC5;
+      --ds-orange-bg: #FEF1E6; --ds-orange-fg: #A14100; --ds-orange-bd: #F7BE8B;
+      --ds-rose-bg: #FDEEEF; --ds-rose-fg: #A61B2B; --ds-rose-bd: #F2B5BE;
+    }
+    [data-theme="dark"] {
+      --ds-canvas: #08111D; --ds-surface: #0F1D2E; --ds-subtle: #16283E;
+      --ds-hairline: #233852; --ds-control-bd: #506F8F;
+      --ds-ink: #EDF5FA; --ds-ink-muted: #AFC3D6; --ds-ink-faint: #8FA9C2;
+      --ds-primary: #5ECAE8; --ds-primary-hv: #7FD7F0; --ds-primary-fg: #031522;
+      --ds-accent: #00303F;
+      --ds-sky-bg: #0D2D40; --ds-sky-fg: #9DE3F7; --ds-sky-bd: #246888;
+      --ds-mint-bg: #0B2D25; --ds-mint-fg: #82E0BE; --ds-mint-bd: #1C6652;
+      --ds-orange-bg: #361C0A; --ds-orange-fg: #FDBB84; --ds-orange-bd: #8A4A1C;
+      --ds-rose-bg: #3B1219; --ds-rose-fg: #FCA5B0; --ds-rose-bd: #8C2D3D;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-size: 15px; line-height: 1.5;
+      background: var(--ds-canvas); color: var(--ds-ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--ds-ink-muted); }
+    .faint { color: var(--ds-ink-faint); }
+
+    /* Top Host Header */
+    .host-header {
+      height: 54px; flex-shrink: 0; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--ds-surface); border-bottom: 1px solid var(--ds-hairline);
+    }
+    .host-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .host-logo {
+      width: 28px; height: 26px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #004258; color: #FFFFFF; font-size: 11px; font-weight: 700;
+      font-family: ui-monospace, monospace;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    }
+    .host-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    .host-sub { font-weight: 400; color: var(--ds-ink-faint); }
+    .host-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* Main Workspace Split Layout */
+    .workspace {
+      flex: 1; min-height: 0; display: flex; overflow: hidden;
+    }
+    .host-main {
+      flex: 1; min-width: 0; overflow-y: auto; padding: 24px 28px;
+      display: flex; flex-direction: column; gap: 18px;
+      transition: opacity 180ms ease, filter 180ms ease;
+    }
+    .host-main.host-faded {
+      opacity: 0.48;
+      filter: saturate(0.82);
+    }
+    .host-main.host-faded:hover {
+      opacity: 0.68;
+    }
+    .host-h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .host-lead { margin: 4px 0 0; font-size: 12.5px; color: var(--ds-ink-muted); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;
+    }
+    .kpi-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-label { font-size: 12px; font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 700; line-height: 1.2; }
+    .kpi-sub { font-size: 11.5px; color: var(--ds-ink-faint); }
+    .prompt-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .kicker { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-ink-faint); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Docked Assistant Drawer (Surface 3: onech Assist) */
+    #assist-dock {
+      width: 430px; max-width: 52vw; flex-shrink: 0;
+      display: flex; flex-direction: column; min-height: 0;
+      background: var(--ds-surface); border-left: 1px solid var(--ds-hairline);
+      transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #assist-dock.expanded { width: 620px; max-width: 68vw; }
+    @media (max-width: 780px) {
+      .workspace { flex-direction: column; }
+      #assist-dock, #assist-dock.expanded { width: 100%; max-width: 100%; height: 62%; border-left: 0; border-top: 1px solid var(--ds-hairline); }
+    }
+
+    .assist-hdr {
+      padding: 12px 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--ds-subtle); border-bottom: 1px solid var(--ds-hairline);
+    }
+    .assist-hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .assist-hdr-title-row { display: flex; align-items: center; gap: 8px; }
+    .assist-hdr-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+    .assist-hdr-sub { font-size: 11px; color: var(--ds-ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .assist-hdr-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    /* Chat Stream */
+    #chat-stream {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 16px;
+      background: var(--ds-canvas); display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg-user-wrap { display: flex; justify-content: flex-end; }
+    .msg-user {
+      max-width: 86%; padding: 10px 14px; font-size: 12.5px; line-height: 1.5;
+      background: var(--ds-primary); color: var(--ds-primary-fg);
+      --b: 6px; --bd: var(--ds-primary);
+    }
+    .msg-ai { padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; line-height: 1.55; }
+    .msg-footer {
+      padding-top: 9px; border-top: 1px solid var(--ds-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; color: var(--ds-ink-faint);
+    }
+    .link-btn {
+      background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; color: var(--ds-ink); }
+
+    /* Citation Source Proof */
+    .cite-box { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; }
+    .cite-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+    .cite-quote { font-size: 11.5px; line-height: 1.55; color: var(--ds-ink-muted); }
+    .cite-highlight {
+      background: var(--ds-sky-bg); border-bottom: 2px solid var(--ds-primary);
+      color: var(--ds-sky-fg); padding: 1px 3px; font-weight: 600;
+    }
+
+    /* Trace & Flag Panels */
+    .trace-box { padding: 10px 12px; font-size: 10.5px; color: var(--ds-ink-muted); display: flex; flex-direction: column; gap: 4px; }
+    .flag-box { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .flag-row { display: flex; gap: 6px; align-items: center; }
+
+    /* System-1 Action Tray */
+    #s1-action-tray {
+      flex-shrink: 0; padding: 10px 14px;
+      background: var(--ds-subtle); border-top: 1px solid var(--ds-hairline);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .s1-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+    .s1-card { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* Composer */
+    .composer-wrap {
+      flex-shrink: 0; padding: 12px 14px;
+      background: var(--ds-surface); border-top: 1px solid var(--ds-hairline);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .composer-row { display: flex; gap: 8px; align-items: center; }
+    .composer-foot { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--ds-ink-faint); }
+
+    /* Floating Launcher (when minimized) */
+    #assist-launcher {
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      filter: drop-shadow(0 8px 18px rgba(2, 18, 32, 0.22));
+    }
+
+    /* Hexel Beveled Geometry Engine */
+    .sh-card, .sh-subtle, .sh-bevel, .sh-btn-outline, .sh-badge, .sh-chip {
+      position: relative; border-radius: 0 !important; border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after, .sh-bevel::after, .sh-btn-outline::after, .sh-badge::after, .sh-chip::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-card   { --b: 8px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+
+    .sh-input {
+      border-radius: 0 !important; --b: 5px; --bd: var(--ds-control-bd);
+      border: 1px solid var(--bd); background-origin: border-box;
+      background-color: var(--ds-surface); color: var(--ds-ink);
+      height: 36px; padding: 0 11px; font-size: 12.5px; width: 100%; font-family: inherit;
+      background-image:
+        linear-gradient(135deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+      clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b));
+    }
+    .sh-input:focus { --bd: var(--ds-primary); outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+
+    /* Buttons (Exact 2-corner asymmetric Primary CTA) */
+    .sh-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 14px; font-size: 12.5px; font-weight: 500; font-family: inherit;
+      cursor: pointer; white-space: nowrap; transition: background-color 130ms ease, transform 90ms ease;
+    }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible, .sh-chip:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+    .sh-btn-outline { --b: 5px; --bd: var(--ds-control-bd); background-color: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost {
+      background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent;
+      width: 30px; height: 30px; padding: 0;
+      clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+    }
+    .sh-btn-ghost:hover { background-color: var(--ds-surface); color: var(--ds-ink); }
+
+    .sh-badge {
+      --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 7px; font-size: 10.5px; font-weight: 600; white-space: nowrap;
+    }
+    .sh-chip {
+      --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; font-size: 11.5px; font-weight: 500; font-family: inherit;
+      background-color: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer;
+    }
+    .sh-chip:hover { --bd: var(--ds-sky-bd); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); }
+    .sh-chip.on { --bd: var(--ds-primary); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; }
+    .hex-pip {
+      display: inline-block; width: 6px; height: 6px; background-color: currentColor; flex-shrink: 0;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+
+    /* Workman's Desk Notices */
+    .sh-notice {
+      --b: 7px; --bd: var(--ds-hairline); position: relative; border-radius: 0 !important;
+      border: 1px solid var(--bd); background-color: var(--ds-surface); color: var(--ds-ink);
+      box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+    }
+    .sh-notice::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+    }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-info { --rail: var(--ds-primary);   --bd: var(--ds-sky-bd); }
+
+    @keyframes msgIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-enter { animation: msgIn 160ms ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Host App Header -->
+  <header class="host-header">
+    <div class="host-brand">
+      <div class="host-logo">AB</div>
+      <div class="host-title">ACME Bank (SG) <span class="host-sub">· Employee operations portal</span></div>
+    </div>
+    <div class="host-actions">
+      <button type="button" onclick="toggleTheme()" class="sh-btn sh-btn-outline" style="height:30px;padding:0 11px;font-size:11.5px;">Toggle dark mode</button>
+      <span class="sh-subtle mono" style="padding:4px 9px;font-size:11.5px;color:var(--ds-ink-muted);">Wei Lin Tan</span>
+    </div>
+  </header>
+
+  <!-- Responsive Split Workspace: Host Portal (Left) + Docked onech Assist (Right) -->
+  <div class="workspace">
+    <main id="host-main" class="host-main host-faded">
+      <div>
+        <h1 class="host-h1">Operations home</h1>
+        <p class="host-lead">Internal policies, SAP invoice lookups, and compliance approvals — with <strong>onech Assist</strong> docked on the right.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="sh-card kpi-card">
+          <div class="kpi-label">Pending wire approvals</div>
+          <div class="kpi-val mono tabular">4</div>
+          <div class="kpi-sub">2 cross-border SGD → THB</div>
+        </div>
+        <div class="sh-card kpi-card">
+          <div class="kpi-label">SAP S/4HANA status</div>
+          <div class="mono" style="font-size:13px;font-weight:600;color:var(--ds-mint-fg);margin-top:4px;">● Connected (Singapore)</div>
+          <div class="kpi-sub">Last synced 2 mins ago</div>
+        </div>
+        <div class="sh-card kpi-card">
+          <div class="kpi-label">Try System-1 actions</div>
+          <div class="kpi-sub" style="color:var(--ds-ink-muted);margin-top:2px;">Type <code class="mono">"invoice"</code> or <code class="mono">"waive"</code> in the assistant to trigger instant actions in ~14ms.</div>
+        </div>
+      </div>
+
+      <div class="sh-card prompt-card">
+        <div class="kicker">Quick test prompts</div>
+        <div class="chip-row">
+          <button type="button" onclick="injectPrompt('What is our approval threshold for international wire fee waivers?')" class="sh-chip">Wire fee waiver policy (RAG + citation)</button>
+          <button type="button" onclick="injectTyping('check invoice PO-450019283')" class="sh-chip">Type "check invoice" (System-1 action)</button>
+          <button type="button" onclick="injectTyping('waive wire fee for corporate client')" class="sh-chip">Type "waive wire fee" (System-1 action)</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SURFACE 3: WHITE-LABELED EMBEDDED ASSISTANT DRAWER (onech Assist)     -->
+    <!-- ===================================================================== -->
+    <aside id="assist-dock" aria-label="ACME Bank Assistant">
+      <!-- White-Labeled Customer Header -->
+      <div class="assist-hdr">
+        <div class="assist-hdr-left">
+          <svg width="24" height="24" viewBox="0 0 30 30" fill="none" style="flex-shrink:0;">
+            <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.7" fill="var(--ds-surface)"/>
+            <circle cx="15" cy="15" r="2.6" fill="#5ECAE8"/>
+          </svg>
+          <div style="min-width:0;">
+            <div class="assist-hdr-title-row">
+              <span class="assist-hdr-title">ACME Bank Assistant</span>
+              <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip"></span>SG</span>
+            </div>
+            <div id="assist-status" class="assist-hdr-sub mono">Ready · ap-southeast-1 · Grounded</div>
+          </div>
+        </div>
+        <div class="assist-hdr-btns">
+          <button type="button" onclick="toggleExpand()" aria-label="Toggle wide view" title="Expand / compact" class="sh-btn sh-btn-ghost">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button type="button" onclick="toggleWidget(false)" aria-label="Minimize assistant" class="sh-btn sh-btn-ghost">✕</button>
+        </div>
+      </div>
+
+      <!-- Conversation Stream -->
+      <div id="chat-stream">
+        <div class="msg-user-wrap">
+          <div class="sh-bevel msg-user">
+            What is our approval threshold for international wire fee waivers?
+          </div>
+        </div>
+
+        <div class="sh-card msg-ai">
+          <div>
+            Relationship managers may waive international wire fees up to <strong class="mono">SGD 250.00</strong> per quarter without escalation. Any waiver above <strong class="mono">SGD 250.00</strong> requires dual-control supervisor sign-off before posting to SAP.
+          </div>
+
+          <div class="chip-row" style="gap:6px;">
+            <button type="button" onclick="toggleCitation('cite-1', this)" class="sh-chip on" style="padding:2px 7px;font-size:11px;">[1] SG Wire Fee Policy · p.4</button>
+            <button type="button" onclick="toggleCitation('cite-2', this)" class="sh-chip" style="padding:2px 7px;font-size:11px;">[2] MAS TRM §9.2</button>
+          </div>
+
+          <!-- Inline Visual Source Proof Drawer -->
+          <div id="cite-1" class="sh-notice sh-notice-info cite-box">
+            <div class="cite-meta">
+              <span class="mono" style="font-weight:600;color:var(--ds-sky-fg);">SG_Wire_Fee_Policy_2026.pdf · p.4</span>
+              <span class="mono" style="color:var(--ds-mint-fg);">0.97 match</span>
+            </div>
+            <div class="cite-quote">
+              “…Frontline agents are authorized to grant fee concessions up to <span class="cite-highlight">SGD 250.00 per client per calendar quarter</span>. Concessions exceeding this threshold require <span class="cite-highlight">dual-control supervisor approval</span> recorded in the audit log.”
+            </div>
+          </div>
+
+          <div id="cite-2" class="hidden sh-notice sh-notice-info cite-box">
+            <div class="cite-meta">
+              <span class="mono" style="font-weight:600;color:var(--ds-sky-fg);">MAS_TRM_Guidelines.pdf · §9.2</span>
+              <span class="mono" style="color:var(--ds-mint-fg);">0.94 match</span>
+            </div>
+            <div class="cite-quote">
+              “…Financial institutions should enforce <span class="cite-highlight">segregation of duties (maker-checker quorum)</span> for fee reversals and high-value payment overrides.”
+            </div>
+          </div>
+
+          <!-- Tier-3 Trace & Feedback -->
+          <div class="msg-footer">
+            <button type="button" onclick="document.getElementById('trace-1').classList.toggle('hidden')" class="link-btn mono">
+              Trace: Bedrock Claude (SG) · 1.1s ▾
+            </button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" onclick="this.textContent='✓ Marked helpful';this.style.color='var(--ds-mint-fg)'" class="link-btn">Helpful</button>
+              <span>·</span>
+              <button type="button" onclick="document.getElementById('flag-panel-1').classList.toggle('hidden')" class="link-btn">Flag answer</button>
+            </div>
+          </div>
+
+          <div id="trace-1" class="hidden sh-subtle trace-box mono">
+            <div>1. Hexel System-1 intent check: open_policy_qa (13ms)</div>
+            <div>2. Knowledge Base retrieval (ap-southeast-1): 2 chunks &ge; 0.94</div>
+            <div>3. Bedrock Claude Sonnet (Singapore): grounded · 0 PII leaked</div>
+          </div>
+
+          <!-- Extensible Multi-Select Feedback Panel -->
+          <div id="flag-panel-1" class="hidden sh-subtle flag-box">
+            <div style="font-size:11px;font-weight:600;">What was wrong with this answer? (multi-select)</div>
+            <div id="flag-chips-1" class="chip-row" style="gap:5px;">
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip" style="padding:2px 7px;font-size:10.5px;">Outdated policy</button>
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip" style="padding:2px 7px;font-size:10.5px;">Wrong threshold</button>
+              <button type="button" onclick="this.classList.toggle('on')" class="sh-chip" style="padding:2px 7px;font-size:10.5px;">Missing citation</button>
+            </div>
+            <div class="flag-row">
+              <input id="flag-custom-1" type="text" placeholder="Add another reason…" onkeydown="if(event.key==='Enter'){event.preventDefault();addFlagChip();}" class="sh-input" style="height:30px;font-size:11px;flex:1;" />
+              <button type="button" onclick="addFlagChip()" class="sh-btn sh-btn-outline" style="height:30px;padding:0 9px;font-size:11px;">+ Add</button>
+              <button type="button" onclick="submitFlag()" class="sh-btn sh-btn-primary" style="height:30px;padding:0 11px;font-size:11px;">Submit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System-1 "Autocomplete for Actions" Tray -->
+      <div id="s1-action-tray" class="hidden">
+        <div class="s1-hdr">
+          <span style="font-weight:600;color:var(--ds-sky-fg);display:inline-flex;align-items:center;gap:6px;">
+            <span class="hex-pip"></span>Suggested instant action
+          </span>
+          <span id="s1-action-meta" class="mono faint">Hexel System-1 · 14ms</span>
+        </div>
+        <div id="s1-action-body"></div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <div class="composer-row">
+          <input id="chat-input" type="text" oninput="onComposerType()" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}" placeholder="Ask a question or type an action…" class="sh-input" style="flex:1;" />
+          <button type="button" onclick="sendChat()" class="sh-btn sh-btn-primary">Send</button>
+        </div>
+        <div class="composer-foot">
+          <span>Data stays in Singapore (ap-southeast-1)</span>
+          <span class="mono">Powered by onech Assist</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Hexel Launcher Button (shown when drawer is minimized) -->
+  <div id="assist-launcher" class="hidden">
+    <button type="button" onclick="toggleWidget(true)" class="sh-btn sh-btn-primary" style="height:44px;padding:0 18px;">
+      <svg width="18" height="18" viewBox="0 0 30 30" fill="none">
+        <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="currentColor" stroke-width="1.9"/>
+        <circle cx="15" cy="15" r="2.6" fill="currentColor"/>
+      </svg>
+      <span>ACME Bank Assistant</span>
+    </button>
+  </div>
+
+  <script>
+    window.toggleTheme = function() {
+      const cur = document.documentElement.dataset.theme;
+      document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+    };
+    window.toggleExpand = function() {
+      document.getElementById('assist-dock').classList.toggle('expanded');
+    };
+    window.toggleWidget = function(open) {
+      document.getElementById('assist-dock').classList.toggle('hidden', !open);
+      document.getElementById('assist-launcher').classList.toggle('hidden', open);
+      document.getElementById('host-main').classList.toggle('host-faded', open);
+    };
+    window.toggleCitation = function(id, btn) {
+      ['cite-1', 'cite-2'].forEach(cid => {
+        const el = document.getElementById(cid);
+        if (cid === id) el.classList.toggle('hidden');
+        else el.classList.add('hidden');
+      });
+      btn.parentElement.querySelectorAll('.sh-chip').forEach(c => c.classList.remove('on'));
+      if (!document.getElementById(id).classList.contains('hidden')) btn.classList.add('on');
+    };
+    window.addFlagChip = function() {
+      const inp = document.getElementById('flag-custom-1');
+      const val = inp.value.trim();
+      if (!val) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sh-chip on';
+      b.style.cssText = 'padding:2px 7px;font-size:10.5px;';
+      b.textContent = val;
+      b.onclick = () => b.classList.toggle('on');
+      document.getElementById('flag-chips-1').appendChild(b);
+      inp.value = '';
+    };
+    window.submitFlag = function() {
+      document.getElementById('flag-panel-1').innerHTML =
+        `<div style="font-size:11px;font-weight:500;color:var(--ds-mint-fg);">✓ Feedback logged to evaluation queue (no PII stored).</div>`;
+    };
+
+    window.onComposerType = function() {
+      const val = (document.getElementById('chat-input').value || '').trim().toLowerCase();
+      const tray = document.getElementById('s1-action-tray');
+      const body = document.getElementById('s1-action-body');
+      const meta = document.getElementById('s1-action-meta');
+
+      if (!val) { tray.classList.add('hidden'); return; }
+
+      if (val.includes('invoice') || val.includes('po-') || val.includes('sap')) {
+        meta.textContent = 'Hexel System-1 · 14ms · 96% match';
+        body.innerHTML = `
+          <div class="sh-card s1-card">
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:600;">Check SAP invoice status</div>
+              <div style="font-size:11px;color:var(--ds-ink-muted);">Look up PO-450019283 directly in SAP S/4HANA (skips LLM)</div>
+            </div>
+            <button type="button" onclick="runInstantAction('sap')" class="sh-btn sh-btn-primary" style="height:31px;padding:0 11px;font-size:11.5px;">Run lookup</button>
+          </div>`;
+        tray.classList.remove('hidden');
+      } else if (val.includes('waive') || val.includes('wire') || val.includes('fee')) {
+        meta.textContent = 'Hexel System-1 · 15ms · 94% match';
+        body.innerHTML = `
+          <div class="sh-card s1-card">
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:600;">Request wire fee waiver approval</div>
+              <div style="font-size:11px;color:var(--ds-ink-muted);">Routes directly to supervisor quorum queue in onech Desk</div>
+            </div>
+            <button type="button" onclick="runInstantAction('waiver')" class="sh-btn sh-btn-primary" style="height:31px;padding:0 11px;font-size:11.5px;">Open request</button>
+          </div>`;
+        tray.classList.remove('hidden');
+      } else {
+        tray.classList.add('hidden');
+      }
+    };
+
+    window.runInstantAction = function(kind) {
+      document.getElementById('s1-action-tray').classList.add('hidden');
+      document.getElementById('chat-input').value = '';
+      const stream = document.getElementById('chat-stream');
+      const card = document.createElement('div');
+      card.className = 'msg-enter';
+      if (kind === 'sap') {
+        card.innerHTML = `
+          <div class="sh-notice sh-notice-ok cite-box">
+            <div class="cite-meta"><span style="font-weight:600;">SAP S/4HANA · PO-450019283</span><span class="mono" style="color:var(--ds-mint-fg);">Instant action · 140ms</span></div>
+            <div style="font-size:12px;color:var(--ds-ink-muted);">Vendor: <strong>Acme Logistics Pte Ltd</strong> · Status: <strong>Awaiting AP review in onech Desk</strong> (Line sum diff SGD 40.00).</div>
+          </div>`;
+      } else {
+        card.innerHTML = `
+          <div class="sh-notice sh-notice-warn cite-box">
+            <div class="cite-meta"><span style="font-weight:600;">Supervisor approval request drafted</span><span class="mono" style="color:var(--ds-orange-fg);">Quorum required</span></div>
+            <div style="font-size:12px;color:var(--ds-ink-muted);">Waivers above SGD 250.00 require dual-control approval. Routed draft <code class="mono">REQ-8841</code> to <strong>onech Desk</strong>.</div>
+          </div>`;
+      }
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+    };
+
+    window.sendChat = function() {
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      document.getElementById('s1-action-tray').classList.add('hidden');
+      const stream = document.getElementById('chat-stream');
+      const u = document.createElement('div');
+      u.className = 'msg-user-wrap msg-enter';
+      u.innerHTML = `<div class="sh-bevel msg-user">${txt.replace(/</g,'&lt;')}</div>`;
+      stream.appendChild(u);
+
+      document.getElementById('assist-status').textContent = 'Thinking · Amazon Bedrock Claude (SG)…';
+      setTimeout(() => {
+        document.getElementById('assist-status').textContent = 'Ready · ap-southeast-1 · Grounded';
+        const r = document.createElement('div');
+        r.className = 'sh-card msg-ai msg-enter';
+        r.innerHTML = `<div>Grounded answer from ACME Bank Singapore policy documents in <code class="mono">ap-southeast-1</code>. Click any citation chip below to inspect the exact source paragraph.</div>
+          <div class="chip-row"><span class="sh-chip on" style="padding:2px 7px;font-size:11px;">[1] Internal Ops Handbook · §4.1</span></div>`;
+        stream.appendChild(r);
+        stream.scrollTop = stream.scrollHeight;
+      }, 450);
+      stream.scrollTop = stream.scrollHeight;
+    };
+
+    window.injectTyping = function(txt) {
+      toggleWidget(true);
+      const inp = document.getElementById('chat-input');
+      inp.value = txt;
+      inp.focus();
+      onComposerType();
+    };
+    window.injectPrompt = function(txt) {
+      toggleWidget(true);
+      document.getElementById('chat-input').value = txt;
+      sendChat();
+    };
+  </script>
+</body>
+</html>
