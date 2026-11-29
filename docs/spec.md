@@ -580,6 +580,54 @@ Business outputs go to the target that onech.yaml names: an SAP prefill or posti
 - `manifests/{run_id}.json` for every data run (see Data outputs).
 - `evals/candidates.yaml` from feedback, promoted to golden sets only by PR (see Human feedback).
 
+### State and drift contract (`onech.state/1`)
+
+The SDK does **not** invent a custom DSL or syntax. It enforces a strict two-tier split:
+
+- **Standard YAML** (validated by strict JSON Schemas in `contracts/`, comments preserved): human- and UI-authored **desired intent** (`requirements.yaml`, `policy.yaml`, `sources.yaml`, `ontology.yaml`, `onech.yaml`).
+- **Canonical JSON (`onech.<kind>/1`)** (sorted keys, UTF-8, deterministic SHA-256 `content_hash`, never hand-edited): machine-generated **compiled DAG, observed state and drift** (`deps.json`, `state.json`, `preflight.json`, `bom.json`, `experiment.json`).
+
+`state.json` (schema `onech.state/1`, validated in `contracts/`) unifies all five drift dimensions — **infra**, **requirement**, **schema**, **quality** and **cost** — into one auditable envelope written by `discover`, `compose`, `preflight`, `deploy`, `doctor` and `evals.cadence`:
+
+```json
+{
+  "schema": "onech.state/1",
+  "customer": "acme",
+  "environment": "prod",
+  "git_sha": "3f9c2e1",
+  "captured_at": "2026-11-28T22:00:00Z",
+  "content_hash": "sha256:...",
+  "desired_ref": { "onech_yaml_sha256": "...", "deps_json_sha256": "..." },
+  "observed": {
+    "account":  { "source": "customer_run_scan", "vpc_id": "vpc-0abc", "egress": "network_firewall" },
+    "stack":    { "outputs_hash": "...", "sdk_version": "0.1.0", "models": ["anthropic.claude-sonnet-5"] },
+    "pricing":  { "source": "live", "fetched_at": "2026-11-28T21:55:00Z", "hash": "sha256:..." },
+    "schemas":  { "ontology_lock_hash": "...", "db_migration": "0014" },
+    "quality":  { "last_cadence_run": "2026-11-28", "docai_ci95_low": 0.962, "cost_usd_per_case": 0.008 }
+  },
+  "drift": [
+    {
+      "kind": "infra",
+      "path": "aiapps.network.egress",
+      "severity": "blocking",
+      "desired": "network_firewall",
+      "observed": "nat",
+      "detected_by": "preflight.network",
+      "owner": "customer",
+      "remediation": "Restore Network Firewall route on private subnets"
+    }
+  ]
+}
+```
+
+| Drift `kind` | Compared against | Detected by |
+| --- | --- | --- |
+| `infra` | Live AWS account (VPC, KMS, Bedrock access, CloudFormation) vs. `onech.yaml` / `outputs.json` | `preflight`, `doctor` |
+| `requirement` | Edited `requirements.yaml` / `policy.yaml` vs. verified `deps.json` leaves | `compose` |
+| `schema` | Live Postgres `information_schema` or Databricks Unity Catalog vs. `ontology.lock.json` | `ontology` drift check |
+| `quality` | Live production `trace_snapshot` accuracy vs. golden-set baseline | `evals.cadence` |
+| `cost` | Live AWS Price List API / Cost Explorer spend vs. `bom.json` and `llm.budgets` | `preflight`, `evals.cadence` |
+
 ### What the SDK never outputs
 
 - Customer data outside the configured region (default ap-southeast-1), except model inference under a recorded exception (global on the standard profile, geo where policy allows it) or where policy.yaml allows it with a signed transfer assessment.
