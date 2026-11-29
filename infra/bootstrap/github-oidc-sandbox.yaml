@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Bootstrap GitHub Actions OIDC provider and least-privilege sandbox CI role
+  for 1chphani/onech-aiapps in ap-southeast-1 (per docs/spec.md guardrails).
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: "1chphani/onech-aiapps"
+    Description: "GitHub repository in owner/repo format allowed to assume the sandbox role."
+  CreateOidcProvider:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: "Set to false if token.actions.githubusercontent.com OIDC provider already exists in this account."
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ""
+    Description: "ARN of existing GitHub OIDC provider if CreateOidcProvider is false."
+  AllowedRegion:
+    Type: String
+    Default: "ap-southeast-1"
+    Description: "Only AWS region permitted for sandbox deployments."
+
+Conditions:
+  ShouldCreateOidcProvider: !Equals [!Ref CreateOidcProvider, "true"]
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: ShouldCreateOidcProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  SandboxPermissionBoundary:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: onech-aiapps-sandbox-boundary
+      Description: "Permission boundary denying IAM writes, KMS deletion, data-store deletes, and non-configured regions."
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowWithinConfiguredRegion
+            Effect: Allow
+            Action: "*"
+            Resource: "*"
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: !Ref AllowedRegion
+          - Sid: DenyIamWritesAndKmsDeletes
+            Effect: Deny
+            Action:
+              - "iam:Create*"
+              - "iam:Delete*"
+              - "iam:Put*"
+              - "iam:Update*"
+              - "iam:Attach*"
+              - "iam:Detach*"
+              - "kms:ScheduleKeyDeletion"
+              - "kms:DisableKey"
+              - "rds:DeleteDBCluster"
+              - "rds:DeleteDBInstance"
+              - "s3:DeleteBucket"
+            Resource: "*"
+
+  SandboxCiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: onech-aiapps-sandbox-ci
+      Description: "Short-lived OIDC role assumed by GitHub Actions for onech-aiapps preflight and sandbox runs."
+      MaxSessionDuration: 3600
+      PermissionsBoundary: !Ref SandboxPermissionBoundary
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - ShouldCreateOidcProvider
+                - !Ref GitHubOidcProvider
+                - !Ref ExistingOidcProviderArn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:*"
+      Policies:
+        - PolicyName: onech-sandbox-preflight-and-secrets
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadDevSecrets
+                Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                  - secretsmanager:DescribeSecret
+                Resource: !Sub "arn:aws:secretsmanager:${AllowedRegion}:${AWS::AccountId}:secret:onech/dev/*"
+              - Sid: ReadOnlyDiscoverAndPreflight
+                Effect: Allow
+                Action:
+                  - sts:GetCallerIdentity
+                  - bedrock:ListFoundationModels
+                  - bedrock:ListInferenceProfiles
+                  - servicequotas:GetServiceQuota
+                  - kms:DescribeKey
+                  - ec2:DescribeVpcs
+                  - ec2:DescribeSubnets
+                Resource: "*"
+
+Outputs:
+  SandboxCiRoleArn:
+    Description: "Store this ARN in GitHub repo variable AWS_SANDBOX_ROLE_ARN."
+    Value: !GetAtt SandboxCiRole.Arn

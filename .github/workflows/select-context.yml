@@ -1,0 +1,43 @@
+name: Select Context (TypeSafe Jev)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Short description of the coding or design task"
+        required: true
+        type: string
+      top_k:
+        description: "Maximum number of entries to return"
+        required: false
+        default: "8"
+        type: string
+      threshold:
+        description: "Minimum Jev Noul score (0..1)"
+        required: false
+        default: "0.5"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify spec index is current
+        run: python3 scripts/build_spec_index.py --check
+
+      - name: Run context selector
+        env:
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          TASK: ${{ inputs.task }}
+          TOP_K: ${{ inputs.top_k }}
+          THRESHOLD: ${{ inputs.threshold }}
+        run: |
+          python3 scripts/select_context.py "$TASK" \
+            --top-k "$TOP_K" \
+            --threshold "$THRESHOLD"
