@@ -60,6 +60,16 @@ Final wording is refined during implementation, but discovery intake MUST captur
 10. **Extensible Multi-Select by Default (Universal Input Rule):** Every option group defaults to **multi-selection** (except strictly mutually exclusive choices like Yes/No) and ALWAYS provides an inline **`+ Add other…`** text input (or free-text note field) whenever standard presets don't apply or aren't enough.
 11. **Workspace Sharing, Invites & Transactional Notification Emails:** `onech Blueprint` includes a Top Chrome Bar **`Share`** modal (invite by corporate email with role `Collaborator` / `Approver` / `Viewer`, optional note, extensible multi-select email alert triggers, live member management, and restricted vs. org-wide link sharing) plus 4 email-client-safe (`600px`, Outlook/Gmail/Apple Mail safe, HTML + plain-text fallback) transactional templates: **Workspace invitation**, **Prerequisite assigned**, **Ready for sign-off**, and **Blueprint signed off** — strictly containing metadata & deep links only (zero uploaded sample records or credentials in email bodies).
 
+#### `onech Desk` (Surface 2) Source-Proof Grounding Principle
+Human reviewers must never hunt through a source document, call recording, or thread to verify an AI extraction. Every review item in `onech Desk` MUST pair extracted fields with direct, bidirectional **visual or audio proof** on the original artifact:
+- **Default = Low-Confidence Only (Zero Visual Clutter):** By default, only low-confidence / HITL-flagged fields or segments are highlighted (**amber** outline + confidence tag) so the reviewer's attention locks immediately onto what requires confirmation.
+- **Optional `Show high-confidence` Toggle:** A single switch in the source preview header reveals high-confidence verified fields (**emerald**) on demand; focusing any field on the right also pulses its exact source location on the left (and vice versa).
+- **Cross-Modality Application:**
+  - **Documents (PDF / Invoices / Forms):** Color-coded bounding boxes overlaid directly on the source page.
+  - **Audio (Contact Center / Compliance Calls):** Visual waveform timeline with flagged segments highlighted in amber, a one-click **`Play <timestamp>`** jump button, and synchronized transcript spans so reviewers never scrub full recordings.
+  - **Emails / Tickets / Chat Threads:** Inline highlighted evidence spans in the original message thread.
+  - **Images / Field Inspection:** Color-coded region-of-interest (ROI) boxes/polygons on the source image.
+
 ### 6. Validation & Error Handling
 - **Inline Schema Validation:** Every form input binds to a `zod` schema generated from `contracts/*.schema.json`. Errors render inline directly beneath the field with `aria-invalid="true"`, naming the exact failed rule and delta (e.g., `Rule failed: total_equals_sum_of_lines (diff 40.00)`).
 - **Deterministic `compose` Blocking Errors (Exit 10 / 11):** Render as persistent inline Workman's Desk notices (`role="alert"`) with a one-click **Auto-Fix** action when deterministic remediation exists (e.g., switching a cross-region `us.*` model to `ap-southeast-1` under `strict_sg`).
