@@ -53,7 +53,7 @@ cdk = [
 # Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)
 cli = [
   "typer==0.29.2",
-  "rich==15.0.0",
+  "rich==14.3.3",
   "copier==9.19.1",
 ]
 # Phase 2/3 CLI tooling (deferred until needed)

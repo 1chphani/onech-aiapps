@@ -48,7 +48,7 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | cdk-nag | 3.1.0 |
 | cdklabs.genai-idp (IDP Accelerator constructs) | 0.3.1 |
 | typer | 0.29.2 |
-| rich | 15.0.0 |
+| rich | 14.3.3 |
 | copier | 9.19.1 |
 | libcst | 1.9.0 |
 | uv | 0.13.9 |
