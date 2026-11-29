@@ -14,30 +14,30 @@
       "name": "PR #1 architecture & manifest fixups (pins, extras, eject contract, Blueprint split, gate modes, guardrails)",
       "phase": "gate0",
       "track": "B",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [],
       "gates": ["PR #1 merged to main"],
-      "evidence_ref": "docs/authoring-ui-and-pareto-cadence"
+      "evidence_ref": "PR #6 (1abf794)"
     },
     {
       "id": "G0-MODELS",
       "name": "Live ap-southeast-1 Bedrock ListInferenceProfiles + pricing:GetProducts SKU verification",
       "phase": "gate0",
       "track": "ops",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [],
       "gates": ["docs/verified-facts.md updated", "regions/ap-southeast-1.json seeded"],
-      "evidence_ref": null
+      "evidence_ref": ".github/workflows/gate0-probe.yml"
     },
     {
       "id": "G0-PY314",
       "name": "Python 3.14.10 wheel check (x86_64/arm64), Lambda SnapStart check, genai-idp 0.3.1 cdk synth (BDA off)",
       "phase": "gate0",
       "track": "A",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [{"id": "G0-PR1", "type": "hard"}],
       "gates": ["uv lock --python 3.14.10 passes", "cdk-nag clean on genai-idp spike"],
-      "evidence_ref": null
+      "evidence_ref": ".github/workflows/gate0-probe.yml"
     },
     {
       "id": "G0-LEGAL",
