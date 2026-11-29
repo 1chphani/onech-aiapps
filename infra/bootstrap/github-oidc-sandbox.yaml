@@ -49,6 +49,11 @@ Resources:
             Condition:
               StringEquals:
                 aws:RequestedRegion: !Ref AllowedRegion
+          - Sid: AllowAssumeCdkBootstrapRoles
+            Effect: Allow
+            Action:
+              - "sts:AssumeRole"
+            Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/cdk-hnb659fds-*-${AWS::AccountId}-${AllowedRegion}"
           - Sid: DenyIamWritesAndKmsDeletes
             Effect: Deny
             Action:
@@ -109,6 +114,11 @@ Resources:
                   - ec2:DescribeVpcs
                   - ec2:DescribeSubnets
                 Resource: "*"
+              - Sid: AssumeCdkBootstrapRoles
+                Effect: Allow
+                Action:
+                  - sts:AssumeRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/cdk-hnb659fds-*-${AWS::AccountId}-${AllowedRegion}"
 
 Outputs:
   SandboxCiRoleArn:
