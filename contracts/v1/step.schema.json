@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/step.schema.json",
+  "title": "StepEnvelope",
+  "description": "Bounded Step Functions DAG contract (`StepEnvelope[T]`) carrying context, loop/budget/deadline circuit breakers, and inline payload (< 32 KB) or S3 ArtifactRef claim-check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "ctx", "usage"],
+  "oneOf": [
+    { "required": ["payload"], "not": { "required": ["artifact_ref"] } },
+    { "required": ["artifact_ref"], "not": { "required": ["payload"] } }
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "onech.step/1"
+    },
+    "ctx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "step_id",
+        "tenant_id",
+        "trace_id",
+        "causation_id",
+        "hop_count",
+        "budget_remaining_usd",
+        "deadline_epoch_s",
+        "parent_hashes"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "step_id": { "type": "string", "minLength": 1 },
+        "tenant_id": { "type": "string", "minLength": 1 },
+        "trace_id": { "type": "string", "minLength": 1 },
+        "causation_id": { "type": "string", "minLength": 1 },
+        "hop_count": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "budget_remaining_usd": { "type": "number", "minimum": 0 },
+        "deadline_epoch_s": { "type": "integer", "minimum": 0 },
+        "parent_hashes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "payload": {},
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bucket", "key", "sha256", "content_type", "size_bytes"],
+      "properties": {
+        "bucket": { "type": "string", "minLength": 1 },
+        "key": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "content_type": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens", "cost_usd"],
+      "properties": {
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": "number", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
