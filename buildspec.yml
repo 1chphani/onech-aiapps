@@ -50,7 +50,7 @@ phases:
       - uv run ruff check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run ruff format --check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run pyright
-      - AWS_EC2_METADATA_DISABLED=true uv run pytest tests/ -m "not integration and not nightly and not golden"
+      - env -u AWS_EXECUTION_ENV -u ECS_CONTAINER_METADATA_URI -u ECS_CONTAINER_METADATA_URI_V4 AWS_EC2_METADATA_DISABLED=true uv run pytest tests/ -m "not integration and not nightly and not golden"
       - if [ -f apps/blueprint/package.json ]; then pnpm --dir apps/blueprint run typecheck && pnpm --dir apps/blueprint run test; fi
 
   build:
