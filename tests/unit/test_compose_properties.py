@@ -111,7 +111,7 @@ def _base_requirements(
             "sap": {
                 "kind": "s4_odata",
                 "write_mode": "prefill",
-                "base_url_secret": "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sap",
+                "base_url_secret": "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:sap",  # pragma: allowlist secret
             }
         }
     return req
