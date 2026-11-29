@@ -110,7 +110,7 @@ def _build_api(jwk: dict[str, Any]) -> Any:
 
     @api.get("/boom")
     def boom() -> dict[str, Any]:
-        raise RuntimeError("secret-dsn=postgres://admin:supersecret@db.internal/prod")
+        raise RuntimeError("secret-dsn=postgres://admin:supersecret@db.internal/prod")  # pragma: allowlist secret
 
     return api
 
