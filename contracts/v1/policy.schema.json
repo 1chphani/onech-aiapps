@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/policy.schema.json",
+  "title": "PolicyConfig",
+  "description": "Residency, sector, and model governance policy (`policy.yaml`).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data_residency"],
+  "properties": {
+    "data_residency": {
+      "type": "string",
+      "enum": ["region_only", "sg_only", "apac", "global"]
+    },
+    "sector": {
+      "type": "string",
+      "enum": ["general", "bfsi", "public_sector"],
+      "default": "general"
+    },
+    "geo_allowed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["judge", "guardrails"]
+      },
+      "default": []
+    },
+    "judge_models_allowed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "models_signed_opt_in": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "models_with_transfer_assessment": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/deps.schema.json",
+  "title": "DepsGraph",
+  "description": "Requirement-driven dependency DAG (`deps.json`, schema `onech.deps/1`) with `pre_generate | pre_deploy` phases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "nodes", "edges", "leaves"],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "onech.deps/1"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "label", "activated_by"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["requirement", "capability", "leaf"]
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "activated_by": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["requires", "activates"] }
+        }
+      }
+    },
+    "leaves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "phase",
+          "owner",
+          "role",
+          "status",
+          "evidence",
+          "source",
+          "blocking",
+          "tags",
+          "due_date",
+          "activated_by"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["aws", "external", "data", "human"]
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["pre_generate", "pre_deploy"]
+          },
+          "owner": {
+            "type": "string",
+            "enum": ["customer", "1cloudhub"]
+          },
+          "role": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["unknown", "provided", "verified", "waived"]
+          },
+          "evidence": { "type": ["string", "null"] },
+          "source": {
+            "type": "string",
+            "enum": [
+              "interview",
+              "scan",
+              "customer_run_scan",
+              "questionnaire",
+              "assumed_strict",
+              "compose"
+            ]
+          },
+          "blocking": { "type": "boolean" },
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "due_date": { "type": ["string", "null"] },
+          "activated_by": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "waiver": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["by", "reason", "waived_at"],
+            "properties": {
+              "by": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 },
+              "waived_at": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/customer.schema.json",
+  "title": "CustomerMetadata",
+  "description": "Customer metadata input (`customer.json`) for Stage 1 compose.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["customer_id", "name", "aws_account_id", "region"],
+  "properties": {
+    "customer_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aws_account_id": {
+      "type": "string",
+      "pattern": "^[0-9]{12}$"
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[a-z]+-[0-9]+$"
+    },
+    "sector": {
+      "type": "string",
+      "enum": ["general", "bfsi", "public_sector"]
+    }
+  }
+}

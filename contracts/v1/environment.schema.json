@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/environment.schema.json",
+  "title": "EnvironmentConfig",
+  "description": "Stage 0 discovered AWS account/network/IdP environment (`environment.yaml`). Network facts are never defaulted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["region", "aws_account_id", "discovery_method", "_source"],
+  "properties": {
+    "region": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[a-z]+-[0-9]+$"
+    },
+    "aws_account_id": {
+      "type": "string",
+      "pattern": "^[0-9]{12}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "discovery_method": {
+      "type": "string",
+      "enum": [
+        "scan",
+        "customer_run_scan",
+        "vended_account",
+        "documents",
+        "questionnaire"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "idp_type": { "type": "string", "enum": ["oidc", "saml", "cognito_native"] },
+        "issuer": { "type": "string", "format": "uri" },
+        "mfa_enforced": { "type": "boolean" }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vpc_id": { "type": "string", "pattern": "^vpc-[0-9a-f]+$" },
+        "private_subnet_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^subnet-[0-9a-f]+$" }
+        },
+        "egress": {
+          "type": "string",
+          "enum": ["customer_inspection_vpc", "network_firewall", "nat"]
+        }
+      }
+    },
+    "bedrock_models_available": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "kms_keys": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^arn:aws:kms:" }
+    },
+    "_source": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "scan",
+          "customer_run_scan",
+          "vended_account",
+          "documents",
+          "questionnaire",
+          "assumed_strict"
+        ]
+      }
+    }
+  }
+}

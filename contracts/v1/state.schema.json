@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onech.1cloudhub.com/contracts/v1/state.schema.json",
+  "title": "StateEnvelope",
+  "description": "Compiled observed state and 5-dimension drift contract (`state.json`, schema `onech.state/1`).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "customer",
+    "environment",
+    "git_sha",
+    "captured_at",
+    "content_hash",
+    "desired_ref",
+    "observed",
+    "drift"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "onech.state/1"
+    },
+    "customer": { "type": "string", "minLength": 1 },
+    "environment": { "type": "string", "minLength": 1 },
+    "git_sha": { "type": "string", "minLength": 7 },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "desired_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["onech_yaml_sha256", "deps_json_sha256"],
+      "properties": {
+        "onech_yaml_sha256": { "type": "string", "minLength": 1 },
+        "deps_json_sha256": { "type": "string", "minLength": 1 }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "account": { "type": "object" },
+        "stack": { "type": "object" },
+        "pricing": { "type": "object" },
+        "schemas": { "type": "object" },
+        "quality": { "type": "object" }
+      }
+    },
+    "drift": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path",
+          "severity",
+          "desired",
+          "observed",
+          "detected_by",
+          "owner",
+          "remediation"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["infra", "requirement", "schema", "quality", "cost"]
+          },
+          "path": { "type": "string", "minLength": 1 },
+          "severity": {
+            "type": "string",
+            "enum": ["blocking", "warning", "info"]
+          },
+          "desired": {},
+          "observed": {},
+          "detected_by": { "type": "string", "minLength": 1 },
+          "owner": {
+            "type": "string",
+            "enum": ["customer", "1cloudhub"]
+          },
+          "remediation": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
