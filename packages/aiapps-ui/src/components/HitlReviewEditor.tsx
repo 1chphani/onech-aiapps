@@ -279,7 +279,11 @@ export function HitlReviewEditor({
               </div>
 
               {activeProof.kind === "document" ? (
-                <div className="ui-proof-canvas" aria-label="Document visual proof canvas">
+                <div
+                  className="ui-proof-canvas"
+                  role="region"
+                  aria-label="Document visual proof canvas"
+                >
                   <div className="space-y-2 text-xs ui-mono ui-muted">
                     {(activeProof.documentLines ?? [activeProof.excerpt]).map((line, idx) => (
                       <div key={idx} className="leading-relaxed">
@@ -289,6 +293,7 @@ export function HitlReviewEditor({
                   </div>
                   {activeProof.boundingBox ? (
                     <div
+                      role="img"
                       className={`ui-proof-bbox ${
                         activeFieldIsLow ? "ui-proof-bbox-warning" : ""
                       }`}

@@ -203,3 +203,48 @@ jobs:
         run: |
           pnpm --dir apps/blueprint exec playwright install --with-deps chromium
           pnpm --dir apps/blueprint run test:a11y
+
+  ts-and-ui-packages:
+    name: "Phase 2/3 TS, CDK-TS & Hexel UI (Desk/Studio/Assist)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "12.23.0"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Typecheck, test, and build TS & CDK-TS packages
+        run: |
+          for pkg in packages/aiapps-ts packages/aiapps-cdk-ts packages/aiapps-chat-widget packages/aiapps-ui; do
+            echo "=== ${pkg} ==="
+            pnpm --dir "${pkg}" install
+            pnpm --dir "${pkg}" run typecheck
+            pnpm --dir "${pkg}" run test
+            pnpm --dir "${pkg}" run build
+          done
+
+      - name: Typecheck, test, and build onech Studio & onech Desk
+        run: |
+          for app in apps/studio apps/desk; do
+            echo "=== ${app} ==="
+            pnpm --dir "${app}" install
+            pnpm --dir "${app}" run typecheck
+            pnpm --dir "${app}" run test
+            pnpm --dir "${app}" run build
+          done
+
+      - name: WCAG 2.2 AA & offline Playwright + axe-core checks (Studio & Desk)
+        run: |
+          pnpm --dir apps/studio exec playwright install --with-deps chromium
+          pnpm --dir apps/studio run test:a11y
+          pnpm --dir apps/desk run test:a11y
+

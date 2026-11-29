@@ -1736,6 +1736,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
@@ -1864,6 +1865,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
@@ -4508,6 +4510,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps/src/onech/aiapps/data/pipeline.py"
       ],
       "symbols": []
@@ -4532,6 +4535,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps/src/onech/aiapps/data/pipeline.py",
         "packages/aiapps/src/onech/aiapps/feedback/__init__.py"
       ],
@@ -4805,7 +4809,7 @@
     {
       "file": "packages/aiapps/src/onech/aiapps/gate/runner.py",
       "module": "onech.aiapps.gate.runner",
-      "line_count": 548,
+      "line_count": 550,
       "summary": "Offline PR quality gate runner (`F10a-GATE-PR`).",
       "imports": [
         "__future__",
@@ -5028,7 +5032,7 @@
           "name": "_check_spec_and_code_index",
           "kind": "function",
           "start_line": 384,
-          "end_line": 417,
+          "end_line": 419,
           "args": [
             "repo_dir",
             "runner",
@@ -5047,8 +5051,8 @@
         {
           "name": "_check_eject_dry_run",
           "kind": "function",
-          "start_line": 420,
-          "end_line": 442,
+          "start_line": 422,
+          "end_line": 444,
           "args": [
             "repo_dir"
           ],
@@ -5062,8 +5066,8 @@
         {
           "name": "_check_tests",
           "kind": "function",
-          "start_line": 445,
-          "end_line": 473,
+          "start_line": 447,
+          "end_line": 475,
           "args": [
             "repo_dir",
             "runner",
@@ -5080,8 +5084,8 @@
         {
           "name": "_compute_gate_hash",
           "kind": "function",
-          "start_line": 476,
-          "end_line": 478,
+          "start_line": 478,
+          "end_line": 480,
           "args": [
             "payload"
           ],
@@ -5096,8 +5100,8 @@
         {
           "name": "run_gate",
           "kind": "function",
-          "start_line": 481,
-          "end_line": 548,
+          "start_line": 483,
+          "end_line": 550,
           "args": [
             "repo_dir"
           ],
@@ -6893,7 +6897,8 @@
         "onech.aiapps.mcp.harness"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
       ],
       "symbols": []
     },
@@ -6913,6 +6918,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps/src/onech/aiapps/mcp/__init__.py"
       ],
       "symbols": [
@@ -7090,7 +7096,8 @@
         "onech.aiapps.ontology.store"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py"
       ],
       "symbols": []
     },
@@ -7113,6 +7120,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps/src/onech/aiapps/ontology/__init__.py"
       ],
       "symbols": [
@@ -10799,7 +10807,7 @@
     {
       "file": "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
       "module": "onech.aiapps_cli.main",
-      "line_count": 904,
+      "line_count": 1178,
       "summary": "Thin Typer CLI shell for `onech aiapps` (lazy imports to keep --help < 100 ms).",
       "imports": [
         "__future__",
@@ -10809,23 +10817,29 @@
         "json",
         "onech.aiapps.compose",
         "onech.aiapps.compose.pricing",
+        "onech.aiapps.config.models",
         "onech.aiapps.deps",
         "onech.aiapps.deps.catalog",
         "onech.aiapps.discover",
         "onech.aiapps.eject",
         "onech.aiapps.errors",
+        "onech.aiapps.feedback.loop",
         "onech.aiapps.gate",
         "onech.aiapps.generate",
+        "onech.aiapps.mcp.harness",
+        "onech.aiapps.ontology.store",
         "onech.aiapps.preflight",
         "onech.aiapps.validate",
         "onech.aiapps_cli",
         "onech.aiapps_cli.output",
         "onech.aiapps_cli.ui_bridge",
         "pathlib",
+        "pydantic",
         "sys",
         "threading",
         "typer",
-        "typing"
+        "typing",
+        "yaml"
       ],
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py"
@@ -10834,8 +10848,8 @@
         {
           "name": "_CliState",
           "kind": "class",
-          "start_line": 42,
-          "end_line": 45,
+          "start_line": 45,
+          "end_line": 48,
           "bases": [],
           "doc": "",
           "methods": []
@@ -10843,8 +10857,8 @@
         {
           "name": "_parse_clock",
           "kind": "function",
-          "start_line": 48,
-          "end_line": 62,
+          "start_line": 51,
+          "end_line": 65,
           "args": [
             "raw"
           ],
@@ -10859,8 +10873,8 @@
         {
           "name": "_default_contracts_dir",
           "kind": "function",
-          "start_line": 65,
-          "end_line": 70,
+          "start_line": 68,
+          "end_line": 73,
           "args": [],
           "doc": "",
           "calls": [
@@ -10873,8 +10887,8 @@
         {
           "name": "_effective_output_mode",
           "kind": "function",
-          "start_line": 73,
-          "end_line": 82,
+          "start_line": 76,
+          "end_line": 85,
           "args": [
             "state",
             "output",
@@ -10888,8 +10902,8 @@
         {
           "name": "run_with_error_handling",
           "kind": "function",
-          "start_line": 85,
-          "end_line": 127,
+          "start_line": 88,
+          "end_line": 130,
           "args": [],
           "doc": "Execute a CLI action and emit canonical output / exit code for all 15 `ExitCode` values.",
           "calls": [
@@ -10903,8 +10917,8 @@
         {
           "name": "build_app",
           "kind": "function",
-          "start_line": 130,
-          "end_line": 836,
+          "start_line": 133,
+          "end_line": 1110,
           "args": [],
           "doc": "Build and return the Typer application tree (`onech aiapps ...`).",
           "calls": [
@@ -10913,9 +10927,12 @@
             "Event",
             "Exit",
             "ExitCode",
+            "FeedbackLoop",
+            "McpHarness",
             "OnechError",
             "Option",
             "Path",
+            "PolicyConfig",
             "StaticPreflightProbe",
             "Typer",
             "_CliState",
@@ -10924,17 +10941,14 @@
             "_load_deps_json",
             "_parse_clock",
             "add_typer",
-            "append",
-            "as_posix",
-            "callback",
-            "cast"
+            "append"
           ]
         },
         {
           "name": "_wants_json",
           "kind": "function",
-          "start_line": 839,
-          "end_line": 847,
+          "start_line": 1113,
+          "end_line": 1121,
           "args": [
             "args"
           ],
@@ -10952,8 +10966,8 @@
         {
           "name": "entry_point",
           "kind": "function",
-          "start_line": 850,
-          "end_line": 904,
+          "start_line": 1124,
+          "end_line": 1178,
           "args": [
             "argv"
           ],
