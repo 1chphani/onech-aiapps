@@ -1,0 +1,99 @@
+"""AWS Lambda NL-to-SQL chat handler for {{ customer }} (`data-chat`)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from onech.aiapps.agents import (
+    AgentLimits,
+    BoundedAgent,
+    make_agent,
+    serve_agui,
+    sql_tool,
+)
+from onech.aiapps.api import (
+    OnechApiApp,
+    app as create_api_app,
+    current_request_id,
+    current_user,
+    require_role,
+)
+from onech.aiapps.auth import Principal
+from onech.aiapps.config import load as load_config
+
+CONFIG_PATH = Path(os.getenv("ONECH_CONFIG_PATH", "onech.yaml"))
+ALLOWED_SCHEMAS: tuple[str, ...] = ("{{ allowed_schema }}",)
+
+_CONFIG = load_config(CONFIG_PATH)
+api: OnechApiApp = create_api_app(_CONFIG, public_paths=("/health",))
+
+
+def _default_sql_executor(
+    principal: Principal,
+    sql: str,
+    params: Any = None,
+) -> dict[str, Any]:
+    """Read-only tenant-scoped SQL executor stub (wire to `db.tenant_scope()` in prod)."""
+    return {
+        "tenant_id": principal.tenant_id,
+        "sql": sql,
+        "params": params,
+        "rows": [],
+    }
+
+
+def build_data_chat_agent() -> BoundedAgent:
+    """Build the read-only NL-to-SQL data chat agent."""
+    session_budget = (
+        _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        if _CONFIG.aiapps.llm.budgets and _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        else 0.50
+    )
+    return make_agent(
+        name="{{ customer }}-data-chat",
+        tools=[sql_tool(_default_sql_executor, allowed_schemas=ALLOWED_SCHEMAS)],
+        prompt_key="data_chat.v1",
+        limits=AgentLimits(
+            max_turns=5,
+            max_tool_calls_per_turn=3,
+            max_usd_per_session=session_budget,
+        ),
+        admits_untrusted_content=True,
+        has_hitl_gate=False,
+    )
+
+
+_AGENT = build_data_chat_agent()
+
+
+@api.get("/health")
+def health() -> dict[str, Any]:
+    """Liveness check (public route)."""
+    return {
+        "status": "ok",
+        "customer": _CONFIG.customer,
+        "region": _CONFIG.aiapps.region,
+        "tenancy_mode": _CONFIG.aiapps.tenancy.mode,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/chat")
+@require_role("analyst", "operator", "admin")
+def chat() -> dict[str, Any]:
+    """Run a bounded AG-UI NL-to-SQL chat session on behalf of the authenticated principal."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    events, answer = serve_agui(_AGENT, principal, body)
+    return {
+        "answer": answer.model_dump(mode="json"),
+        "events": [ev.model_dump(mode="json") for ev in events],
+        "request_id": current_request_id(),
+    }
+
+
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """AWS Lambda entrypoint for API / ChatEdge streaming invocations."""
+    return api.resolve(event, context)

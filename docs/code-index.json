@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 78,
+  "module_count": 91,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -11,11 +11,14 @@
         "__future__"
       ],
       "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
+        "packages/aiapps/src/onech/aiapps/agents/__init__.py",
+        "packages/aiapps/src/onech/aiapps/agents/runtime.py",
         "packages/aiapps/src/onech/aiapps/api/__init__.py",
         "packages/aiapps/src/onech/aiapps/api/pagination.py",
         "packages/aiapps/src/onech/aiapps/api/problem.py",
@@ -30,6 +33,8 @@
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
         "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/data/__init__.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py",
         "packages/aiapps/src/onech/aiapps/db/__init__.py",
         "packages/aiapps/src/onech/aiapps/db/connection.py",
         "packages/aiapps/src/onech/aiapps/db/migrations.py",
@@ -43,6 +48,8 @@
         "packages/aiapps/src/onech/aiapps/eject/ejector.py",
         "packages/aiapps/src/onech/aiapps/evals/__init__.py",
         "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/feedback/__init__.py",
+        "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/gate/__init__.py",
         "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/__init__.py",
@@ -52,12 +59,16 @@
         "packages/aiapps/src/onech/aiapps/jobs/__init__.py",
         "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
         "packages/aiapps/src/onech/aiapps/jobs/runner.py",
+        "packages/aiapps/src/onech/aiapps/kpi/__init__.py",
+        "packages/aiapps/src/onech/aiapps/kpi/metrics.py",
         "packages/aiapps/src/onech/aiapps/llm/__init__.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/pii/__init__.py",
         "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/__init__.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/__init__.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/store.py",
         "packages/aiapps/src/onech/aiapps/sap/__init__.py",
         "packages/aiapps/src/onech/aiapps/sap/client.py",
         "packages/aiapps/src/onech/aiapps/storage/__init__.py",
@@ -65,9 +76,475 @@
         "packages/aiapps/src/onech/aiapps/tenancy/__init__.py",
         "packages/aiapps/src/onech/aiapps/tenancy/registry.py",
         "packages/aiapps/src/onech/aiapps/validate/__init__.py",
-        "packages/aiapps/src/onech/aiapps/validate/checker.py"
+        "packages/aiapps/src/onech/aiapps/validate/checker.py",
+        "packages/aiapps/src/onech/aiapps/voice/__init__.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/agents/__init__.py",
+      "module": "onech.aiapps.agents",
+      "line_count": 49,
+      "summary": "Bounded agent runtime, read-only SQL/KB tools, and AG-UI streaming (`M15-AGENTS`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.agents.runtime"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/agents/runtime.py",
+      "module": "onech.aiapps.agents.runtime",
+      "line_count": 1046,
+      "summary": "Bounded agent runtime, read-only SQL/KB tools, and AG-UI event streaming (`M15-AGENTS`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "dataclasses",
+        "hashlib",
+        "inspect",
+        "json",
+        "onech.aiapps.auth.principal",
+        "onech.aiapps.errors",
+        "pydantic",
+        "re",
+        "time",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/agents/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "HitlApproval",
+          "kind": "class",
+          "start_line": 84,
+          "end_line": 92,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Runtime HITL approval record enforcing proposer != approver before outbound/HITL tools.",
+          "methods": []
+        },
+        {
+          "name": "ToolSpec",
+          "kind": "class",
+          "start_line": 96,
+          "end_line": 125,
+          "bases": [],
+          "doc": "Declarative specification for an agent tool with mandatory effect classification.",
+          "methods": [
+            {
+              "name": "__post_init__",
+              "start_line": 105,
+              "end_line": 125,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "AgentLimits",
+          "kind": "class",
+          "start_line": 129,
+          "end_line": 155,
+          "bases": [],
+          "doc": "Hard runtime bounds for a `BoundedAgent` session.",
+          "methods": [
+            {
+              "name": "__post_init__",
+              "start_line": 136,
+              "end_line": 155,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "Citation",
+          "kind": "class",
+          "start_line": 158,
+          "end_line": 167,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Grounded source citation returned with a `ChatAnswer`.",
+          "methods": []
+        },
+        {
+          "name": "ToolCallRequest",
+          "kind": "class",
+          "start_line": 170,
+          "end_line": 177,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Tool invocation requested by a model turn.",
+          "methods": []
+        },
+        {
+          "name": "_empty_tool_calls",
+          "kind": "function",
+          "start_line": 180,
+          "end_line": 181,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "_empty_citations",
+          "kind": "function",
+          "start_line": 184,
+          "end_line": 185,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "_empty_messages",
+          "kind": "function",
+          "start_line": 188,
+          "end_line": 189,
+          "args": [],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "ModelTurn",
+          "kind": "class",
+          "start_line": 192,
+          "end_line": 204,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Structured output of a single model reasoning turn.",
+          "methods": []
+        },
+        {
+          "name": "ChatUsage",
+          "kind": "class",
+          "start_line": 207,
+          "end_line": 216,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Aggregated token, cost, turn, and tool-call usage for an agent run.",
+          "methods": []
+        },
+        {
+          "name": "ChatAnswer",
+          "kind": "class",
+          "start_line": 219,
+          "end_line": 230,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Final grounded chat answer envelope returned by `serve_agui` and `BoundedAgent.run`.",
+          "methods": []
+        },
+        {
+          "name": "AguiEvent",
+          "kind": "class",
+          "start_line": 233,
+          "end_line": 242,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Single AG-UI protocol event emitted during an agent run.",
+          "methods": []
+        },
+        {
+          "name": "AguiRunInput",
+          "kind": "class",
+          "start_line": 245,
+          "end_line": 253,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "Input envelope accepted by `serve_agui`.",
+          "methods": []
+        },
+        {
+          "name": "AguiResponse",
+          "kind": "class",
+          "start_line": 256,
+          "end_line": 260,
+          "bases": [
+            "NamedTuple"
+          ],
+          "doc": "Return value of `serve_agui`: `(events, answer)`.",
+          "methods": []
+        },
+        {
+          "name": "_now_ms",
+          "kind": "function",
+          "start_line": 271,
+          "end_line": 272,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "int",
+            "time"
+          ]
+        },
+        {
+          "name": "_hash_tool_args",
+          "kind": "function",
+          "start_line": 275,
+          "end_line": 277,
+          "args": [
+            "arguments"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_invoke_tool",
+          "kind": "function",
+          "start_line": 280,
+          "end_line": 297,
+          "args": [
+            "tool",
+            "principal",
+            "arguments"
+          ],
+          "doc": "Invoke a tool handler, always passing `principal` as the first argument.",
+          "calls": [
+            "all",
+            "any",
+            "handler",
+            "len",
+            "list",
+            "signature",
+            "values"
+          ]
+        },
+        {
+          "name": "_default_model_step",
+          "kind": "function",
+          "start_line": 300,
+          "end_line": 323,
+          "args": [
+            "prompt_key"
+          ],
+          "doc": "Offline deterministic single-turn model step used when no LLM step is injected.",
+          "calls": [
+            "ModelTurn",
+            "get",
+            "reversed",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "BoundedAgent",
+          "kind": "class",
+          "start_line": 326,
+          "end_line": 629,
+          "bases": [],
+          "doc": "Agent runtime enforcing authority invariants, turn/tool/cost caps, and loop detection.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 329,
+              "end_line": 370,
+              "args": []
+            },
+            {
+              "name": "_enforce_hitl_approval",
+              "start_line": 373,
+              "end_line": 413,
+              "args": [
+                "tool",
+                "call_args",
+                "run_approval"
+              ]
+            },
+            {
+              "name": "run",
+              "start_line": 415,
+              "end_line": 629,
+              "args": [
+                "principal",
+                "user_message"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "make_agent",
+          "kind": "function",
+          "start_line": 632,
+          "end_line": 701,
+          "args": [
+            "name",
+            "tools"
+          ],
+          "doc": "Construct a `BoundedAgent` enforcing untrusted-content and outbound-HITL invariants.",
+          "calls": [
+            "AgentLimits",
+            "BoundedAgent",
+            "PolicyViolationError",
+            "add",
+            "set",
+            "sorted",
+            "strip",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_strip_ident_quotes",
+          "kind": "function",
+          "start_line": 704,
+          "end_line": 707,
+          "args": [
+            "ident"
+          ],
+          "doc": "",
+          "calls": [
+            "len",
+            "replace"
+          ]
+        },
+        {
+          "name": "_scan_sql_code_only",
+          "kind": "function",
+          "start_line": 710,
+          "end_line": 813,
+          "args": [
+            "sql"
+          ],
+          "doc": "Single-pass SQL scanner stripping comments and masking string/dollar-quoted literals.",
+          "calls": [
+            "PolicyViolationError",
+            "append",
+            "end",
+            "find",
+            "group",
+            "join",
+            "len",
+            "match",
+            "strip"
+          ]
+        },
+        {
+          "name": "_extract_table_schemas",
+          "kind": "function",
+          "start_line": 819,
+          "end_line": 876,
+          "args": [
+            "normalized_sql"
+          ],
+          "doc": "Extract all schema names from qualified `schema.table` references in FROM/JOIN clauses.",
+          "calls": [
+            "_strip_ident_quotes",
+            "append",
+            "findall",
+            "len",
+            "lower",
+            "max",
+            "startswith",
+            "upper"
+          ]
+        },
+        {
+          "name": "_validate_read_only_sql",
+          "kind": "function",
+          "start_line": 879,
+          "end_line": 935,
+          "args": [
+            "sql"
+          ],
+          "doc": "Validate that `sql` is a single read-only SELECT/WITH statement on allowed schemas.",
+          "calls": [
+            "PolicyViolationError",
+            "_extract_table_schemas",
+            "_scan_sql_code_only",
+            "endswith",
+            "group",
+            "lower",
+            "match",
+            "rstrip",
+            "search",
+            "sorted",
+            "strip",
+            "upper"
+          ]
+        },
+        {
+          "name": "sql_tool",
+          "kind": "function",
+          "start_line": 938,
+          "end_line": 966,
+          "args": [
+            "executor"
+          ],
+          "doc": "Create a read-only SQL `ToolSpec` that rejects DDL/DML/multi-statement queries.",
+          "calls": [
+            "ToolSpec",
+            "_validate_read_only_sql",
+            "any",
+            "executor",
+            "get",
+            "len",
+            "list",
+            "signature",
+            "str",
+            "tuple",
+            "values"
+          ]
+        },
+        {
+          "name": "kb_tool",
+          "kind": "function",
+          "start_line": 969,
+          "end_line": 1017,
+          "args": [
+            "retriever"
+          ],
+          "doc": "Create a read-only knowledge base `ToolSpec` with mandatory `tenant_id` ACL injection.",
+          "calls": [
+            "AuthError",
+            "PolicyViolationError",
+            "ToolSpec",
+            "dict",
+            "get",
+            "int",
+            "retriever",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "serve_agui",
+          "kind": "function",
+          "start_line": 1020,
+          "end_line": 1046,
+          "args": [
+            "agent",
+            "principal",
+            "run_input"
+          ],
+          "doc": "Execute `agent` for an AG-UI run input and return `(events, ChatAnswer)`.",
+          "calls": [
+            "get",
+            "isinstance",
+            "model_validate",
+            "reversed",
+            "run",
+            "str"
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps/src/onech/aiapps/api/__init__.py",
@@ -425,6 +902,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/agents/runtime.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/tenancy/registry.py"
@@ -781,6 +1259,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/agents/runtime.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/__init__.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
@@ -1257,6 +1736,7 @@
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
@@ -1385,6 +1865,7 @@
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
@@ -1802,6 +2283,7 @@
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py"
       ],
@@ -1963,6 +2445,260 @@
             "normalize_data_residency",
             "sorted",
             "today"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/data/__init__.py",
+      "module": "onech.aiapps.data",
+      "line_count": 25,
+      "summary": "Data landing pipeline, lineage, subject erasure, and Databricks Check 9 (`M18-DATA`).",
+      "imports": [
+        "onech.aiapps.data.pipeline"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/data/pipeline.py",
+      "module": "onech.aiapps.data.pipeline",
+      "line_count": 388,
+      "summary": "Data landing pipeline, lineage, subject erasure, and Databricks Check 9 (`M18-DATA`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "datetime",
+        "hashlib",
+        "json",
+        "onech.aiapps.errors",
+        "onech.aiapps.feedback.loop",
+        "onech.aiapps.pii.deterministic",
+        "pydantic",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/data/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 33,
+          "end_line": 34,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "LandedRecord",
+          "kind": "class",
+          "start_line": 37,
+          "end_line": 47,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Single landed record tagged with tenant, entity, lineage, and optional subject ID.",
+          "methods": []
+        },
+        {
+          "name": "LineageRecord",
+          "kind": "class",
+          "start_line": 50,
+          "end_line": 61,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Lineage manifest entry for a tenant entity produced by a `DataPipeline.run`.",
+          "methods": []
+        },
+        {
+          "name": "DataRunResult",
+          "kind": "class",
+          "start_line": 64,
+          "end_line": 78,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Per-run execution summary matching `manifests/{run_id}.json`.",
+          "methods": []
+        },
+        {
+          "name": "SubjectErasureReport",
+          "kind": "class",
+          "start_line": 81,
+          "end_line": 88,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Cross-store subject erasure report across landing records and linked feedback buffer.",
+          "methods": []
+        },
+        {
+          "name": "DatabricksCheck9Result",
+          "kind": "class",
+          "start_line": 91,
+          "end_line": 100,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Result of Databricks `preflight` Check 9 (1-row in-VPC Unity Catalog read).",
+          "methods": []
+        },
+        {
+          "name": "DatabricksConnector",
+          "kind": "class",
+          "start_line": 104,
+          "end_line": 112,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Protocol for a Databricks Unity Catalog reader supporting Delta Sharing and SQL PrivateLink.",
+          "methods": [
+            {
+              "name": "read_one_row",
+              "start_line": 107,
+              "end_line": 112,
+              "args": [
+                "table"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_utc_now_iso",
+          "kind": "function",
+          "start_line": 115,
+          "end_line": 116,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "isoformat",
+            "now",
+            "replace"
+          ]
+        },
+        {
+          "name": "_record_fingerprint",
+          "kind": "function",
+          "start_line": 119,
+          "end_line": 123,
+          "args": [
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dict",
+            "dumps",
+            "encode",
+            "hexdigest",
+            "sha256"
+          ]
+        },
+        {
+          "name": "DataPipeline",
+          "kind": "class",
+          "start_line": 126,
+          "end_line": 279,
+          "bases": [],
+          "doc": "Tenant-isolated data landing pipeline with lineage tracking and cross-store `delete_subject()`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 129,
+              "end_line": 132,
+              "args": []
+            },
+            {
+              "name": "run",
+              "start_line": 134,
+              "end_line": 231,
+              "args": [
+                "tenant_id",
+                "source",
+                "mode"
+              ]
+            },
+            {
+              "name": "lineage",
+              "start_line": 233,
+              "end_line": 242,
+              "args": [
+                "tenant_id",
+                "entity"
+              ]
+            },
+            {
+              "name": "list_records",
+              "start_line": 244,
+              "end_line": 251,
+              "args": [
+                "tenant_id",
+                "entity"
+              ]
+            },
+            {
+              "name": "delete_subject",
+              "start_line": 253,
+              "end_line": 279,
+              "args": [
+                "tenant_id",
+                "subject_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_invoke_databricks_read",
+          "kind": "function",
+          "start_line": 282,
+          "end_line": 289,
+          "args": [
+            "connector",
+            "table",
+            "transport"
+          ],
+          "doc": "",
+          "calls": [
+            "connector",
+            "isinstance",
+            "read_one_row"
+          ]
+        },
+        {
+          "name": "_assert_no_public_presigned_s3",
+          "kind": "function",
+          "start_line": 292,
+          "end_line": 299,
+          "args": [
+            "row"
+          ],
+          "doc": "",
+          "calls": [
+            "PolicyViolationError",
+            "get"
+          ]
+        },
+        {
+          "name": "databricks_check9",
+          "kind": "function",
+          "start_line": 302,
+          "end_line": 388,
+          "args": [
+            "connector"
+          ],
+          "doc": "Run Databricks `preflight` Check 9 (1-row in-VPC Unity Catalog read).",
+          "calls": [
+            "DatabricksCheck9Result",
+            "PolicyViolationError",
+            "_assert_no_public_presigned_s3",
+            "_invoke_databricks_read"
           ]
         }
       ]
@@ -3337,11 +4073,13 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
+        "packages/aiapps/src/onech/aiapps/agents/runtime.py",
         "packages/aiapps/src/onech/aiapps/api/pagination.py",
         "packages/aiapps/src/onech/aiapps/api/problem.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
@@ -3352,6 +4090,7 @@
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
         "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py",
         "packages/aiapps/src/onech/aiapps/db/connection.py",
         "packages/aiapps/src/onech/aiapps/db/migrations.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
@@ -3359,18 +4098,22 @@
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/eject/ejector.py",
         "packages/aiapps/src/onech/aiapps/evals/runner.py",
+        "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
         "packages/aiapps/src/onech/aiapps/hitl/review.py",
         "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
         "packages/aiapps/src/onech/aiapps/jobs/runner.py",
+        "packages/aiapps/src/onech/aiapps/kpi/metrics.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/store.py",
         "packages/aiapps/src/onech/aiapps/sap/client.py",
         "packages/aiapps/src/onech/aiapps/storage/s3.py",
         "packages/aiapps/src/onech/aiapps/tenancy/registry.py",
-        "packages/aiapps/src/onech/aiapps/validate/checker.py"
+        "packages/aiapps/src/onech/aiapps/validate/checker.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": [
         {
@@ -3539,7 +4282,8 @@
         "onech.aiapps.evals.runner"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/store.py"
       ],
       "symbols": []
     },
@@ -3563,7 +4307,8 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
-        "packages/aiapps/src/onech/aiapps/evals/__init__.py"
+        "packages/aiapps/src/onech/aiapps/evals/__init__.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/store.py"
       ],
       "symbols": [
         {
@@ -3738,6 +4483,295 @@
             "sum",
             "wilson_lower_bound",
             "write_report"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/feedback/__init__.py",
+      "module": "onech.aiapps.feedback",
+      "line_count": 35,
+      "summary": "Human feedback replay buffer, judge calibration, and evals cadence (`M16-FEEDBACK`, `M17-DEVLOOP`).",
+      "imports": [
+        "onech.aiapps.feedback.loop"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/feedback/loop.py",
+      "module": "onech.aiapps.feedback.loop",
+      "line_count": 555,
+      "summary": "Human feedback replay buffer, judge calibration, and residency-filtered evals cadence (`M16-FEEDBACK`, `M17-DEVLOOP`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "datetime",
+        "json",
+        "onech.aiapps.config.models",
+        "onech.aiapps.config.region",
+        "onech.aiapps.errors",
+        "pydantic",
+        "time",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py",
+        "packages/aiapps/src/onech/aiapps/feedback/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 64,
+          "end_line": 65,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "ReplayBufferEntry",
+          "kind": "class",
+          "start_line": 68,
+          "end_line": 85,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "KMS-tagged, TTL-bounded feedback replay buffer entry (never emitted directly to Git PRs).",
+          "methods": []
+        },
+        {
+          "name": "CandidateRecord",
+          "kind": "class",
+          "start_line": 88,
+          "end_line": 97,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Golden-set candidate derived strictly from Tier 2 / Tier 3 adjudicated feedback.",
+          "methods": []
+        },
+        {
+          "name": "CalibrationReport",
+          "kind": "class",
+          "start_line": 100,
+          "end_line": 113,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Judge-to-human agreement metrics (`TPR >= 0.85`, `TNR >= 0.85`, `Cohen's kappa >= 0.6`).",
+          "methods": []
+        },
+        {
+          "name": "CadenceReport",
+          "kind": "class",
+          "start_line": 116,
+          "end_line": 139,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Compliance-safe Git PR cadence report containing ONLY aggregate metrics and `trace_id` refs.",
+          "methods": [
+            {
+              "name": "to_pr_json",
+              "start_line": 137,
+              "end_line": 139,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_utc_now_iso",
+          "kind": "function",
+          "start_line": 142,
+          "end_line": 143,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "isoformat",
+            "now",
+            "replace"
+          ]
+        },
+        {
+          "name": "_derive_tier",
+          "kind": "function",
+          "start_line": 146,
+          "end_line": 151,
+          "args": [
+            "source",
+            "signal"
+          ],
+          "doc": "",
+          "calls": []
+        },
+        {
+          "name": "_to_binary",
+          "kind": "function",
+          "start_line": 154,
+          "end_line": 157,
+          "args": [
+            "value",
+            "threshold"
+          ],
+          "doc": "",
+          "calls": [
+            "float",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "FeedbackLoop",
+          "kind": "class",
+          "start_line": 160,
+          "end_line": 460,
+          "bases": [],
+          "doc": "Tenant-isolated KMS/TTL replay buffer, calibration calculator, and `evals.cadence` reporter.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 163,
+              "end_line": 182,
+              "args": []
+            },
+            {
+              "name": "record",
+              "start_line": 184,
+              "end_line": 256,
+              "args": [
+                "tenant_id",
+                "trace_id",
+                "signal"
+              ]
+            },
+            {
+              "name": "_active_entries",
+              "start_line": 258,
+              "end_line": 265,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "candidates",
+              "start_line": 267,
+              "end_line": 288,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "calibrate",
+              "start_line": 290,
+              "end_line": 345,
+              "args": [
+                "tenant_id",
+                "judge_scores",
+                "human_scores"
+              ]
+            },
+            {
+              "name": "cadence_report",
+              "start_line": 347,
+              "end_line": 438,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "delete_subject",
+              "start_line": 440,
+              "end_line": 455,
+              "args": [
+                "tenant_id",
+                "subject_id"
+              ]
+            },
+            {
+              "name": "list_entries",
+              "start_line": 457,
+              "end_line": 460,
+              "args": [
+                "tenant_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "record",
+          "kind": "function",
+          "start_line": 466,
+          "end_line": 497,
+          "args": [
+            "tenant_id",
+            "trace_id",
+            "signal"
+          ],
+          "doc": "Module-level convenience wrapper for `FeedbackLoop.record`.",
+          "calls": [
+            "record"
+          ]
+        },
+        {
+          "name": "candidates",
+          "kind": "function",
+          "start_line": 500,
+          "end_line": 507,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "Module-level convenience wrapper for `FeedbackLoop.candidates`.",
+          "calls": [
+            "candidates"
+          ]
+        },
+        {
+          "name": "calibrate",
+          "kind": "function",
+          "start_line": 510,
+          "end_line": 520,
+          "args": [
+            "tenant_id",
+            "judge_scores",
+            "human_scores"
+          ],
+          "doc": "Module-level convenience wrapper for `FeedbackLoop.calibrate`.",
+          "calls": [
+            "calibrate"
+          ]
+        },
+        {
+          "name": "cadence_report",
+          "kind": "function",
+          "start_line": 523,
+          "end_line": 544,
+          "args": [
+            "tenant_id"
+          ],
+          "doc": "Module-level convenience wrapper for `FeedbackLoop.cadence_report`.",
+          "calls": [
+            "cadence_report"
+          ]
+        },
+        {
+          "name": "delete_subject",
+          "kind": "function",
+          "start_line": 547,
+          "end_line": 555,
+          "args": [
+            "tenant_id",
+            "subject_id"
+          ],
+          "doc": "Module-level convenience wrapper for `FeedbackLoop.delete_subject`.",
+          "calls": [
+            "delete_subject"
           ]
         }
       ]
@@ -5089,6 +6123,268 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/kpi/__init__.py",
+      "module": "onech.aiapps.kpi",
+      "line_count": 21,
+      "summary": "KPI registry and CloudWatch EMF metrics (`M12-KPI`).",
+      "imports": [
+        "onech.aiapps.kpi.metrics"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/kpi/metrics.py",
+      "module": "onech.aiapps.kpi.metrics",
+      "line_count": 393,
+      "summary": "Read-only tenant-scoped KPI registry and CloudWatch EMF metric emission (`M12-KPI`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "json",
+        "onech.aiapps.errors",
+        "pydantic",
+        "re",
+        "time",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/kpi/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_scan_sql_code_only",
+          "kind": "function",
+          "start_line": 35,
+          "end_line": 121,
+          "args": [
+            "sql"
+          ],
+          "doc": "Single-pass SQL scanner stripping comments and masking string/dollar-quoted literals.",
+          "calls": [
+            "PolicyViolationError",
+            "append",
+            "end",
+            "find",
+            "group",
+            "join",
+            "len",
+            "match",
+            "strip"
+          ]
+        },
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 124,
+          "end_line": 125,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "KpiDefinition",
+          "kind": "class",
+          "start_line": 128,
+          "end_line": 133,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Registered read-only tenant-scoped KPI SQL query.",
+          "methods": []
+        },
+        {
+          "name": "KpiQueryResult",
+          "kind": "class",
+          "start_line": 136,
+          "end_line": 143,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Result of executing a registered KPI query for a specific tenant.",
+          "methods": []
+        },
+        {
+          "name": "KpiExecutor",
+          "kind": "class",
+          "start_line": 147,
+          "end_line": 150,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Callable protocol for executing read-only parameterized SQL queries.",
+          "methods": [
+            {
+              "name": "__call__",
+              "start_line": 150,
+              "end_line": 150,
+              "args": [
+                "sql",
+                "params"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "validate_readonly_tenant_sql",
+          "kind": "function",
+          "start_line": 153,
+          "end_line": 206,
+          "args": [
+            "sql"
+          ],
+          "doc": "Validate that `sql` is a single read-only `SELECT`/`WITH` query bound to `:tenant_id`.",
+          "calls": [
+            "PolicyViolationError",
+            "_scan_sql_code_only",
+            "endswith",
+            "group",
+            "match",
+            "search",
+            "strip",
+            "upper"
+          ]
+        },
+        {
+          "name": "_normalize_rows",
+          "kind": "function",
+          "start_line": 209,
+          "end_line": 231,
+          "args": [
+            "raw"
+          ],
+          "doc": "",
+          "calls": [
+            "_extract_scalar",
+            "append",
+            "cast",
+            "float",
+            "isinstance",
+            "items",
+            "len",
+            "str"
+          ]
+        },
+        {
+          "name": "_extract_scalar",
+          "kind": "function",
+          "start_line": 234,
+          "end_line": 245,
+          "args": [
+            "row"
+          ],
+          "doc": "",
+          "calls": [
+            "float",
+            "isinstance",
+            "iter",
+            "len",
+            "next",
+            "values"
+          ]
+        },
+        {
+          "name": "KpiRegistry",
+          "kind": "class",
+          "start_line": 248,
+          "end_line": 319,
+          "bases": [],
+          "doc": "In-memory registry of validated, read-only, tenant-scoped KPI SQL definitions.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 251,
+              "end_line": 252,
+              "args": []
+            },
+            {
+              "name": "register",
+              "start_line": 254,
+              "end_line": 273,
+              "args": [
+                "name",
+                "sql",
+                "unit"
+              ]
+            },
+            {
+              "name": "get",
+              "start_line": 275,
+              "end_line": 286,
+              "args": [
+                "name"
+              ]
+            },
+            {
+              "name": "list_metrics",
+              "start_line": 288,
+              "end_line": 290,
+              "args": []
+            },
+            {
+              "name": "query",
+              "start_line": 292,
+              "end_line": 319,
+              "args": [
+                "name",
+                "tenant_id",
+                "executor"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "emf_metric",
+          "kind": "function",
+          "start_line": 322,
+          "end_line": 367,
+          "args": [
+            "namespace",
+            "name",
+            "value",
+            "tenant_id",
+            "unit"
+          ],
+          "doc": "Emit a CloudWatch Embedded Metric Format (EMF) JSON dictionary tagged with `TenantId`.",
+          "calls": [
+            "ConfigError",
+            "float",
+            "int",
+            "isinstance",
+            "items",
+            "keys",
+            "list",
+            "str",
+            "strip",
+            "time"
+          ]
+        },
+        {
+          "name": "emf_metric_json",
+          "kind": "function",
+          "start_line": 370,
+          "end_line": 393,
+          "args": [
+            "namespace",
+            "name",
+            "value",
+            "tenant_id",
+            "unit"
+          ],
+          "doc": "Serialize a CloudWatch EMF metric dictionary to a single-line JSON log string.",
+          "calls": [
+            "dumps",
+            "emf_metric"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps/src/onech/aiapps/llm/__init__.py",
       "module": "onech.aiapps.llm",
       "line_count": 39,
@@ -5101,7 +6397,8 @@
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/evals/runner.py",
-        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": []
     },
@@ -5133,7 +6430,8 @@
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/evals/runner.py",
         "packages/aiapps/src/onech/aiapps/llm/__init__.py",
-        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": [
         {
@@ -5583,8 +6881,10 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
-        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": []
     },
@@ -5602,9 +6902,11 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/data/pipeline.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/pii/__init__.py",
-        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py"
+        "packages/aiapps/src/onech/aiapps/pii/llm_recogniser.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": [
         {
@@ -5821,7 +7123,8 @@
         "typing"
       ],
       "imported_by": [
-        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/voice/transcribe.py"
       ],
       "symbols": [
         {
@@ -6482,6 +7785,171 @@
             "all",
             "int",
             "to_dict"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/runtime_config/__init__.py",
+      "module": "onech.aiapps.runtime_config",
+      "line_count": 13,
+      "summary": "Versioned tenant runtime configuration store (`M13-RUNTIME-CFG`).",
+      "imports": [
+        "onech.aiapps.runtime_config.store"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/runtime_config/store.py",
+      "module": "onech.aiapps.runtime_config.store",
+      "line_count": 309,
+      "summary": "Versioned tenant runtime configuration store with strict `draft -> test -> publish` lifecycle (`M13-RUNTIME-CFG`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "copy",
+        "datetime",
+        "onech.aiapps.errors",
+        "onech.aiapps.evals.runner",
+        "pydantic",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/runtime_config/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 23,
+          "end_line": 24,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "ConfigVersion",
+          "kind": "class",
+          "start_line": 27,
+          "end_line": 39,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Immutable snapshot of a single tenant runtime configuration version.",
+          "methods": []
+        },
+        {
+          "name": "ConfigAuditEvent",
+          "kind": "class",
+          "start_line": 42,
+          "end_line": 52,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Immutable audit log entry for runtime config lifecycle transitions.",
+          "methods": []
+        },
+        {
+          "name": "_utc_now_iso",
+          "kind": "function",
+          "start_line": 55,
+          "end_line": 56,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "isoformat",
+            "now",
+            "replace"
+          ]
+        },
+        {
+          "name": "RuntimeConfigStore",
+          "kind": "class",
+          "start_line": 59,
+          "end_line": 309,
+          "bases": [],
+          "doc": "Versioned per-tenant runtime config store enforcing `draft -> test -> publish` with `evals.run_eval`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 62,
+              "end_line": 65,
+              "args": []
+            },
+            {
+              "name": "_require_non_empty",
+              "start_line": 67,
+              "end_line": 75,
+              "args": [
+                "value",
+                "field_name"
+              ]
+            },
+            {
+              "name": "_record_audit",
+              "start_line": 77,
+              "end_line": 98,
+              "args": []
+            },
+            {
+              "name": "create_draft",
+              "start_line": 100,
+              "end_line": 130,
+              "args": [
+                "tenant_id",
+                "config"
+              ]
+            },
+            {
+              "name": "get_version",
+              "start_line": 132,
+              "end_line": 143,
+              "args": [
+                "tenant_id",
+                "version"
+              ]
+            },
+            {
+              "name": "test_draft",
+              "start_line": 145,
+              "end_line": 208,
+              "args": [
+                "tenant_id",
+                "version"
+              ]
+            },
+            {
+              "name": "publish_draft",
+              "start_line": 210,
+              "end_line": 294,
+              "args": [
+                "tenant_id",
+                "version"
+              ]
+            },
+            {
+              "name": "active_config",
+              "start_line": 296,
+              "end_line": 302,
+              "args": [
+                "tenant_id"
+              ]
+            },
+            {
+              "name": "audit_log",
+              "start_line": 304,
+              "end_line": 309,
+              "args": [
+                "tenant_id"
+              ]
+            }
           ]
         }
       ]
@@ -7587,19 +9055,341 @@
       ]
     },
     {
-      "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py",
-      "module": "onech.aiapps_cdk",
-      "line_count": 34,
-      "summary": "1CloudHub AI apps SDK Python CDK constructs (`onech.aiapps_cdk`).",
+      "file": "packages/aiapps/src/onech/aiapps/voice/__init__.py",
+      "module": "onech.aiapps.voice",
+      "line_count": 17,
+      "summary": "ASEAN voice transcription and WER evaluation (`M19-VOICE`).",
       "imports": [
-        "__future__",
-        "onech.aiapps_cdk.constructs",
-        "onech.aiapps_cdk.solution"
+        "onech.aiapps.voice.transcribe"
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
       ],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/voice/transcribe.py",
+      "module": "onech.aiapps.voice.transcribe",
+      "line_count": 167,
+      "summary": "ASEAN multi-language voice transcription with PII redaction routing and WER metric (`M19-VOICE`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "onech.aiapps.errors",
+        "onech.aiapps.llm.client",
+        "onech.aiapps.pii.deterministic",
+        "onech.aiapps.pii.llm_recogniser",
+        "pydantic",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/voice/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_StrictModel",
+          "kind": "class",
+          "start_line": 26,
+          "end_line": 27,
+          "bases": [
+            "BaseModel"
+          ],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "VoiceTranscriptResult",
+          "kind": "class",
+          "start_line": 30,
+          "end_line": 39,
+          "bases": [
+            "_StrictModel"
+          ],
+          "doc": "Redacted voice transcription result with explicit PII routing metadata.",
+          "methods": []
+        },
+        {
+          "name": "AudioTranscriber",
+          "kind": "class",
+          "start_line": 43,
+          "end_line": 52,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Protocol for Amazon Transcribe (or fake test double) audio transcription.",
+          "methods": [
+            {
+              "name": "transcribe",
+              "start_line": 46,
+              "end_line": 52,
+              "args": [
+                "audio_ref"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_normalize_voice_language",
+          "kind": "function",
+          "start_line": 55,
+          "end_line": 65,
+          "args": [
+            "language"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "lower",
+            "sorted",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "transcribe",
+          "kind": "function",
+          "start_line": 68,
+          "end_line": 140,
+          "args": [
+            "audio_ref"
+          ],
+          "doc": "Transcribe audio and apply language-appropriate ASEAN PII redaction.",
+          "calls": [
+            "ConfigError",
+            "VoiceTranscriptResult",
+            "_normalize_voice_language",
+            "detect_pii",
+            "isinstance",
+            "len",
+            "redact_document",
+            "scrub_text",
+            "strip",
+            "transcribe",
+            "transcriber"
+          ]
+        },
+        {
+          "name": "word_error_rate",
+          "kind": "function",
+          "start_line": 143,
+          "end_line": 167,
+          "args": [
+            "reference",
+            "hypothesis"
+          ],
+          "doc": "Compute Word Error Rate (WER) via word-level Levenshtein distance.",
+          "calls": [
+            "len",
+            "list",
+            "lower",
+            "min",
+            "range",
+            "split",
+            "strip"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py",
+      "module": "onech.aiapps_cdk",
+      "line_count": 38,
+      "summary": "1CloudHub AI apps SDK Python CDK constructs (`onech.aiapps_cdk`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps_cdk.agents_constructs",
+        "onech.aiapps_cdk.constructs",
+        "onech.aiapps_cdk.solution"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
+      "module": "onech.aiapps_cdk.agents_constructs",
+      "line_count": 512,
+      "summary": "Phase 2A jsii-safe CDK constructs for Knowledge, Agents, and Streaming ChatEdge (`C2-CDK-AGENTS`).",
+      "imports": [
+        "__future__",
+        "aws_cdk",
+        "cdk_nag",
+        "collections.abc",
+        "constructs",
+        "onech.aiapps.errors",
+        "onech.aiapps_cdk.constructs"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "Knowledge",
+          "kind": "class",
+          "start_line": 66,
+          "end_line": 217,
+          "bases": [
+            "Construct"
+          ],
+          "doc": "CMK-encrypted S3 Vectors / pgvector knowledge store with residency enforcement.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 69,
+              "end_line": 187,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            },
+            {
+              "name": "kms_key",
+              "start_line": 190,
+              "end_line": 191,
+              "args": []
+            },
+            {
+              "name": "vectors_bucket",
+              "start_line": 194,
+              "end_line": 195,
+              "args": []
+            },
+            {
+              "name": "vectors",
+              "start_line": 198,
+              "end_line": 199,
+              "args": []
+            },
+            {
+              "name": "embed_model",
+              "start_line": 202,
+              "end_line": 203,
+              "args": []
+            },
+            {
+              "name": "data_residency",
+              "start_line": 206,
+              "end_line": 207,
+              "args": []
+            },
+            {
+              "name": "grant_read",
+              "start_line": 209,
+              "end_line": 212,
+              "args": [
+                "grantee"
+              ]
+            },
+            {
+              "name": "grant_read_write",
+              "start_line": 214,
+              "end_line": 217,
+              "args": [
+                "grantee"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AgentConstruct",
+          "kind": "class",
+          "start_line": 220,
+          "end_line": 361,
+          "bases": [
+            "Construct"
+          ],
+          "doc": "ARM64 Python 3.14 bounded agent Lambda enforcing agent authority checks at synth time.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 223,
+              "end_line": 341,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            },
+            {
+              "name": "function",
+              "start_line": 344,
+              "end_line": 345,
+              "args": []
+            },
+            {
+              "name": "role",
+              "start_line": 348,
+              "end_line": 349,
+              "args": []
+            },
+            {
+              "name": "log_group",
+              "start_line": 352,
+              "end_line": 353,
+              "args": []
+            },
+            {
+              "name": "max_turns",
+              "start_line": 356,
+              "end_line": 357,
+              "args": []
+            },
+            {
+              "name": "max_tool_calls_per_turn",
+              "start_line": 360,
+              "end_line": 361,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "ChatEdge",
+          "kind": "class",
+          "start_line": 364,
+          "end_line": 512,
+          "bases": [
+            "Construct"
+          ],
+          "doc": "CloudFront OAC -> ARM64 Python 3.14 Lambda Function URL (outside VPC) for streaming chat.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 367,
+              "end_line": 496,
+              "args": [
+                "scope",
+                "construct_id"
+              ]
+            },
+            {
+              "name": "function",
+              "start_line": 499,
+              "end_line": 500,
+              "args": []
+            },
+            {
+              "name": "function_url",
+              "start_line": 503,
+              "end_line": 504,
+              "args": []
+            },
+            {
+              "name": "distribution",
+              "start_line": 507,
+              "end_line": 508,
+              "args": []
+            },
+            {
+              "name": "streaming",
+              "start_line": 511,
+              "end_line": 512,
+              "args": []
+            }
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps-cdk/src/onech/aiapps_cdk/constructs.py",
@@ -7616,6 +9406,7 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/__init__.py",
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/agents_constructs.py",
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
       ],
       "symbols": [

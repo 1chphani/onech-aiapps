@@ -1,0 +1,113 @@
+# Public AWS Bedrock cost-accuracy Pareto baseline (`priors.yaml`)
+# Verified against regions/ap-southeast-1.json and pricing/ap-southeast-1.json.
+# Runtime models are strictly AWS Bedrock only; 1CloudHub commercial priors may override in variants.yaml
+# with zero post-handover runtime dependency on 1CloudHub endpoints.
+schema_version: "1.0"
+region: ap-southeast-1
+captured_at: "2026-11-29T00:00:00Z"
+source: public_asean_baseline
+
+models:
+  anthropic.claude-sonnet-5:
+    provider: bedrock
+    route: in_region
+    origin: us
+    input_usd_per_1m_tokens: 3.0
+    output_usd_per_1m_tokens: 15.0
+    residency_compatible:
+      - region_only
+      - apac
+      - global
+  apac.amazon.nova-pro-v1:0:
+    provider: bedrock
+    route: geo_apac
+    origin: us
+    input_usd_per_1m_tokens: 0.8
+    output_usd_per_1m_tokens: 3.2
+    residency_compatible:
+      - apac
+      - global
+  apac.amazon.nova-lite-v1:0:
+    provider: bedrock
+    route: geo_apac
+    origin: us
+    input_usd_per_1m_tokens: 0.06
+    output_usd_per_1m_tokens: 0.24
+    residency_compatible:
+      - apac
+      - global
+  cohere.embed-multilingual-v3:
+    provider: bedrock
+    route: in_region
+    origin: ca
+    input_usd_per_1m_tokens: 0.1
+    output_usd_per_1m_tokens: 0.0
+    residency_compatible:
+      - region_only
+      - apac
+      - global
+
+pareto_priors:
+  - recipe: doc-ai-erp
+    language: en
+    bedrock_model_id: anthropic.claude-sonnet-5
+    harness: structured_extract_v1
+    accuracy: 0.96
+    cost_per_unit_usd: 0.018
+    p95_ms: 2400
+  - recipe: doc-ai-erp
+    language: en
+    bedrock_model_id: apac.amazon.nova-pro-v1:0
+    harness: structured_extract_v1
+    accuracy: 0.93
+    cost_per_unit_usd: 0.0052
+    p95_ms: 1750
+  - recipe: doc-ai-erp
+    language: en
+    bedrock_model_id: apac.amazon.nova-lite-v1:0
+    harness: structured_extract_v1
+    accuracy: 0.88
+    cost_per_unit_usd: 0.00045
+    p95_ms: 920
+  - recipe: doc-ai-erp
+    language: id
+    bedrock_model_id: anthropic.claude-sonnet-5
+    harness: structured_extract_v1
+    accuracy: 0.94
+    cost_per_unit_usd: 0.019
+    p95_ms: 2550
+  - recipe: doc-ai-erp
+    language: tl
+    bedrock_model_id: anthropic.claude-sonnet-5
+    harness: structured_extract_v1
+    accuracy: 0.94
+    cost_per_unit_usd: 0.019
+    p95_ms: 2500
+  - recipe: rag-helpdesk
+    language: en
+    bedrock_model_id: cohere.embed-multilingual-v3
+    harness: dense_retrieval_v1
+    accuracy: 0.91
+    cost_per_unit_usd: 0.0001
+    p95_ms: 180
+  - recipe: rag-helpdesk
+    language: ms
+    bedrock_model_id: cohere.embed-multilingual-v3
+    harness: dense_retrieval_v1
+    accuracy: 0.89
+    cost_per_unit_usd: 0.0001
+    p95_ms: 195
+  - recipe: rag-helpdesk
+    language: en
+    bedrock_model_id: apac.amazon.nova-pro-v1:0
+    harness: rag_grounded_qa_v1
+    accuracy: 0.92
+    cost_per_unit_usd: 0.0041
+    p95_ms: 1450
+  - recipe: rag-helpdesk
+    language: en
+    bedrock_model_id: apac.amazon.nova-lite-v1:0
+    harness: rag_grounded_qa_v1
+    accuracy: 0.86
+    cost_per_unit_usd: 0.00035
+    p95_ms: 780

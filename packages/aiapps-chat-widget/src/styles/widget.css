@@ -1,0 +1,272 @@
+@import "../../../../design/tokens.css";
+
+:host {
+  all: initial;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--ds-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.oa-root {
+  color: var(--ds-ink);
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+}
+
+.oa-root *,
+.oa-root *::before,
+.oa-root *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+.oa-root *:focus-visible {
+  outline: 2px solid var(--ds-primary);
+  outline-offset: 2px;
+}
+
+.oa-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.oa-drawer {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9995;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  transition: width 180ms ease;
+}
+
+.oa-drawer[data-expanded="true"] {
+  width: min(720px, calc(100vw - 32px));
+}
+
+.oa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--ds-subtle);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.oa-header-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+
+.oa-header-meta {
+  font-size: 0.75rem;
+  color: var(--ds-ink-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.oa-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oa-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+
+.oa-icon-btn:hover {
+  background-color: var(--ds-subtle);
+}
+
+.oa-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: var(--ds-canvas);
+}
+
+.oa-message {
+  padding: 12px 14px;
+  font-size: 0.875rem;
+  max-width: 92%;
+}
+
+.oa-message-user {
+  align-self: flex-end;
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+}
+
+.oa-message-assistant {
+  align-self: flex-start;
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  --bd: var(--ds-hairline);
+}
+
+.oa-role-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ds-ink-faint);
+  margin-bottom: 4px;
+}
+
+.oa-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.oa-citation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  background-color: var(--ds-subtle);
+  color: var(--ds-ink);
+  --bd: var(--ds-control-bd);
+  cursor: pointer;
+}
+
+.oa-citation-chip[aria-expanded="true"],
+.oa-citation-chip:hover {
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+}
+
+.oa-proof-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background-color: var(--ds-subtle);
+  font-size: 0.8125rem;
+  color: var(--ds-ink);
+  --bd: var(--ds-sky-bd);
+}
+
+.oa-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.oa-handoff-wrap {
+  padding: 10px 14px;
+  border-top: 1px solid var(--ds-hairline);
+  background-color: var(--ds-surface);
+}
+
+.oa-handoff-notice {
+  --rail: var(--ds-orange-fg);
+  --bd: var(--ds-orange-bd);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.oa-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: var(--ds-surface);
+  border-top: 1px solid var(--ds-hairline);
+}
+
+.oa-composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.oa-input {
+  flex: 1 1 auto;
+  border: 1px solid var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  padding: 8px 10px;
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.oa-send-btn {
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.oa-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background-color: var(--ds-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.oa-modal-dialog {
+  width: min(460px, 100%);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  padding: 20px;
+  --b: 9px;
+  --bd: var(--ds-hairline);
+}
+
+.oa-badge-streaming {
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+  --rail: var(--ds-sky-fg);
+}
