@@ -149,30 +149,30 @@
       "name": "onech.aiapps.db (Aurora/RDS Postgres, numbered migrations + rollbacks, minor-unit money codec)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "G0-LEGAL", "type": "soft"}],
       "gates": ["L5a testcontainers Postgres suite"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-a-m1-m2-m3 (db/connection.py, db/migrations.py, FORCE RLS + NOBYPASSRLS testcontainer)"
     },
     {
       "id": "M2-AUTH",
       "name": "onech.aiapps.auth (Cognito native/federated, Entra OIDC PKCE, Principal, missing claim = deny)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F3-CONFIG", "type": "hard"}, {"id": "F1-CONTRACTS", "type": "hard"}],
       "gates": ["L1 negative JWT authz suite"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-a-m1-m2-m3 (auth/principal.py, jwt_verifier.py, cognito.py + 17 negative JWT/moto tests)"
     },
     {
       "id": "M3-API",
       "name": "onech.aiapps.api (Powertools REST resolver, require_role, paginate, export CSV/Excel, RFC 7807)",
       "phase": "phase1",
       "track": "A",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "M2-AUTH", "type": "hard"}, {"id": "M1-DB", "type": "soft"}, {"id": "F1-CONTRACTS", "type": "hard"}],
       "gates": ["L5a schemathesis OpenAPI fuzzing"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-a-m1-m2-m3 (api/resolver.py, problem.py, pagination.py + L1 RFC 7807/RBAC tests)"
     },
     {
       "id": "M4-STORAGE",

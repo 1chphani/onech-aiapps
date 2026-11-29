@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 32,
+  "module_count": 43,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -13,6 +13,13 @@
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+        "packages/aiapps/src/onech/aiapps/api/__init__.py",
+        "packages/aiapps/src/onech/aiapps/api/pagination.py",
+        "packages/aiapps/src/onech/aiapps/api/problem.py",
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py",
+        "packages/aiapps/src/onech/aiapps/auth/cognito.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/__init__.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/compose/pricing.py",
@@ -20,6 +27,9 @@
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
         "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/db/__init__.py",
+        "packages/aiapps/src/onech/aiapps/db/connection.py",
+        "packages/aiapps/src/onech/aiapps/db/migrations.py",
         "packages/aiapps/src/onech/aiapps/deps/__init__.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/__init__.py",
@@ -28,6 +38,717 @@
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
       "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/api/__init__.py",
+      "module": "onech.aiapps.api",
+      "line_count": 39,
+      "summary": "API Gateway REST runtime primitives (`onech.aiapps.api`, node `M3-API`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.api.pagination",
+        "onech.aiapps.api.problem",
+        "onech.aiapps.api.resolver"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/api/pagination.py",
+      "module": "onech.aiapps.api.pagination",
+      "line_count": 122,
+      "summary": "Cursor-based base64url pagination helper (`M3-API`).",
+      "imports": [
+        "__future__",
+        "base64",
+        "collections.abc",
+        "dataclasses",
+        "json",
+        "onech.aiapps.errors",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "Page",
+          "kind": "class",
+          "start_line": 25,
+          "end_line": 40,
+          "bases": [],
+          "doc": "Immutable page slice returned by `paginate()`.",
+          "methods": [
+            {
+              "name": "to_dict",
+              "start_line": 33,
+              "end_line": 40,
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_encode_cursor",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 45,
+          "args": [
+            "offset"
+          ],
+          "doc": "",
+          "calls": [
+            "decode",
+            "dumps",
+            "encode",
+            "rstrip",
+            "urlsafe_b64encode"
+          ]
+        },
+        {
+          "name": "_decode_cursor",
+          "kind": "function",
+          "start_line": 48,
+          "end_line": 92,
+          "args": [
+            "cursor"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "cast",
+            "decode",
+            "encode",
+            "isinstance",
+            "keys",
+            "len",
+            "loads",
+            "set",
+            "strip",
+            "urlsafe_b64decode"
+          ]
+        },
+        {
+          "name": "paginate",
+          "kind": "function",
+          "start_line": 95,
+          "end_line": 122,
+          "args": [
+            "items"
+          ],
+          "doc": "Paginate `items` with a base64url cursor and hard `MAX_PAGE_LIMIT` (200) cap.",
+          "calls": [
+            "ConfigError",
+            "Page",
+            "_decode_cursor",
+            "_encode_cursor",
+            "isinstance",
+            "len",
+            "min",
+            "tuple"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/api/problem.py",
+      "module": "onech.aiapps.api.problem",
+      "line_count": 97,
+      "summary": "RFC 7807 `application/problem+json` response helpers (`M3-API`).",
+      "imports": [
+        "__future__",
+        "aws_lambda_powertools.event_handler",
+        "http",
+        "json",
+        "onech.aiapps.errors",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/__init__.py",
+        "packages/aiapps/src/onech/aiapps/api/resolver.py"
+      ],
+      "symbols": [
+        {
+          "name": "_default_title",
+          "kind": "function",
+          "start_line": 23,
+          "end_line": 27,
+          "args": [
+            "status"
+          ],
+          "doc": "",
+          "calls": [
+            "HTTPStatus"
+          ]
+        },
+        {
+          "name": "problem_body",
+          "kind": "function",
+          "start_line": 30,
+          "end_line": 51,
+          "args": [],
+          "doc": "Build an RFC 7807 problem details payload without stack traces or secrets.",
+          "calls": [
+            "_default_title",
+            "lower"
+          ]
+        },
+        {
+          "name": "problem_response",
+          "kind": "function",
+          "start_line": 54,
+          "end_line": 79,
+          "args": [],
+          "doc": "Return a Powertools `Response` formatted as RFC 7807 `application/problem+json`.",
+          "calls": [
+            "Response",
+            "dumps",
+            "problem_body"
+          ]
+        },
+        {
+          "name": "problem_from_error",
+          "kind": "function",
+          "start_line": 82,
+          "end_line": 97,
+          "args": [
+            "error"
+          ],
+          "doc": "Convert a structured `OnechError` into an RFC 7807 response using `error.http_status`.",
+          "calls": [
+            "_default_title",
+            "problem_response"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/api/resolver.py",
+      "module": "onech.aiapps.api.resolver",
+      "line_count": 230,
+      "summary": "Powertools API Gateway REST resolver wrapper with RBAC, RFC 7807, and `x-request-id` (`M3-API`).",
+      "imports": [
+        "__future__",
+        "aws_lambda_powertools.event_handler",
+        "collections.abc",
+        "contextvars",
+        "functools",
+        "onech.aiapps.api.problem",
+        "onech.aiapps.auth.jwt_verifier",
+        "onech.aiapps.auth.principal",
+        "onech.aiapps.config.models",
+        "onech.aiapps.errors",
+        "typing",
+        "uuid"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "current_user",
+          "kind": "function",
+          "start_line": 37,
+          "end_line": 47,
+          "args": [],
+          "doc": "Return the authenticated `Principal` for the active request, or raise 401 `AuthError`.",
+          "calls": [
+            "AuthError",
+            "get"
+          ]
+        },
+        {
+          "name": "current_request_id",
+          "kind": "function",
+          "start_line": 50,
+          "end_line": 52,
+          "args": [],
+          "doc": "Return the active request's `x-request-id` correlation identifier.",
+          "calls": [
+            "get"
+          ]
+        },
+        {
+          "name": "require_role",
+          "kind": "function",
+          "start_line": 55,
+          "end_line": 75,
+          "args": [],
+          "doc": "Enforce that `current_user()` holds at least one of `roles` (fail-closed 403).",
+          "calls": [
+            "AuthError",
+            "current_user",
+            "fn",
+            "has_any_role",
+            "join",
+            "strip",
+            "tuple",
+            "wraps"
+          ]
+        },
+        {
+          "name": "_get_header_ci",
+          "kind": "function",
+          "start_line": 78,
+          "end_line": 85,
+          "args": [
+            "headers",
+            "name"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance",
+            "items",
+            "lower",
+            "strip"
+          ]
+        },
+        {
+          "name": "_response_to_apigw_dict",
+          "kind": "function",
+          "start_line": 88,
+          "end_line": 100,
+          "args": [
+            "resp"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance",
+            "items"
+          ]
+        },
+        {
+          "name": "OnechApiApp",
+          "kind": "class",
+          "start_line": 103,
+          "end_line": 219,
+          "bases": [
+            "APIGatewayRestResolver"
+          ],
+          "doc": "`APIGatewayRestResolver` with JWT verification, RBAC, RFC 7807 errors, and `x-request-id`.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 106,
+              "end_line": 117,
+              "args": [
+                "auth_config"
+              ]
+            },
+            {
+              "name": "_register_error_handlers",
+              "start_line": 119,
+              "end_line": 136,
+              "args": []
+            },
+            {
+              "name": "_authenticate",
+              "start_line": 138,
+              "end_line": 172,
+              "args": [
+                "event"
+              ]
+            },
+            {
+              "name": "resolve",
+              "start_line": 174,
+              "end_line": 219,
+              "args": [
+                "event",
+                "context"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "app",
+          "kind": "function",
+          "start_line": 222,
+          "end_line": 230,
+          "args": [
+            "config",
+            "verifier"
+          ],
+          "doc": "Create a configured `OnechApiApp` wrapping `APIGatewayRestResolver`.",
+          "calls": [
+            "OnechApiApp",
+            "isinstance"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/auth/__init__.py",
+      "module": "onech.aiapps.auth",
+      "line_count": 24,
+      "summary": "Authentication and authorization runtime primitives (`onech.aiapps.auth`, node `M2-AUTH`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.auth.cognito",
+        "onech.aiapps.auth.jwt_verifier",
+        "onech.aiapps.auth.principal"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/auth/cognito.py",
+      "module": "onech.aiapps.auth.cognito",
+      "line_count": 169,
+      "summary": "Amazon Cognito User Pool administrative helpers (`M2-AUTH`).",
+      "imports": [
+        "__future__",
+        "boto3",
+        "botocore.exceptions",
+        "collections.abc",
+        "onech.aiapps.errors",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_extract_email",
+          "kind": "function",
+          "start_line": 16,
+          "end_line": 23,
+          "args": [
+            "attributes"
+          ],
+          "doc": "",
+          "calls": [
+            "get",
+            "str"
+          ]
+        },
+        {
+          "name": "_normalize_user",
+          "kind": "function",
+          "start_line": 26,
+          "end_line": 32,
+          "args": [
+            "user"
+          ],
+          "doc": "",
+          "calls": [
+            "_extract_email",
+            "bool",
+            "get",
+            "str"
+          ]
+        },
+        {
+          "name": "CognitoAdmin",
+          "kind": "class",
+          "start_line": 35,
+          "end_line": 169,
+          "bases": [],
+          "doc": "Thin administrative wrapper over `boto3` `cognito-idp` User Pool operations.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 38,
+              "end_line": 54,
+              "args": [
+                "user_pool_id"
+              ]
+            },
+            {
+              "name": "list_users",
+              "start_line": 56,
+              "end_line": 86,
+              "args": []
+            },
+            {
+              "name": "invite",
+              "start_line": 88,
+              "end_line": 121,
+              "args": [
+                "username"
+              ]
+            },
+            {
+              "name": "set_groups",
+              "start_line": 123,
+              "end_line": 155,
+              "args": [
+                "username",
+                "groups"
+              ]
+            },
+            {
+              "name": "disable",
+              "start_line": 157,
+              "end_line": 169,
+              "args": [
+                "username"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
+      "module": "onech.aiapps.auth.jwt_verifier",
+      "line_count": 498,
+      "summary": "RS256/ES256 JWKS JWT verification and principal extraction (`M2-AUTH`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "ipaddress",
+        "json",
+        "jwt",
+        "onech.aiapps.auth.principal",
+        "onech.aiapps.config.models",
+        "onech.aiapps.errors",
+        "socket",
+        "time",
+        "typing",
+        "urllib.parse",
+        "urllib.request"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "JwksProvider",
+          "kind": "class",
+          "start_line": 35,
+          "end_line": 40,
+          "bases": [
+            "Protocol"
+          ],
+          "doc": "Protocol for fetching JWKS documents for an OIDC/Cognito issuer.",
+          "methods": [
+            {
+              "name": "get_jwks",
+              "start_line": 38,
+              "end_line": 40,
+              "args": [
+                "issuer"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_check_ip_not_private",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 58,
+          "args": [
+            "ip_str"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "ip_address"
+          ]
+        },
+        {
+          "name": "validate_issuer_url",
+          "kind": "function",
+          "start_line": 61,
+          "end_line": 112,
+          "args": [
+            "url"
+          ],
+          "doc": "Validate that an OIDC/Cognito issuer or JWKS URL is public HTTPS (SSRF guard).",
+          "calls": [
+            "ConfigError",
+            "ExternalServiceError",
+            "_check_ip_not_private",
+            "endswith",
+            "getaddrinfo",
+            "lower",
+            "str",
+            "strip",
+            "urlparse"
+          ]
+        },
+        {
+          "name": "HttpJwksProvider",
+          "kind": "class",
+          "start_line": 115,
+          "end_line": 180,
+          "bases": [],
+          "doc": "HTTPS JWKS fetcher with TTL caching, refresh cooldown, and SSRF validation.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 118,
+              "end_line": 131,
+              "args": []
+            },
+            {
+              "name": "_fetch_json",
+              "start_line": 133,
+              "end_line": 151,
+              "args": [
+                "url"
+              ]
+            },
+            {
+              "name": "get_jwks",
+              "start_line": 153,
+              "end_line": 180,
+              "args": [
+                "issuer"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_normalize_str_list",
+          "kind": "function",
+          "start_line": 183,
+          "end_line": 191,
+          "args": [
+            "value"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "isinstance",
+            "split",
+            "strip"
+          ]
+        },
+        {
+          "name": "_extract_mfa_present",
+          "kind": "function",
+          "start_line": 194,
+          "end_line": 200,
+          "args": [
+            "claims"
+          ],
+          "doc": "",
+          "calls": [
+            "_normalize_str_list",
+            "get",
+            "isinstance",
+            "lower"
+          ]
+        },
+        {
+          "name": "_find_jwk",
+          "kind": "function",
+          "start_line": 203,
+          "end_line": 212,
+          "args": [
+            "jwks",
+            "kid"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "get",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "JwtVerifier",
+          "kind": "class",
+          "start_line": 215,
+          "end_line": 498,
+          "bases": [],
+          "doc": "Verifies RS256/ES256 JWTs and resolves a `Principal` for Cognito, OIDC, and M2M.",
+          "methods": [
+            {
+              "name": "__init__",
+              "start_line": 218,
+              "end_line": 245,
+              "args": [
+                "auth_config"
+              ]
+            },
+            {
+              "name": "_resolve_jwk",
+              "start_line": 247,
+              "end_line": 264,
+              "args": [
+                "kid"
+              ]
+            },
+            {
+              "name": "_validate_mode_claims",
+              "start_line": 266,
+              "end_line": 340,
+              "args": [
+                "claims"
+              ]
+            },
+            {
+              "name": "_extract_roles_and_groups",
+              "start_line": 342,
+              "end_line": 379,
+              "args": [
+                "claims"
+              ]
+            },
+            {
+              "name": "verify",
+              "start_line": 381,
+              "end_line": 498,
+              "args": [
+                "token"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/auth/principal.py",
+      "module": "onech.aiapps.auth.principal",
+      "line_count": 31,
+      "summary": "Authenticated principal model (`M2-AUTH`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "dataclasses",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py"
+      ],
+      "symbols": [
+        {
+          "name": "Principal",
+          "kind": "class",
+          "start_line": 15,
+          "end_line": 31,
+          "bases": [],
+          "doc": "Immutable identity resolved from a verified JWT.",
+          "methods": [
+            {
+              "name": "has_role",
+              "start_line": 25,
+              "end_line": 27,
+              "args": [
+                "role"
+              ]
+            },
+            {
+              "name": "has_any_role",
+              "start_line": 29,
+              "end_line": 31,
+              "args": [
+                "required"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "file": "packages/aiapps/src/onech/aiapps/compose/__init__.py",
@@ -456,6 +1177,8 @@
         "onech.aiapps.config.region"
       ],
       "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
@@ -571,6 +1294,8 @@
         "typing"
       ],
       "imported_by": [
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
@@ -1149,6 +1874,322 @@
       ]
     },
     {
+      "file": "packages/aiapps/src/onech/aiapps/db/__init__.py",
+      "module": "onech.aiapps.db",
+      "line_count": 31,
+      "summary": "Database runtime primitives (`onech.aiapps.db`, node `M1-DB`).",
+      "imports": [
+        "__future__",
+        "onech.aiapps.db.connection",
+        "onech.aiapps.db.migrations"
+      ],
+      "imported_by": [],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/db/connection.py",
+      "module": "onech.aiapps.db.connection",
+      "line_count": 158,
+      "summary": "PostgreSQL connection, SnapStart lifecycle hooks, and tenant RLS scoping (`M1-DB`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "contextlib",
+        "onech.aiapps.errors",
+        "os",
+        "psycopg",
+        "typing",
+        "urllib.parse",
+        "weakref"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/db/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_normalize_dsn",
+          "kind": "function",
+          "start_line": 31,
+          "end_line": 36,
+          "args": [
+            "dsn"
+          ],
+          "doc": "Normalize SQLAlchemy-style psycopg URLs to standard libpq PostgreSQL URIs.",
+          "calls": [
+            "replace",
+            "startswith",
+            "strip"
+          ]
+        },
+        {
+          "name": "_extract_sslmode",
+          "kind": "function",
+          "start_line": 39,
+          "end_line": 49,
+          "args": [
+            "dsn"
+          ],
+          "doc": "Extract an explicit `sslmode` parameter from a URI or libpq conninfo string.",
+          "calls": [
+            "get",
+            "lower",
+            "parse_qs",
+            "split",
+            "startswith",
+            "strip",
+            "urlparse"
+          ]
+        },
+        {
+          "name": "connect",
+          "kind": "function",
+          "start_line": 52,
+          "end_line": 99,
+          "args": [
+            "dsn"
+          ],
+          "doc": "Open a `psycopg` 3 PostgreSQL connection with `sslmode=require` by default.",
+          "calls": [
+            "ConfigError",
+            "_extract_sslmode",
+            "_normalize_dsn",
+            "add",
+            "connect",
+            "get",
+            "strip"
+          ]
+        },
+        {
+          "name": "tenant_scope",
+          "kind": "function",
+          "start_line": 103,
+          "end_line": 131,
+          "args": [
+            "conn",
+            "tenant_id"
+          ],
+          "doc": "Open a transaction-scoped tenant context via `set_config('app.tenant_id', ..., true)`.",
+          "calls": [
+            "AuthError",
+            "execute",
+            "strip",
+            "transaction"
+          ]
+        },
+        {
+          "name": "register_before_snapshot_hook",
+          "kind": "function",
+          "start_line": 134,
+          "end_line": 136,
+          "args": [
+            "hook"
+          ],
+          "doc": "Register a callback invoked during Lambda SnapStart `before_snapshot`.",
+          "calls": [
+            "append"
+          ]
+        },
+        {
+          "name": "register_after_restore_hook",
+          "kind": "function",
+          "start_line": 139,
+          "end_line": 141,
+          "args": [
+            "hook"
+          ],
+          "doc": "Register a callback invoked during Lambda SnapStart `after_restore`.",
+          "calls": [
+            "append"
+          ]
+        },
+        {
+          "name": "before_snapshot",
+          "kind": "function",
+          "start_line": 144,
+          "end_line": 151,
+          "args": [],
+          "doc": "Close tracked DB connections and run registered SnapStart pre-snapshot hooks.",
+          "calls": [
+            "clear",
+            "close",
+            "hook",
+            "list"
+          ]
+        },
+        {
+          "name": "after_restore",
+          "kind": "function",
+          "start_line": 154,
+          "end_line": 158,
+          "args": [],
+          "doc": "Clear stale connection references and run registered SnapStart post-restore hooks.",
+          "calls": [
+            "clear",
+            "hook",
+            "list"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/db/migrations.py",
+      "module": "onech.aiapps.db.migrations",
+      "line_count": 239,
+      "summary": "Alembic wrapper and deterministic numbered SQL migration/seed runner (`M1-DB`).",
+      "imports": [
+        "__future__",
+        "alembic",
+        "alembic.config",
+        "dataclasses",
+        "hashlib",
+        "onech.aiapps.errors",
+        "pathlib",
+        "psycopg",
+        "re",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps/src/onech/aiapps/db/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "MigrationResult",
+          "kind": "class",
+          "start_line": 39,
+          "end_line": 45,
+          "bases": [],
+          "doc": "Structured outcome of a numbered SQL migration run.",
+          "methods": []
+        },
+        {
+          "name": "_MigrationSet",
+          "kind": "class",
+          "start_line": 49,
+          "end_line": 54,
+          "bases": [],
+          "doc": "",
+          "methods": []
+        },
+        {
+          "name": "_sha256_file",
+          "kind": "function",
+          "start_line": 57,
+          "end_line": 58,
+          "args": [
+            "path"
+          ],
+          "doc": "",
+          "calls": [
+            "hexdigest",
+            "read_bytes",
+            "sha256"
+          ]
+        },
+        {
+          "name": "_discover_migrations",
+          "kind": "function",
+          "start_line": 61,
+          "end_line": 102,
+          "args": [
+            "migrations_dir"
+          ],
+          "doc": "",
+          "calls": [
+            "ConfigError",
+            "_MigrationSet",
+            "exists",
+            "group",
+            "is_dir",
+            "is_file",
+            "items",
+            "iterdir",
+            "match",
+            "setdefault",
+            "sorted",
+            "str"
+          ]
+        },
+        {
+          "name": "migrate",
+          "kind": "function",
+          "start_line": 105,
+          "end_line": 197,
+          "args": [
+            "conn",
+            "migrations_dir"
+          ],
+          "doc": "Apply or roll back numbered SQL migrations with SHA-256 checksum verification.",
+          "calls": [
+            "ConfigError",
+            "MigrationResult",
+            "OnechError",
+            "Path",
+            "_discover_migrations",
+            "_sha256_file",
+            "append",
+            "execute",
+            "fetchall",
+            "get",
+            "keys",
+            "read_text",
+            "sorted",
+            "str",
+            "transaction",
+            "tuple"
+          ]
+        },
+        {
+          "name": "_build_alembic_config",
+          "kind": "function",
+          "start_line": 200,
+          "end_line": 217,
+          "args": [
+            "config_path",
+            "dsn"
+          ],
+          "doc": "",
+          "calls": [
+            "AlembicConfig",
+            "ConfigError",
+            "Path",
+            "exists",
+            "replace",
+            "set_main_option",
+            "startswith",
+            "str"
+          ]
+        },
+        {
+          "name": "alembic_upgrade",
+          "kind": "function",
+          "start_line": 220,
+          "end_line": 228,
+          "args": [
+            "revision"
+          ],
+          "doc": "Run Alembic upgrade to `revision` (default `'head'`).",
+          "calls": [
+            "_build_alembic_config",
+            "upgrade"
+          ]
+        },
+        {
+          "name": "alembic_downgrade",
+          "kind": "function",
+          "start_line": 231,
+          "end_line": 239,
+          "args": [
+            "revision"
+          ],
+          "doc": "Run Alembic downgrade to `revision` (default `'-1'`).",
+          "calls": [
+            "_build_alembic_config",
+            "downgrade"
+          ]
+        }
+      ]
+    },
+    {
       "file": "packages/aiapps/src/onech/aiapps/deps/__init__.py",
       "module": "onech.aiapps.deps",
       "line_count": 47,
@@ -1658,11 +2699,18 @@
       "imported_by": [
         "packages/aiapps-cli/src/onech/aiapps_cli/main.py",
         "packages/aiapps-cli/src/onech/aiapps_cli/output.py",
+        "packages/aiapps/src/onech/aiapps/api/pagination.py",
+        "packages/aiapps/src/onech/aiapps/api/problem.py",
+        "packages/aiapps/src/onech/aiapps/api/resolver.py",
+        "packages/aiapps/src/onech/aiapps/auth/cognito.py",
+        "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/compose/pricing.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/config/profiles.py",
         "packages/aiapps/src/onech/aiapps/config/region.py",
+        "packages/aiapps/src/onech/aiapps/db/connection.py",
+        "packages/aiapps/src/onech/aiapps/db/migrations.py",
         "packages/aiapps/src/onech/aiapps/deps/graph.py",
         "packages/aiapps/src/onech/aiapps/discover/scanner.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
