@@ -55,7 +55,7 @@ def _decode_cursor(cursor: str) -> int:
         )
     padded = cursor + "=" * (-len(cursor) % 4)
     try:
-        decoded = base64.urlsafe_b64decode(padded.encode("ascii"))
+        decoded = base64.b64decode(padded.encode("ascii"), altchars=b"-_", validate=True)
         payload = json.loads(decoded.decode("utf-8"))
     except Exception as exc:
         raise ConfigError(

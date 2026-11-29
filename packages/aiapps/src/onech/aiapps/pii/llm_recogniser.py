@@ -159,7 +159,12 @@ def redact_document(
     )
 
     llm_entities: list[DetectedPiiEntity] = []
-    for span in llm_extraction.data.entities:
+    sorted_spans = sorted(
+        llm_extraction.data.entities,
+        key=lambda span: len(span.value.strip()),
+        reverse=True,
+    )
+    for span in sorted_spans:
         val = span.value.strip()
         if not val or span.confidence < min_confidence or _REDACTED_MARKER_RE.match(val):
             continue

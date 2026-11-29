@@ -334,6 +334,28 @@ def eject_project(
                 doc_path="docs/spec.md",
             )
     else:
+        # Pre-scan before any mutation so non-mirror lock-in fails atomically without partial edits.
+        pre_findings: list[LockinFinding] = []
+        for file_path in _iter_scannable_files(root):
+            rel_path = file_path.relative_to(root).as_posix()
+            if rel_path == COPIER_ANSWERS_FILE:
+                continue
+            text = _read_text_if_utf8(file_path)
+            if text is None:
+                continue
+            simulated_text = _MIRROR_URL_PATTERN.sub(effective_registry, text)
+            pre_findings.extend(_scan_text_for_lockin(rel_path, simulated_text))
+
+        if pre_findings:
+            sample = ", ".join(f"{f.path}:{f.line} ({f.rule}: {f.match})" for f in pre_findings[:5])
+            raise PolicyViolationError(
+                f"Eject aborted before modifying files: {len(pre_findings)} non-rewritable 1CloudHub lock-in reference(s) detected: {sample}",
+                code="ONECH_EJECT_LOCKIN_DETECTED",
+                exit_code=ExitCode.POLICY_CONFLICT,
+                remediation="Remove all remaining 1CloudHub endpoints, CodeArtifact URLs, and telemetry hooks before running eject.",
+                doc_path="docs/spec.md",
+            )
+
         if copier_path.is_file():
             copier_path.unlink()
             removed_files.append(COPIER_ANSWERS_FILE)

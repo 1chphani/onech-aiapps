@@ -348,7 +348,8 @@ def submit_review(
             doc_path="docs/spec.md",
         )
 
-    updated_fields, diffs = _compute_field_diffs(task.fields, edits)
+    applied_edits = None if decision == "reject" else edits
+    updated_fields, diffs = _compute_field_diffs(task.fields, applied_edits)
     now = datetime.now(UTC)
     entry = ReviewDecision(
         reviewer_id=clean_reviewer,

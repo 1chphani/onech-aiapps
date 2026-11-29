@@ -204,7 +204,11 @@ def _evaluate_single_case(
 
     if isinstance(raw, tuple):
         raw_tuple = cast(tuple[Any, ...], raw)
-        if len(raw_tuple) == 2 and isinstance(raw_tuple[1], (int, float)):
+        if (
+            len(raw_tuple) == 2
+            and not isinstance(raw_tuple[1], bool)
+            and isinstance(raw_tuple[1], (int, float))
+        ):
             first, second = raw_tuple[0], float(raw_tuple[1])
             if isinstance(first, bool):
                 return CaseEvalResult(

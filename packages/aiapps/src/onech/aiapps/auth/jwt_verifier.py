@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable
 from typing import Any, Protocol, cast
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import jwt
 
@@ -112,6 +112,22 @@ def validate_issuer_url(url: str, *, resolve_dns: bool = False) -> str:
     return cleaned
 
 
+class _SsrfSafeRedirectHandler(HTTPRedirectHandler):
+    """Redirect handler that re-validates every 30x target against the SSRF guard."""
+
+    def redirect_request(
+        self,
+        req: Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> Request | None:
+        safe_newurl = validate_issuer_url(newurl, resolve_dns=True)
+        return super().redirect_request(req, fp, code, msg, headers, safe_newurl)
+
+
 class HttpJwksProvider:
     """HTTPS JWKS fetcher with TTL caching, refresh cooldown, and SSRF validation."""
 
@@ -133,9 +149,12 @@ class HttpJwksProvider:
     def _fetch_json(self, url: str) -> dict[str, Any]:
         safe_url = validate_issuer_url(url, resolve_dns=True)
         req = Request(safe_url, headers={"Accept": "application/json"})
+        opener = build_opener(_SsrfSafeRedirectHandler())
         try:
-            with urlopen(req, timeout=self._timeout_seconds) as resp:
+            with opener.open(req, timeout=self._timeout_seconds) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
+        except ConfigError:
+            raise
         except Exception as exc:
             raise ExternalServiceError(
                 f"Failed to fetch JWKS metadata from {safe_url}.",
