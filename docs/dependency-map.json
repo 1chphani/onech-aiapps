@@ -787,7 +787,7 @@
         "Amazon Quick eval for website-chatbot",
         "Shadow DOM :host Tailwind v4 spike"
       ],
-      "evidence_ref": null
+      "evidence_ref": "feat/phase2-widen (code complete: M15-AGENTS, C2-CDK-AGENTS, UI-S3 packages/aiapps-chat-widget, R2-WEB-CHATBOT, R3-DATA-CHAT; awaiting GATE-P1-REVIEW business sign-off)"
     },
     {
       "id": "P2-DATA-LOOPS",
@@ -805,7 +805,7 @@
         "evals.cadence zero-payload-in-Git + >=99% ASEAN PII recall + replay buffer delete_subject()",
         "Databricks 1-row in-VPC Check 9"
       ],
-      "evidence_ref": null
+      "evidence_ref": "feat/phase2-widen (code complete: M12-KPI, M13-RUNTIME-CFG, M16-FEEDBACK, M17-DEVLOOP + priors.yaml, M18-DATA + Databricks Check 9, M19-VOICE; awaiting GATE-P1-REVIEW business sign-off)"
     },
     {
       "id": "P2-HOSTED-OSS",
@@ -830,7 +830,7 @@
       "gates": [
         "3 OSS gates: SOW live + 3-5 deals stabilize contracts/ v1 + eject E2E pass"
       ],
-      "evidence_ref": null
+      "evidence_ref": "feat/phase2-widen (code complete: UI-S4 apps/studio draft-only calibration playground; awaiting GATE-P1-REVIEW & OSS business gates)"
     },
     {
       "id": "P3-PLATFORM",

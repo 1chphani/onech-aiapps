@@ -1,0 +1,15 @@
+# AGENTS.md — Engineering Contract (`{{ customer }}` — `website-chatbot`)
+
+> Keep this file `<= 8192` bytes. All AI coding agents and human contributors must follow these invariants.
+
+## 1. Architecture & Runtime Invariants
+- **Configuration Source of Truth:** Edit `onech.yaml` and synthesize infrastructure through `onech-aiapps-cdk` (`Knowledge`, `AgentConstruct`, `ChatEdge`). Never provision unrequested IAM permissions or connectors.
+- **Tenancy Isolation (`{{ tenancy_mode }}`):** Every `kb_tool()` retrieval must enforce a non-empty `principal.tenant_id` and inject `{"tenant_id": principal.tenant_id}` ACL filtering. Never allow cross-tenant KB reads.
+- **Untrusted-Content Agent Authority:** Website visitors supply untrusted input; `admits_untrusted_content=True` forbids any `write` or `outbound` tools on this agent.
+- **AWS Bedrock Only (`{{ region }}`):** Use only AWS Bedrock models and embeddings (`{{ embed_model }}`) permitted by `data_residency: region_only`. Reject `global.*` endpoints at config, synth, and runtime.
+- **ARM64 & Streaming ChatEdge:** Deploy `ARM_64` `python3.14` Lambdas; serve streaming chat through CloudFront OAC -> Lambda Function URL (`RESPONSE_STREAM`, outside VPC). Never use Docker bundling during `cdk synth`.
+- **Bounded Sessions:** Enforce `AgentLimits` (`max_turns`, `max_tool_calls_per_turn`, `max_usd_per_session`) and repeated-call loop detection on every chat run.
+
+## 2. Verification Gate
+- Before opening or updating a pull request, run `onech aiapps gate --mode pr` (must pass offline with zero AWS credentials and zero Bedrock calls).
+- Verify `wc -c AGENTS.md` remains `<= 8192`.

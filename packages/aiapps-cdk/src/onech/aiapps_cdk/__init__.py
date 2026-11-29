@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from onech.aiapps_cdk.agents_constructs import AgentConstruct, ChatEdge, Knowledge
 from onech.aiapps_cdk.constructs import (
     IDP_ACCELERATOR_PACKAGE,
     RESTRICTED_RESIDENCY_MODES,
@@ -20,12 +21,15 @@ __all__ = [
     "DEFAULT_PHASE1_CAPABILITIES",
     "IDP_ACCELERATOR_PACKAGE",
     "RESTRICTED_RESIDENCY_MODES",
+    "AgentConstruct",
     "Api",
     "Auth",
+    "ChatEdge",
     "ControlPlane",
     "Database",
     "ErpConnector",
     "IngestBucket",
+    "Knowledge",
     "Solution",
     "Workflow",
     "__version__",

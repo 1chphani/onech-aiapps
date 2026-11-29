@@ -1,0 +1,103 @@
+"""AWS Lambda streaming chat handler for {{ customer }} (`website-chatbot`)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from onech.aiapps.agents import (
+    AgentLimits,
+    BoundedAgent,
+    kb_tool,
+    make_agent,
+    serve_agui,
+)
+from onech.aiapps.api import (
+    OnechApiApp,
+    app as create_api_app,
+    current_request_id,
+    current_user,
+    require_role,
+)
+from onech.aiapps.auth import Principal
+from onech.aiapps.config import load as load_config
+
+CONFIG_PATH = Path(os.getenv("ONECH_CONFIG_PATH", "onech.yaml"))
+KB_ID = os.getenv("ONECH_KB_ID", "{{ kb_id }}")
+
+_CONFIG = load_config(CONFIG_PATH)
+api: OnechApiApp = create_api_app(_CONFIG, public_paths=("/health",))
+
+
+def _default_kb_retriever(
+    *,
+    kb_id: str,
+    query: str,
+    filters: dict[str, Any],
+    top_k: int = 5,
+) -> dict[str, Any]:
+    """Tenant-scoped knowledge base retriever stub (inject Bedrock KB client in prod)."""
+    return {
+        "kb_id": kb_id,
+        "query": query,
+        "filters": filters,
+        "top_k": top_k,
+        "passages": [],
+        "citations": [],
+    }
+
+
+def build_chatbot_agent() -> BoundedAgent:
+    """Build the read-only, tenant-ACL-enforced website chatbot agent."""
+    session_budget = (
+        _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        if _CONFIG.aiapps.llm.budgets and _CONFIG.aiapps.llm.budgets.max_usd_per_session
+        else 0.50
+    )
+    return make_agent(
+        name="{{ customer }}-website-chatbot",
+        tools=[kb_tool(_default_kb_retriever, kb_id=KB_ID)],
+        prompt_key="website_chatbot.v1",
+        limits=AgentLimits(
+            max_turns=5,
+            max_tool_calls_per_turn=3,
+            max_usd_per_session=session_budget,
+        ),
+        admits_untrusted_content=True,
+        has_hitl_gate=False,
+    )
+
+
+_AGENT = build_chatbot_agent()
+
+
+@api.get("/health")
+def health() -> dict[str, Any]:
+    """Liveness check (public route)."""
+    return {
+        "status": "ok",
+        "customer": _CONFIG.customer,
+        "region": _CONFIG.aiapps.region,
+        "tenancy_mode": _CONFIG.aiapps.tenancy.mode,
+        "request_id": current_request_id(),
+    }
+
+
+@api.post("/chat")
+@require_role("viewer", "operator", "admin")
+def chat() -> dict[str, Any]:
+    """Run a bounded AG-UI chat session grounded in the tenant-scoped knowledge base."""
+    principal: Principal = current_user()
+    body: dict[str, Any] = api.current_event.json_body or {}
+    events, answer = serve_agui(_AGENT, principal, body)
+    return {
+        "answer": answer.model_dump(mode="json"),
+        "events": [ev.model_dump(mode="json") for ev in events],
+        "request_id": current_request_id(),
+    }
+
+
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+    """AWS Lambda entrypoint for API / ChatEdge streaming invocations."""
+    return api.resolve(event, context)

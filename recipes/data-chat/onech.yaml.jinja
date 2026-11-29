@@ -1,0 +1,35 @@
+version: 1
+customer: {{ customer }}
+account_id: "{{ aws_account_id }}"
+aiapps:
+  profile: {{ profile }}
+  hardened: false
+  region: {{ region }}
+  tenancy:
+    mode: {{ tenancy_mode }}
+    byoa: false
+  llm:
+    inference: in_region
+    sensitive: in_region
+    models:
+      chat:
+        id: anthropic.claude-sonnet-5
+        budget_usd_per_unit: 0.02
+    budgets:
+      per_tenant_usd_month: 300
+      max_usd_per_session: 0.5
+  auth:
+    mode: cognito_native
+    mfa: {% if profile == "strict" %}required{% else %}optional{% endif %}
+  db:
+    engine: rds_pg_18
+    instance_class: db.t4g.small
+    multi_az: {% if profile == "strict" %}true{% else %}false{% endif %}
+  guardrails:
+    tier: classic
+  observability:
+    log_retention_days: {% if profile == "strict" %}365{% elif profile == "budget" %}30{% else %}90{% endif %}
+    pii: redact
+  apps:
+    - recipe: data-chat
+      review: none

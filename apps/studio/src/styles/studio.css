@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@import "../../../../design/tokens.css";
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ds-primary);
+  outline-offset: 2px;
+}
+
+.st-surface {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+}
+
+.st-subtle {
+  background-color: var(--ds-subtle);
+  color: var(--ds-ink);
+}
+
+.st-muted {
+  color: var(--ds-ink-muted);
+}
+
+.st-faint {
+  color: var(--ds-ink-faint);
+}
+
+.st-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-ink-faint);
+}
+
+.sh-card {
+  --b: 9px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-surface);
+}
+
+.sh-subtle {
+  --b: 6px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-subtle);
+}
+
+.sh-btn-outline {
+  --b: 5px;
+  --bd: var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.sh-btn-outline:hover {
+  background-color: var(--ds-subtle);
+}
+
+.sh-btn-primary {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.sh-input {
+  width: 100%;
+  border-radius: 0 !important;
+  border: 1px solid var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.sh-chip {
+  --b: 5px;
+  --bd: var(--ds-control-bd);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sh-chip:hover,
+.sh-chip[aria-pressed="true"] {
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+}
+
+.sh-chip[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.sh-badge {
+  --b: 5px;
+  --bd: var(--ds-hairline);
+  background-color: var(--ds-subtle);
+  color: var(--ds-ink);
+  box-shadow: inset 2.5px 0 0 var(--rail, var(--ds-primary));
+}
+
+.sh-badge-sky {
+  background-color: var(--ds-sky-bg);
+  color: var(--ds-sky-fg);
+  --bd: var(--ds-sky-bd);
+  --rail: var(--ds-sky-fg);
+}
+
+.sh-badge-mint {
+  background-color: var(--ds-mint-bg);
+  color: var(--ds-mint-fg);
+  --bd: var(--ds-mint-bd);
+  --rail: var(--ds-mint-fg);
+}
+
+.sh-badge-orange {
+  background-color: var(--ds-orange-bg);
+  color: var(--ds-orange-fg);
+  --bd: var(--ds-orange-bd);
+  --rail: var(--ds-orange-fg);
+}
+
+.sh-badge-rose {
+  background-color: var(--ds-rose-bg);
+  color: var(--ds-rose-fg);
+  --bd: var(--ds-rose-bd);
+  --rail: var(--ds-rose-fg);
+}
+
+.sh-notice-orange {
+  --rail: var(--ds-orange-fg);
+  --bd: var(--ds-orange-bd);
+}
+
+.sh-notice-mint {
+  --rail: var(--ds-mint-fg);
+  --bd: var(--ds-mint-bd);
+}
+
+.sh-notice-rose {
+  --rail: var(--ds-rose-fg);
+  --bd: var(--ds-rose-bd);
+}
+
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.st-table th {
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ds-ink-faint);
+  background-color: var(--ds-subtle);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.st-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--ds-hairline);
+  vertical-align: top;
+}
+
+.st-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--ds-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
