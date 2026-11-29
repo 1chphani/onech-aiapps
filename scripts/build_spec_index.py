@@ -19,8 +19,12 @@ DEFAULT_OUT = REPO_ROOT / "docs" / "spec-index.json"
 
 CORE_DOCS = [
     "docs/spec.md",
+    "docs/deployment-architecture.md",
     "docs/roadmap.md",
     "docs/test-plan.md",
+    "docs/tech-stack.md",
+    "docs/ux-spec.md",
+    "docs/dependency-map.md",
     "docs/versions.md",
     "docs/verified-facts.md",
 ]

@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-scale="tv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech-aiapps — 1CloudHub UI Primitives Playbook (Examples, Patterns &amp; Anti-Patterns)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html { font-size: 18px; scroll-behavior: smooth; }
+    html[data-scale="normal"] { font-size: 15px; }
+    html[data-scale="tv"]     { font-size: 18px; }
+    html[data-scale="xl"]     { font-size: 21px; }
+
+    /* 1CloudHub.com Inspired — Pastel Workman's Desk (Light Mode · WCAG 2.2 AA/AAA Verified) */
+    [data-theme="light"] {
+      --ds-canvas:      #F4F7F8;   /* 1CH mist */
+      --ds-surface:     #FFFFFF;
+      --ds-subtle:      #EEF2F4;   /* 1CH cloud tint */
+      --ds-hairline:    #D5E2E8;   /* 1CH hairline */
+      --ds-control-bd:  #7F949E;   /* 3.17:1 WCAG 1.4.11 */
+      --ds-ink:         #00303F;   /* 1CH deep petrol (14.05:1) */
+      --ds-ink-muted:   #3B5B68;   /* 7.29:1 */
+      --ds-ink-faint:   #54707C;   /* 5.27:1 */
+
+      --ds-primary:     #00303F;   /* 1CH petrol CTA */
+      --ds-primary-fg:  #FFFFFF;
+      --ds-primary-hv:  #0A4457;
+      --ds-accent:      #5ECAE8;   /* 1CH signature sky cyan */
+      --ds-accent-warm: #F87A0B;   /* 1CH signature orange */
+
+      --ds-sky-bg:      #E4F5FA;   /* Pastel Sky (7.53:1) */
+      --ds-sky-fg:      #07546B;
+      --ds-sky-bd:      #A9DFF0;
+
+      --ds-orange-bg:   #FEF1E4;   /* Pastel Apricot (6.10:1) */
+      --ds-orange-fg:   #964300;
+      --ds-orange-bd:   #F5C497;
+
+      --ds-mint-bg:     #E6F7F1;   /* Pastel Mint (7.17:1) */
+      --ds-mint-fg:     #135C44;
+      --ds-mint-bd:     #A8DFCD;
+
+      --ds-rose-bg:     #FDECEC;   /* Pastel Rose (7.32:1) */
+      --ds-rose-fg:     #942222;
+      --ds-rose-bd:     #F0BABA;
+
+      --ds-ring:        rgba(94, 202, 232, 0.45);
+    }
+
+    /* 1CloudHub.com Inspired — Pastel Workman's Desk (Dark Mode · WCAG 2.2 AA/AAA Verified) */
+    [data-theme="dark"] {
+      --ds-canvas:      #08111D;   /* 1CH midnight */
+      --ds-surface:     #0F1C2C;
+      --ds-subtle:      #16263A;
+      --ds-hairline:    #233850;
+      --ds-control-bd:  #5D7994;   /* 3.78:1 WCAG 1.4.11 */
+      --ds-ink:         #EDF4F7;   /* 17.04:1 */
+      --ds-ink-muted:   #9EB6C4;   /* 8.13:1 */
+      --ds-ink-faint:   #839EAE;   /* 6.11:1 */
+
+      --ds-primary:     #5ECAE8;   /* 1CH sky cyan CTA in dark */
+      --ds-primary-fg:  #010A14;   /* 10.51:1 */
+      --ds-primary-hv:  #7CD6EE;
+      --ds-accent:      #5ECAE8;
+      --ds-accent-warm: #FFB26B;
+
+      --ds-sky-bg:      #102C3B;   /* 9.48:1 */
+      --ds-sky-fg:      #8ADDF2;
+      --ds-sky-bd:      #21526B;
+
+      --ds-orange-bg:   #332011;   /* 8.73:1 */
+      --ds-orange-fg:   #FFB26B;
+      --ds-orange-bd:   #5E381A;
+
+      --ds-mint-bg:     #112D26;   /* 9.99:1 */
+      --ds-mint-fg:     #8AE6CA;
+      --ds-mint-bd:     #1F5246;
+
+      --ds-rose-bg:     #33171B;   /* 8.31:1 */
+      --ds-rose-fg:     #F7A1AA;
+      --ds-rose-bd:     #5C272E;
+
+      --ds-ring:        rgba(94, 202, 232, 0.35);
+    }
+
+    body {
+      background-color: var(--ds-canvas);
+      color: var(--ds-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    section[id] { scroll-margin-top: 7.5rem; }
+
+    /* ===================================================================== */
+    /* HEXEL BEVELED GEOMETRY ENGINE (Unbreakable 1px chamfered hairlines)   */
+    /* ===================================================================== */
+    .sh-card, .sh-subtle,
+    .sh-btn-secondary, .sh-btn-outline, .sh-btn-destructive,
+    .sh-switch, .sh-tabs, .sh-tab.active,
+    .sh-badge, .sh-chip, .sh-notice, .kbd-cap, .aws-tile, .sh-bevel {
+      position: relative;
+      border-radius: 0 !important;
+      border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0,
+        calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px),
+        100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%,
+        var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)),
+        0 var(--b, 6px)
+      );
+    }
+    /* ::after draws the 4 diagonal chamfer strokes ON TOP of child headers & immune to inline background */
+    .sh-card::after, .sh-subtle::after,
+    .sh-btn-secondary::after, .sh-btn-outline::after, .sh-btn-destructive::after,
+    .sh-switch::after, .sh-tabs::after, .sh-tab.active::after,
+    .sh-badge::after, .sh-chip::after, .sh-notice::after, .kbd-cap::after, .aws-tile::after, .sh-bevel::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    /* Void element (<input>) uses border-box background-image directly */
+    .sh-input {
+      border-radius: 0 !important;
+      border: 1px solid var(--bd, var(--ds-control-bd));
+      background-origin: border-box;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-control-bd)) calc(var(--b, 5px) * 0.7071 + 1.15px), transparent calc(var(--b, 5px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-control-bd)) calc(var(--b, 5px) * 0.7071 + 1.15px), transparent calc(var(--b, 5px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-control-bd)) calc(var(--b, 5px) * 0.7071 + 1.15px), transparent calc(var(--b, 5px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-control-bd)) calc(var(--b, 5px) * 0.7071 + 1.15px), transparent calc(var(--b, 5px) * 0.7071 + 1.45px));
+      clip-path: polygon(
+        var(--b, 5px) 0,
+        calc(100% - var(--b, 5px)) 0,
+        100% var(--b, 5px),
+        100% calc(100% - var(--b, 5px)),
+        calc(100% - var(--b, 5px)) 100%,
+        var(--b, 5px) 100%,
+        0 calc(100% - var(--b, 5px)),
+        0 var(--b, 5px)
+      );
+    }
+
+    /* Refined Citation / Metadata Chip (Clean surface + hover lift) */
+    .sh-chip {
+      --b: 5px;
+      --bd: var(--ds-hairline);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 500;
+      background-color: var(--ds-surface);
+      color: var(--ds-ink-muted);
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .sh-chip:hover {
+      --bd: var(--ds-sky-bd);
+      background-color: var(--ds-sky-bg);
+      color: var(--ds-sky-fg);
+    }
+
+    /* Refined Workman's Desk Notification (Neutral surface + Left semantic rail) */
+    .sh-notice {
+      --b: 7px;
+      --bd: var(--ds-hairline);
+      background-color: var(--ds-surface);
+      color: var(--ds-ink);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem 0.85rem 1.05rem;
+      box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+    }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-err  { --rail: var(--ds-rose-fg);   --bd: var(--ds-rose-bd); }
+    .sh-notice-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      margin-top: 1px;
+    }
+
+    /* Hairline & Surface Primitives */
+    .sh-card {
+      --b: 9px;
+      --bd: var(--ds-hairline);
+      background-color: var(--ds-surface);
+    }
+    .sh-subtle {
+      --b: 6px;
+      --bd: var(--ds-hairline);
+      background-color: var(--ds-subtle);
+    }
+    .sh-divider { border-bottom: 1px solid var(--ds-hairline); }
+
+    /* Callout Cards (.pat-do / .pat-dont): Asymmetric Primary-CTA Bevel + Left Accent Bar */
+    .pat-do, .pat-dont {
+      --b: 10px;
+      position: relative;
+      border-radius: 0 !important;
+      border: 1px solid var(--bd);
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, var(--b) 100%, 0 calc(100% - var(--b)));
+    }
+    .pat-do::after, .pat-dont::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      z-index: 5;
+      background-image:
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+    }
+    .pat-do {
+      --bd: var(--ds-mint-bd);
+      background-color: color-mix(in srgb, var(--ds-mint-bg) 26%, var(--ds-surface));
+      box-shadow: inset 3.5px 0 0 var(--ds-mint-fg);
+    }
+    .pat-dont {
+      --bd: var(--ds-rose-bd);
+      background-color: color-mix(in srgb, var(--ds-rose-bg) 24%, var(--ds-surface));
+      box-shadow: inset 3.5px 0 0 var(--ds-rose-fg);
+    }
+
+    /* Refined shadcn / Radix Button Primitives (Unified Bevel + Distinct Primary CTA) */
+    .sh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      height: 2.25rem;
+      padding: 0 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border-radius: 0;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease, transform 90ms ease;
+    }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible, .sh-input:focus-visible, .sh-switch:focus-visible, a:focus-visible {
+      outline: 2px solid var(--ds-primary);
+      outline-offset: 2px;
+    }
+    /* Primary CTA: Asymmetric 8px signature bevel + solid fill + 1CH Sky/Petrol edge bar */
+    .sh-btn-primary {
+      background-color: var(--ds-primary);
+      color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary);
+      font-weight: 600;
+      padding: 0 1.05rem;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary {
+      box-shadow: inset 3px 0 0 #00303F;
+    }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+
+    .sh-btn-secondary {
+      --b: 5px;
+      --bd: var(--ds-hairline);
+      background-color: var(--ds-subtle);
+      color: var(--ds-ink);
+    }
+    .sh-btn-secondary:hover { --bd: var(--ds-control-bd); }
+    .sh-btn-outline {
+      --b: 5px;
+      --bd: var(--ds-control-bd);
+      background-color: var(--ds-surface);
+      color: var(--ds-ink);
+    }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost {
+      background-color: transparent;
+      color: var(--ds-ink-muted);
+      border: 1px solid transparent;
+      clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+    }
+    .sh-btn-ghost:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+    .sh-btn-destructive {
+      --b: 5px;
+      --bd: var(--ds-rose-bd);
+      background-color: var(--ds-rose-bg);
+      color: var(--ds-rose-fg);
+    }
+
+    /* Refined shadcn / Radix Input Primitive (5px Bevel · 3.17:1 Border) */
+    .sh-input {
+      --b: 5px;
+      --bd: var(--ds-control-bd);
+      width: 100%;
+      height: 2.25rem;
+      padding: 0 0.8rem;
+      font-size: 0.84rem;
+      background-color: var(--ds-surface);
+      color: var(--ds-ink);
+      transition: background-color 130ms ease;
+    }
+    .sh-input:focus { --bd: var(--ds-primary); }
+    .sh-input-err {
+      --bd: var(--ds-rose-fg);
+      background-color: color-mix(in srgb, var(--ds-rose-bg) 35%, var(--ds-surface));
+    }
+
+    /* Radix Switch Primitive (Beveled Track + Faceted Hexel Thumb) */
+    .sh-switch {
+      --b: 5px;
+      --bd: var(--ds-control-bd);
+      width: 44px;
+      height: 24px;
+      background-color: var(--ds-subtle);
+      position: relative;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+    .sh-switch[aria-checked="true"] {
+      --bd: var(--ds-primary);
+      background-color: var(--ds-primary);
+    }
+    .sh-switch-thumb {
+      width: 18px;
+      height: 16px;
+      background-color: var(--ds-ink-muted);
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      clip-path: polygon(24% 0%, 76% 0%, 100% 50%, 76% 100%, 24% 100%, 0% 50%);
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+    .sh-switch[aria-checked="true"] .sh-switch-thumb {
+      transform: translateX(18px);
+      background-color: var(--ds-primary-fg);
+    }
+
+    /* Segmented Tabs (Beveled Track + Beveled Active Tab) */
+    .sh-tabs {
+      --b: 6px;
+      --bd: var(--ds-hairline);
+      display: inline-flex;
+      padding: 3px;
+      background-color: var(--ds-subtle);
+      gap: 2px;
+    }
+    .sh-tab {
+      padding: 0.25rem 0.68rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 0;
+      color: var(--ds-ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 120ms ease;
+    }
+    .sh-tab.active {
+      --b: 4px;
+      --bd: var(--ds-hairline);
+      background-color: var(--ds-surface);
+      color: var(--ds-ink);
+      font-weight: 600;
+    }
+
+    /* Pastel Status Badges (4px Beveled Tag + Hexel Micro-Pip) */
+    .sh-badge {
+      --b: 5px;
+      --bd: currentColor;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.65rem 0.2rem 0.7rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: inset 2.5px 0 0 currentColor;
+    }
+    .hex-pip {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: currentColor;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      flex-shrink: 0;
+    }
+    .hex-sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 25px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background-color: var(--ds-subtle);
+      color: var(--ds-ink-muted);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      vertical-align: middle;
+      margin-right: 0.45rem;
+    }
+    .kbd-cap {
+      --b: 4px;
+      --bd: var(--ds-control-bd);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--ds-surface);
+      box-shadow: inset 0 -2px 0 var(--ds-hairline);
+      color: var(--ds-ink);
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.58rem;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ds-ink-muted);
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .nav-pill:hover {
+      background-color: var(--ds-subtle);
+      color: var(--ds-ink);
+    }
+
+    /* Official AWS Neutral Beveled Tile */
+    .aws-tile {
+      --b: 6px;
+      --bd: var(--ds-hairline);
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .aws-tile {
+      --bd: #2B4561;
+      background-color: #132234;
+    }
+
+    @keyframes attentionPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 122, 11, 0); }
+      45%      { box-shadow: 0 0 0 4px var(--ds-orange-bd); }
+    }
+    .animate-attention { animation: attentionPulse 1.05s ease-in-out 2; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: toastIn 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes badBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .bad-bounce { animation: badBounce 0.9s infinite ease-in-out; }
+
+    /* Hexel AI Indicator Animations (Restrained Workman's Desk Motion) */
+    @keyframes hexelTrace {
+      from { stroke-dashoffset: 48; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .hexel-trace {
+      stroke-dasharray: 16 32;
+      animation: hexelTrace 1.5s linear infinite;
+    }
+    @keyframes hexelBreathe {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 1; }
+    }
+    .hexel-breathe { animation: hexelBreathe 1.4s ease-in-out infinite; }
+    @keyframes hexelRipple {
+      0%   { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(2.1);  opacity: 0; }
+    }
+    .hexel-ripple {
+      transform-origin: 15px 15px;
+      animation: hexelRipple 1.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    @keyframes hexelBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(1.35); }
+    }
+    .hexel-beacon {
+      transform-origin: 21px 11px;
+      animation: hexelBeacon 1.3s ease-in-out infinite;
+    }
+    @keyframes hexelCheck {
+      from { stroke-dashoffset: 16; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .hexel-check {
+      stroke-dasharray: 16;
+      animation: hexelCheck 260ms ease-out forwards;
+    }
+
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased">
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Shortcut Cheat-Sheet Modal (Hidden by default, toggle with ? ) -->
+  <div id="kb-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(1,10,20,0.55)">
+    <div class="sh-card max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between sh-divider pb-2.5">
+        <span class="font-bold text-base">Keyboard Shortcuts</span>
+        <button onclick="toggleKbModal(false)" class="sh-btn sh-btn-ghost" style="height:1.8rem;padding:0 0.5rem;">Esc ✕</button>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span>Next / Previous queue item</span><span><span class="kbd-cap">j</span> / <span class="kbd-cap">k</span></span></div>
+        <div class="flex justify-between"><span>Approve selected item</span><span class="kbd-cap">a</span></div>
+        <div class="flex justify-between"><span>Flag for manual edit</span><span class="kbd-cap">e</span></div>
+        <div class="flex justify-between"><span>Toggle shortcut help</span><span class="kbd-cap">?</span></div>
+      </div>
+      <p class="text-xs" style="color:var(--ds-ink-faint)">Single-key shortcuts automatically pause while typing in any input field.</p>
+    </div>
+  </div>
+
+  <!-- Sticky Top Bar + Section Jump Nav -->
+  <header class="sticky top-0 z-30 sh-divider" style="background:var(--ds-surface)">
+    <div class="max-w-7xl mx-auto px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="27" height="27" rx="7" stroke="var(--ds-hairline)" stroke-width="1.5" fill="var(--ds-subtle)"/>
+          <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.5"/>
+          <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+          <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+        </svg>
+        <div>
+          <div class="text-base font-bold tracking-tight leading-none">
+            onech <span class="font-normal" style="color:var(--ds-ink-muted)">UI Primitives Playbook</span>
+          </div>
+          <div class="text-xs mt-0.5" style="color:var(--ds-ink-faint)">13 Pillars · Live Examples, Patterns (Do) &amp; Anti-Patterns (Don't) · WCAG 2.2 AA/AAA</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-theme" class="sh-btn sh-btn-outline" style="height:2rem;padding:0 0.7rem;font-size:0.78rem;">☾ Dark Mode</button>
+        <div class="sh-tabs">
+          <button data-scale="normal" class="scale-btn sh-tab">Normal</button>
+          <button data-scale="tv" class="scale-btn sh-tab active">TV</button>
+          <button data-scale="xl" class="scale-btn sh-tab">XL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Jump Bar -->
+    <nav aria-label="Design system sections" class="max-w-7xl mx-auto px-5 py-1.5 flex items-center gap-1 overflow-x-auto" style="border-top:1px solid var(--ds-hairline);background:var(--ds-canvas)">
+      <a class="nav-pill" href="#s01"><span class="font-mono opacity-60">01</span> Theme</a>
+      <a class="nav-pill" href="#s02"><span class="font-mono opacity-60">02</span> Typography</a>
+      <a class="nav-pill" href="#s03"><span class="font-mono opacity-60">03</span> Iconography</a>
+      <a class="nav-pill" href="#s04"><span class="font-mono opacity-60">04</span> Components</a>
+      <a class="nav-pill" href="#s05"><span class="font-mono opacity-60">05</span> Palette</a>
+      <a class="nav-pill" href="#s06"><span class="font-mono opacity-60">06</span> Notifications</a>
+      <a class="nav-pill" href="#s07"><span class="font-mono opacity-60">07</span> Branding</a>
+      <a class="nav-pill" href="#s08"><span class="font-mono opacity-60">08</span> Motion</a>
+      <a class="nav-pill" href="#s09"><span class="font-mono opacity-60">09</span> Dark Mode</a>
+      <a class="nav-pill" href="#s10"><span class="font-mono opacity-60">10</span> Keyboard</a>
+      <a class="nav-pill" href="#s11"><span class="font-mono opacity-60">11</span> Tone &amp; Copy</a>
+      <a class="nav-pill" href="#s12"><span class="font-mono opacity-60">12</span> Status</a>
+      <a class="nav-pill" href="#s13"><span class="font-mono opacity-60">13</span> System-1</a>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 py-7 space-y-11">
+
+    <!-- ===================================================================== -->
+    <!-- 01. OVERALL THEME                                                     -->
+    <!-- ===================================================================== -->
+    <section id="s01" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">01</span> Overall Theme · Workman's Desk</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Modern · Minimal · 1px Hairline · Pastel Semantic Accents · Function over Form</span>
+      </div>
+
+      <!-- Live Example -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Example · 3-Step Surface Elevation Without Drop Shadows</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Canvas (#F4F7F8) → Surface (#FFFFFF) → Subtle Bar (#EEF2F4)</span>
+        </div>
+        <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4" style="background:var(--ds-canvas)">
+          <div class="sh-card p-3.5 space-y-1">
+            <div class="text-xs font-mono" style="color:var(--ds-ink-faint)">STEP 1 · CANVAS</div>
+            <div class="font-semibold text-sm">Mist Workspace Backdrop</div>
+            <p class="text-xs" style="color:var(--ds-ink-muted)">Low-glare neutral desk surface so white cards separate cleanly via a 1px hairline.</p>
+          </div>
+          <div class="sh-card p-3.5 space-y-1">
+            <div class="text-xs font-mono" style="color:var(--ds-ink-faint)">STEP 2 · CARD SURFACE</div>
+            <div class="font-semibold text-sm">Primary Work Pane</div>
+            <p class="text-xs" style="color:var(--ds-ink-muted)">Crisp <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">1px solid var(--ds-hairline)</code> frame, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">9px</code> Hexel bevel, zero blur or elevation shadow.</p>
+          </div>
+          <div class="sh-subtle rounded-[10px] p-3.5 space-y-1">
+            <div class="text-xs font-mono" style="color:var(--ds-ink-faint)">STEP 3 · SUBTLE BAND</div>
+            <div class="font-semibold text-sm">Header / Meta Strip</div>
+            <p class="text-xs" style="color:var(--ds-ink-muted)">Used for card headers, table column rows, and segmented tab tracks.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patterns & Anti-Patterns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+            <span class="text-xs font-mono" style="color:var(--ds-ink-faint)">Information-first density</span>
+          </div>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Separate regions with <strong style="color:var(--ds-ink)">1px hairlines</strong> and subtle surface tints rather than heavy drop shadows.</li>
+            <li>Put the operator's primary data (invoice fields, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">compose</code> rules, eval table) above the fold immediately.</li>
+            <li>Keep <strong style="color:var(--ds-ink)">90% of viewport area neutral</strong>; reserve pastel color strictly for status and AI indicators.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+            <span class="text-xs font-mono" style="color:var(--ds-ink-faint)">Marketing chrome in ops UI</span>
+          </div>
+          <div class="p-3 rounded-lg text-xs text-white font-semibold" style="background:linear-gradient(135deg,#00303F 0%,#0E7490 55%,#F87A0B 100%);box-shadow:0 12px 28px rgba(0,48,63,0.35);">
+            ✨ Welcome to Next-Gen AI Magic! (Hero banner wasting 260px above the workbench)
+          </div>
+          <p class="text-xs" style="color:var(--ds-ink-muted)">Never use glassmorphism blur, glowing neon gradients, or deep drop shadows (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">shadow-xl</code>) on routine cards—they add visual fatigue during 6-hour HITL sessions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 02. TYPOGRAPHY                                                        -->
+    <!-- ===================================================================== -->
+    <section id="s02" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">02</span> Typography</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">System Sans / Inter + Tabular Monospace · ASEAN Script Ready (EN / TH / ID / VI / MS)</span>
+      </div>
+
+      <!-- Live Example -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Example · Type Scale &amp; Tabular Numeric Alignment</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">font-variant-numeric: tabular-nums</span>
+        </div>
+        <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="flex items-baseline justify-between sh-divider pb-1.5">
+              <span class="text-xl font-bold tracking-tight">Invoice Review Queue</span>
+              <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">20px · Bold · -0.02em</span>
+            </div>
+            <div class="flex items-baseline justify-between sh-divider pb-1.5">
+              <span class="text-base font-semibold">Extracted Line Items</span>
+              <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">16px · Semibold</span>
+            </div>
+            <div class="flex items-baseline justify-between sh-divider pb-1.5">
+              <span class="text-sm">Invoices above SGD 10,000 require two-approver quorum.</span>
+              <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">14px · Regular · 65ch max</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">SAP PURCHASE ORDER · META LABEL</span>
+              <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">12px · Uppercase · +0.05em</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 sh-subtle rounded-lg p-3.5 space-y-2">
+            <div class="text-xs font-semibold" style="color:var(--ds-ink-muted)">Monospace + Tabular Numerals</div>
+            <div class="font-mono tabular-nums text-sm space-y-1">
+              <div class="flex justify-between"><span>INV-20931</span><span>SGD 12,840.00</span><span style="color:var(--ds-orange-fg)">0.84</span></div>
+              <div class="flex justify-between"><span>INV-20932</span><span>SGD &nbsp;1,110.50</span><span style="color:var(--ds-mint-fg)">0.99</span></div>
+              <div class="flex justify-between"><span>INV-20933</span><span>THB 84,500.00</span><span style="color:var(--ds-mint-fg)">0.97</span></div>
+            </div>
+            <div class="text-xs pt-1.5" style="border-top:1px solid var(--ds-hairline);color:var(--ds-ink-faint)">
+              ASEAN fallback test: ใบแจ้งหนี้ · Faktur Pajak · Hóa đơn GTGT
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Text Casing Rules Table -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Text Casing Rules (Sentence Case Default)</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Never default to Title Case</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="sh-divider uppercase tracking-wider" style="background:var(--ds-canvas);color:var(--ds-ink-muted)">
+                <th class="px-4 py-2 font-semibold">Case Style</th>
+                <th class="px-4 py-2 font-semibold">When to Use</th>
+                <th class="px-4 py-2 font-semibold">Examples</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--ds-hairline)">
+              <tr>
+                <td class="px-4 py-2.5 font-semibold">Sentence case <span style="color:var(--ds-mint-fg)">(Default)</span></td>
+                <td class="px-4 py-2.5" style="color:var(--ds-ink-muted)">Page titles, headings, card titles, form labels, buttons, nav items, notices.</td>
+                <td class="px-4 py-2.5">Tell us about your workflow · Approve and post</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-semibold">UPPERCASE</td>
+                <td class="px-4 py-2.5" style="color:var(--ds-ink-muted)">10–12px tracked table headers, sidebar kickers, acronyms, ISO currencies.</td>
+                <td class="px-4 py-2.5 font-mono">WORKSPACE · INVOICE · SGD · MAS TRM</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-semibold">Brand / Proper Case</td>
+                <td class="px-4 py-2.5" style="color:var(--ds-ink-muted)">Official product, company, and partner names only.</td>
+                <td class="px-4 py-2.5">onech Blueprint · Hexel · Amazon Bedrock · SAP S/4HANA</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-semibold font-mono">camelCase / snake_case / lowercase</td>
+                <td class="px-4 py-2.5" style="color:var(--ds-ink-muted)">Monospace code, filenames, schema keys, regions, and CLI flags only.</td>
+                <td class="px-4 py-2.5 font-mono">threadId · data_residency · requirements.yaml · ap-southeast-1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Apply <code class="font-mono text-xs">font-mono tabular-nums</code> to all currency totals, confidence scores, PO IDs, and latency timings so decimal points align vertically.</li>
+            <li>Keep prose paragraphs to <strong style="color:var(--ds-ink)">65–72ch</strong> max width and minimum <code class="font-mono text-xs">1.5</code> line-height (Thai/Vietnamese diacritics need vertical breathing room).</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <div class="p-2.5 rounded sh-subtle text-xs space-y-1">
+            <div class="flex justify-between"><span>Proportional numbers:</span><span>11,111.11 vs 88,888.88 (misaligned!)</span></div>
+            <div style="color:#9CA3AF">Low-contrast light gray helper text (fails 4.5:1 AA)</div>
+            <div class="uppercase tracking-widest">LONG ALL-CAPS ERROR PARAGRAPHS ARE HARD TO SCAN FAST.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 03. ICONOGRAPHY (TWO-TIER RULE)                                       -->
+    <!-- ===================================================================== -->
+    <section id="s03" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">03</span> Iconography · Two-Tier Standard</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Tier 1: Lucide 1.5px Hairline (UI Chrome) · Tier 2: Official AWS Architecture Icons (Unmodified)</span>
+      </div>
+
+      <!-- Live Example -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="sh-card p-4 space-y-3">
+          <div class="flex items-center justify-between sh-divider pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Tier 1 · UI Chrome (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">lucide-react</code> · 1.5px stroke)</span>
+            <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">16px / 18px</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Approve</span>
+            </div>
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Compliance</span>
+            </div>
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span>Document</span>
+            </div>
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Inspect</span>
+            </div>
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18.1a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              <span>Warning</span>
+            </div>
+            <div class="sh-subtle rounded-lg p-2.5 flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sh-card p-4 space-y-3">
+          <div class="flex items-center justify-between sh-divider pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Tier 2 · Official AWS &amp; Ecosystem Marks (Unmodified)</span>
+            <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Neutral 38px tile</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="sh-subtle rounded-lg p-2 flex items-center gap-2.5">
+              <div class="aws-tile" title="Official AWS Bedrock Asset">
+                <span class="w-7 h-7 rounded flex items-center justify-center font-bold text-[10px] text-white" style="background:#01A88D">BR</span>
+              </div>
+              <div>
+                <div class="font-semibold">Amazon Bedrock</div>
+                <div style="color:var(--ds-ink-faint)">Official AWS Teal SVG</div>
+              </div>
+            </div>
+            <div class="sh-subtle rounded-lg p-2 flex items-center gap-2.5">
+              <div class="aws-tile" title="Official AWS Lambda Asset">
+                <span class="w-7 h-7 rounded flex items-center justify-center font-bold text-[11px] text-white" style="background:#ED7100">λ</span>
+              </div>
+              <div>
+                <div class="font-semibold">AWS Lambda</div>
+                <div style="color:var(--ds-ink-faint)">Official AWS Orange SVG</div>
+              </div>
+            </div>
+            <div class="sh-subtle rounded-lg p-2 flex items-center gap-2.5">
+              <div class="aws-tile" title="Official Amazon S3 Asset">
+                <span class="w-7 h-7 rounded flex items-center justify-center font-bold text-[10px] text-white" style="background:#3F8624">S3</span>
+              </div>
+              <div>
+                <div class="font-semibold">Amazon S3</div>
+                <div style="color:var(--ds-ink-faint)">Official AWS Green SVG</div>
+              </div>
+            </div>
+            <div class="sh-subtle rounded-lg p-2 flex items-center gap-2.5">
+              <div class="aws-tile" title="Official SAP / Databricks Asset">
+                <span class="w-7 h-7 rounded flex items-center justify-center font-bold text-[10px] text-white" style="background:#0070F2">SAP</span>
+              </div>
+              <div>
+                <div class="font-semibold">SAP S/4HANA</div>
+                <div style="color:var(--ds-ink-faint)">Official Partner Mark</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Place unmodified official AWS Architecture SVGs inside a uniform <strong style="color:var(--ds-ink)">neutral 1px hairline tile</strong> so colorful vendor marks sit calmly on the workman's desk.</li>
+            <li>Use <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">lucide-react</code> at a consistent <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">1.5px</code> stroke for all UI chrome, always paired with text or <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">aria-label</code> + tooltip.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Never recolor or outline-redraw official AWS service icons to force them into monochrome pastel—it violates AWS brand guidelines and slows recognition for cloud engineers.</li>
+            <li>Never ship unlabeled icon-only buttons for irreversible actions like <strong style="color:var(--ds-ink)">Post to SAP</strong> or <strong style="color:var(--ds-ink)">Reject</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 04. COMPONENT STYLING (SHADCN / RADIX / AI ELEMENTS)                  -->
+    <!-- ===================================================================== -->
+    <section id="s04" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">04</span> Component Styling · shadcn / Radix + AI Elements</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">1px Hairlines · 3.17:1 Control Borders · Crisp Focus Halos · Grounded AI Composer</span>
+      </div>
+
+      <!-- Live Interactive Examples -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 sh-card overflow-hidden">
+          <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Actions, Tabs, Switch &amp; Badges</span>
+            <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">radix-ui + shadcn</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button class="sh-btn sh-btn-primary">Approve &amp; Post</button>
+              <button class="sh-btn sh-btn-outline">Save Draft</button>
+              <button class="sh-btn sh-btn-secondary">Compare</button>
+              <button class="sh-btn sh-btn-ghost">Cancel</button>
+              <button class="sh-btn sh-btn-destructive">Reject</button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3" style="border-top:1px solid var(--ds-hairline)">
+              <div class="sh-tabs" role="tablist" aria-label="Inspector view">
+                <button class="sh-tab active" onclick="switchDemoTab(this)">Fields</button>
+                <button class="sh-tab" onclick="switchDemoTab(this)">PDF</button>
+                <button class="sh-tab" onclick="switchDemoTab(this)">Audit</button>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs cursor-pointer" style="color:var(--ds-ink-muted)">
+                <span>Strict Residency</span>
+                <button type="button" role="switch" aria-checked="true" class="sh-switch" onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked')==='true'?'false':'true')">
+                  <span class="sh-switch-thumb"></span>
+                </button>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-3" style="border-top:1px solid var(--ds-hairline)">
+              <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip" aria-hidden="true"></span>Exit 0 · Ready</span>
+              <span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>0.84 · Review</span>
+              <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)"><span class="hex-pip" aria-hidden="true"></span>Exit 10 · Conflict</span>
+              <span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip" aria-hidden="true"></span>Claude Sonnet</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="sh-card overflow-hidden">
+            <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">HITL Form Inputs (Zod + Accessible 3.17:1 Border)</span>
+              <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">contracts/invoice.schema.json</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label for="f-po" class="text-xs font-semibold flex justify-between">
+                  <span>SAP Purchase Order</span>
+                  <span class="font-mono" style="color:var(--ds-mint-fg)">0.99</span>
+                </label>
+                <input id="f-po" type="text" value="PO-450019283" class="sh-input font-mono" />
+                <p class="text-xs" style="color:var(--ds-ink-faint)">Matched via <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">sap.read_po()</code> in 140ms</p>
+              </div>
+              <div class="space-y-1">
+                <label for="f-tot" class="text-xs font-semibold flex justify-between">
+                  <span>Invoice Total</span>
+                  <span class="font-mono font-bold" style="color:var(--ds-orange-fg)">0.84 · check</span>
+                </label>
+                <div class="relative">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold" style="color:var(--ds-ink-faint)">SGD</span>
+                  <input id="f-tot" type="text" value="12,840.00" aria-invalid="true" class="sh-input sh-input-err font-mono tabular-nums" style="padding-left:2.8rem" />
+                </div>
+                <p class="text-xs font-medium" style="color:var(--ds-rose-fg)">Rule failed: <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">total_equals_sum_of_lines</code> (diff 40.00)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sh-card overflow-hidden">
+            <div class="px-4 py-2 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">
+                <svg width="20" height="20" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+                  <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.6" fill="var(--ds-sky-bg)"/>
+                  <circle cx="15" cy="15" r="4" stroke="#5ECAE8" stroke-width="1.3" fill="none" class="hexel-ripple"/>
+                  <circle cx="15" cy="15" r="2.4" fill="#5ECAE8"/>
+                </svg>
+                AI Elements · Hexel Grounded Answer &amp; PromptInput
+              </span>
+              <span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)">ap-southeast-1</span>
+            </div>
+            <div class="p-4 space-y-2.5">
+              <p class="text-sm">Invoices above <span class="font-mono font-semibold">SGD 10,000</span> require a two-approver quorum where <code class="font-mono text-xs px-1 py-0.5 rounded" style="background:var(--ds-subtle)">proposer ≠ approver</code>.</p>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <button type="button" class="sh-chip"><span class="hex-pip" style="color:var(--ds-sky-fg)"></span>SOP-AP-4.2 · p.4 <span aria-hidden="true">↗</span></button>
+                <button type="button" class="sh-chip"><span class="hex-pip" style="color:var(--ds-sky-fg)"></span>MAS-TRM-11 <span aria-hidden="true">↗</span></button>
+              </div>
+              <div class="sh-bevel flex items-center gap-2 p-1.5" style="--b:5px;--bd:var(--ds-control-bd);background:var(--ds-canvas)">
+                <input type="text" placeholder="Ask about SOP rules, SAP exceptions, or policy…" class="flex-1 bg-transparent border-0 text-sm px-2 focus:outline-none" style="color:var(--ds-ink)" />
+                <button class="sh-btn sh-btn-primary" style="height:1.95rem;padding:0 0.7rem;font-size:0.78rem;">Send ↵</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extended Primitives: Breadcrumbs, Hexel Stepper & Beveled Progress Bars -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 sh-card overflow-hidden">
+          <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Breadcrumbs &amp; Hexel Pipeline Stepper</span>
+            <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Click any step to preview</span>
+          </div>
+          <div class="p-4 space-y-5">
+            <!-- Breadcrumbs -->
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs">
+              <a href="#s04" class="sh-chip" style="padding:0.15rem 0.5rem;">Workspace</a>
+              <span style="color:var(--ds-ink-faint)" aria-hidden="true">/</span>
+              <a href="#s04" class="sh-chip" style="padding:0.15rem 0.5rem;">Doc-AI · AP Invoices</a>
+              <span style="color:var(--ds-ink-faint)" aria-hidden="true">/</span>
+              <span class="font-mono font-semibold px-2 py-0.5 sh-bevel" style="--b:4px;--bd:var(--ds-sky-bd);background:var(--ds-sky-bg);color:var(--ds-sky-fg)" aria-current="page">INV-20931</span>
+            </nav>
+
+            <!-- Interactive 4-Step Hexel Stepper -->
+            <ol id="demo-stepper" class="grid grid-cols-4 gap-2 pt-2" style="border-top:1px solid var(--ds-hairline)">
+              <li class="step-item cursor-pointer flex flex-col items-start gap-1.5" data-step="0" onclick="setDemoStep(0)">
+                <div class="flex items-center w-full gap-1.5">
+                  <span class="step-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">1</span>
+                  <span class="step-line h-[1.5px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Ingest</div>
+                <div class="text-[11px]" style="color:var(--ds-ink-faint)">S3 · KMS</div>
+              </li>
+              <li class="step-item cursor-pointer flex flex-col items-start gap-1.5" data-step="1" onclick="setDemoStep(1)">
+                <div class="flex items-center w-full gap-1.5">
+                  <span class="step-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">2</span>
+                  <span class="step-line h-[1.5px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">Extract</div>
+                <div class="text-[11px]" style="color:var(--ds-ink-faint)">Bedrock</div>
+              </li>
+              <li class="step-item cursor-pointer flex flex-col items-start gap-1.5" data-step="2" onclick="setDemoStep(2)">
+                <div class="flex items-center w-full gap-1.5">
+                  <span class="step-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">3</span>
+                  <span class="step-line h-[1.5px] flex-1"></span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">HITL Review</div>
+                <div class="text-[11px]" style="color:var(--ds-ink-faint)">Conf 0.84</div>
+              </li>
+              <li class="step-item cursor-pointer flex flex-col items-start gap-1.5" data-step="3" onclick="setDemoStep(3)">
+                <div class="flex items-center w-full gap-1.5">
+                  <span class="step-hex w-7 h-6 flex items-center justify-center font-mono text-[11px] font-bold shrink-0" style="clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);">4</span>
+                </div>
+                <div class="text-xs font-semibold leading-tight">SAP Post</div>
+                <div class="text-[11px]" style="color:var(--ds-ink-faint)">Idempotent</div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Progress Bars -->
+        <div class="lg:col-span-5 sh-card overflow-hidden">
+          <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Beveled Progress &amp; Threshold Bars</span>
+            <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">role="progressbar"</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <!-- Batch Progress -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold">Batch Extraction · 34 / 42 docs</span>
+                <span class="font-mono tabular-nums font-semibold" style="color:var(--ds-sky-fg)">81%</span>
+              </div>
+              <div role="progressbar" aria-valuenow="81" aria-valuemin="0" aria-valuemax="100" aria-label="Batch extraction progress" class="sh-bevel h-3 p-[2px]" style="--b:3px;--bd:var(--ds-hairline);background:var(--ds-subtle)">
+                <div class="h-full" style="width:81%;background:var(--ds-primary);clip-path:polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,0 100%);"></div>
+              </div>
+            </div>
+
+            <!-- Budget Utilization with 80% Alert Tick -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold">Monthly Bedrock Cap · $1,420 / $2,000</span>
+                <span class="font-mono tabular-nums font-semibold" style="color:var(--ds-orange-fg)">71% (alert @ 80%)</span>
+              </div>
+              <div role="progressbar" aria-valuenow="71" aria-valuemin="0" aria-valuemax="100" aria-label="Monthly Bedrock budget" class="sh-bevel relative h-3 p-[2px]" style="--b:3px;--bd:var(--ds-hairline);background:var(--ds-subtle)">
+                <div class="h-full" style="width:71%;background:var(--ds-orange-fg);clip-path:polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,0 100%);"></div>
+                <span title="80% budget alert threshold" class="absolute top-0 bottom-0 w-[2px]" style="left:80%;background:var(--ds-rose-fg)"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extended Primitives: Filter Bar + Data Table + Pagination -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Filter Bar, Hairline Data Table &amp; Beveled Pagination</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Tabular numerals · Live filter</span>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="px-4 py-3 sh-divider flex flex-wrap items-center justify-between gap-3" style="background:var(--ds-canvas)">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <input id="tbl-search" type="text" placeholder="Filter by invoice ID or vendor…" oninput="filterDemoTable()" class="sh-input max-w-xs" style="height:2rem;font-size:0.78rem;" />
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Status filters">
+              <button type="button" onclick="setTableFilter('all', this)" class="tbl-fchip sh-chip" style="--bd:var(--ds-primary);background:var(--ds-sky-bg);color:var(--ds-sky-fg)">All (4)</button>
+              <button type="button" onclick="setTableFilter('review', this)" class="tbl-fchip sh-chip">Review (2)</button>
+              <button type="button" onclick="setTableFilter('auto', this)" class="tbl-fchip sh-chip">Auto (1)</button>
+              <button type="button" onclick="setTableFilter('conflict', this)" class="tbl-fchip sh-chip">Conflict (1)</button>
+            </div>
+          </div>
+          <button type="button" onclick="resetTableFilter()" class="sh-btn sh-btn-ghost" style="height:1.9rem;padding:0 0.6rem;font-size:0.75rem;">Reset</button>
+        </div>
+
+        <!-- Hairline Data Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="sh-divider text-xs uppercase tracking-wider" style="background:var(--ds-subtle);color:var(--ds-ink-muted)">
+                <th class="px-4 py-2.5 font-semibold">Invoice</th>
+                <th class="px-4 py-2.5 font-semibold">Vendor</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Total</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Conf</th>
+                <th class="px-4 py-2.5 font-semibold">Status</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="demo-table-body" class="divide-y" style="border-color:var(--ds-hairline)">
+              <tr data-status="review" data-q="inv-20931 acme logistics">
+                <td class="px-4 py-2.5 font-mono font-semibold text-xs">INV-20931</td>
+                <td class="px-4 py-2.5 text-xs">Acme Logistics Pte Ltd</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right">SGD 12,840.00</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right" style="color:var(--ds-orange-fg)">0.84</td>
+                <td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>Review</span></td>
+                <td class="px-4 py-2.5 text-right"><button class="sh-btn sh-btn-outline" style="height:1.75rem;padding:0 0.55rem;font-size:0.72rem;">Inspect</button></td>
+              </tr>
+              <tr data-status="review" data-q="inv-20932 siam supply">
+                <td class="px-4 py-2.5 font-mono font-semibold text-xs">INV-20932</td>
+                <td class="px-4 py-2.5 text-xs">Siam Supply Co. (TH)</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right">THB 84,500.00</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right" style="color:var(--ds-orange-fg)">0.87</td>
+                <td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>Review</span></td>
+                <td class="px-4 py-2.5 text-right"><button class="sh-btn sh-btn-outline" style="height:1.75rem;padding:0 0.55rem;font-size:0.72rem;">Inspect</button></td>
+              </tr>
+              <tr data-status="auto" data-q="inv-20933 nusantara parts">
+                <td class="px-4 py-2.5 font-mono font-semibold text-xs">INV-20933</td>
+                <td class="px-4 py-2.5 text-xs">Nusantara Parts (ID)</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right">IDR 19,200,000</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right" style="color:var(--ds-mint-fg)">0.98</td>
+                <td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip" aria-hidden="true"></span>Auto</span></td>
+                <td class="px-4 py-2.5 text-right"><button class="sh-btn sh-btn-ghost" style="height:1.75rem;padding:0 0.55rem;font-size:0.72rem;">Log</button></td>
+              </tr>
+              <tr data-status="conflict" data-q="inv-20934 klang freight">
+                <td class="px-4 py-2.5 font-mono font-semibold text-xs">INV-20934</td>
+                <td class="px-4 py-2.5 text-xs">Klang Freight Sdn Bhd (MY)</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right">MYR 4,310.00</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-xs text-right" style="color:var(--ds-rose-fg)">0.72</td>
+                <td class="px-4 py-2.5"><span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)"><span class="hex-pip" aria-hidden="true"></span>Conflict</span></td>
+                <td class="px-4 py-2.5 text-right"><button class="sh-btn sh-btn-destructive" style="height:1.75rem;padding:0 0.55rem;font-size:0.72rem;">Resolve</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Beveled Pagination Footer -->
+        <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs" style="border-top:1px solid var(--ds-hairline);background:var(--ds-canvas)">
+          <span id="pg-summary" class="font-mono" style="color:var(--ds-ink-faint)">Showing 1–4 of 42 invoices</span>
+          <nav aria-label="Table pagination" class="flex items-center gap-1.5">
+            <button type="button" onclick="setDemoPage(Math.max(1, demoPage-1))" class="sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.6rem;font-size:0.74rem;">← Prev</button>
+            <button type="button" onclick="setDemoPage(1)" data-pg="1" class="pg-btn sh-btn sh-btn-primary" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">1</button>
+            <button type="button" onclick="setDemoPage(2)" data-pg="2" class="pg-btn sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">2</button>
+            <button type="button" onclick="setDemoPage(3)" data-pg="3" class="pg-btn sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">3</button>
+            <span class="px-1 font-mono" style="color:var(--ds-ink-faint)">…</span>
+            <button type="button" onclick="setDemoPage(11)" data-pg="11" class="pg-btn sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">11</button>
+            <button type="button" onclick="setDemoPage(Math.min(11, demoPage+1))" class="sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.6rem;font-size:0.74rem;">Next →</button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Use the unified <strong style="color:var(--ds-ink)">Hexel bevel scale</strong> everywhere (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">9px</code> cards, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">5px</code> buttons/inputs/switches, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">4px</code> badges/keycaps), while giving the <strong style="color:var(--ds-ink)">Primary CTA</strong> its distinct <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">8px</code> asymmetric bevel + solid fill + left accent bar.</li>
+            <li>Use <strong style="color:var(--ds-ink)">at most one Primary button</strong> per card or modal footer; demote secondary actions to Outline or Ghost.</li>
+            <li>Keep <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">PromptInput</code> grounded: every AI answer pairs Hexel with clickable source chips and active AWS region.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <div class="flex flex-wrap gap-2 p-2.5 rounded sh-subtle">
+            <button class="sh-btn sh-btn-primary" style="height:1.9rem;font-size:0.75rem;">Save</button>
+            <button class="sh-btn sh-btn-primary" style="height:1.9rem;font-size:0.75rem;">Export</button>
+            <button class="sh-btn sh-btn-primary" style="height:1.9rem;font-size:0.75rem;">Approve</button>
+          </div>
+          <p class="text-xs" style="color:var(--ds-ink-muted)">Don't turn cards, inputs, or tables into literal honeycombs or heavy sci-fi polygons—keep data surfaces orthogonal for hairline alignment. Also avoid competing primary buttons and placeholder-only inputs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 05. COLOR PALETTE                                                     -->
+    <!-- ===================================================================== -->
+    <section id="s05" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">05</span> Color Palette · 1CloudHub.com Pastel (WCAG 2.2 AA/AAA)</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">All 20 Light &amp; Dark pairs verified · 16/20 AAA · Control borders ≥ 3.17:1</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs">
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10" style="background:var(--ds-canvas);border:1px solid var(--ds-hairline)"></div>
+          <div class="font-semibold">Mist Canvas</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">#F4F7F8 / #08111D</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-semibold" style="--bd:var(--ds-primary);background:var(--ds-primary);color:var(--ds-primary-fg)">Primary</div>
+          <div class="font-semibold">1CH Petrol / Sky</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">14.0:1 / 10.5:1 AAA</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-semibold" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)">Bedrock AI</div>
+          <div class="font-semibold">Pastel Sky</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">7.5:1 / 9.5:1 AAA</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-semibold" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">Verified</div>
+          <div class="font-semibold">Pastel Mint</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">7.2:1 / 10.0:1 AAA</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-semibold" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)">Review</div>
+          <div class="font-semibold">Pastel Apricot</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">6.1:1 / 8.7:1 AA+</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-semibold" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">Exit 10</div>
+          <div class="font-semibold">Pastel Rose</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">7.3:1 / 8.3:1 AAA</div>
+        </div>
+        <div class="sh-card p-2.5 space-y-2">
+          <div class="sh-bevel h-10 flex items-center justify-center font-mono text-xs" style="--bd:var(--ds-control-bd);background:var(--ds-surface);border:1px solid var(--ds-control-bd)">1px Border</div>
+          <div class="font-semibold">Control Border</div>
+          <div class="font-mono" style="color:var(--ds-ink-faint)">3.2:1 / 3.8:1 AA</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Bind every hue to a single semantic job: <strong style="color:var(--ds-sky-fg)">Sky = AI/Bedrock</strong>, <strong style="color:var(--ds-mint-fg)">Mint = Pass/Verified</strong>, <strong style="color:var(--ds-orange-fg)">Apricot = Review/Stale</strong>, <strong style="color:var(--ds-rose-fg)">Rose = Blocking Error</strong>.</li>
+            <li>Always use CSS semantic tokens (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">--ds-orange-fg</code> on <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">--ds-orange-bg</code>), never hardcoded hexes in components.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <div class="p-2.5 rounded bg-white border border-gray-200 text-xs font-semibold space-y-1">
+            <div style="color:#F87A0B">Raw 1CH Orange #F87A0B text on white — FAILS WCAG (2.63:1)</div>
+            <div style="color:#5ECAE8">Raw 1CH Sky #5ECAE8 text on white — FAILS WCAG (1.89:1)</div>
+          </div>
+          <p class="text-xs" style="color:var(--ds-ink-muted)">Raw brand accents are for small decorative nodes or dark-mode fills—never for light-mode text.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 06. NOTIFICATIONS                                                     -->
+    <!-- ===================================================================== -->
+    <section id="s06" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">06</span> Notifications · Toasts, Inline Banners &amp; RFC 7807</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Right channel for urgency · Polite live regions · Never auto-hide blocking errors</span>
+      </div>
+
+      <!-- Live Example -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Workman's Desk Notifications · Neutral Surface + 3.5px Semantic Rail</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="fireToast('ok','Posted to SAP S/4HANA','Doc #5105609182 · idempotent on doc_01JD','doc_01JD', false)" class="sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">Fire Success</button>
+            <button onclick="fireToast('warn','Pricing Snapshot Stale (32d)','Using fallback pricing/ap-southeast-1.json. Run live refresh.','32d_stale', false)" class="sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">Fire Warning</button>
+            <button onclick="fireToast('err','SAP OData 422 · Tax Code Missing','Tax code V7 missing in Company 1000. Select V6 or add V7.','req_8f2a', true)" class="sh-btn sh-btn-destructive" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">Fire Sticky Error</button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3" style="background:var(--ds-canvas)">
+          <!-- Success Notice -->
+          <div class="sh-notice sh-notice-ok">
+            <div class="flex items-start gap-3">
+              <span class="sh-notice-icon" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold">Posted to SAP S/4HANA</span>
+                  <span class="sh-chip" style="padding:0.05rem 0.45rem;font-size:0.68rem;">Doc #5105609182</span>
+                </div>
+                <p class="text-xs" style="color:var(--ds-ink-muted)">Idempotent write confirmed on <code class="font-mono">doc_01JD</code> in 140ms. Auto-dismisses in 4s as toast.</p>
+              </div>
+            </div>
+            <button class="sh-btn sh-btn-ghost" style="height:1.8rem;padding:0 0.55rem;font-size:0.74rem;">View Log</button>
+          </div>
+
+          <!-- Warning Notice -->
+          <div class="sh-notice sh-notice-warn">
+            <div class="flex items-start gap-3">
+              <span class="sh-notice-icon" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+              </span>
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold">AWS Pricing Snapshot Stale (32 days)</span>
+                  <span class="sh-chip" style="padding:0.05rem 0.45rem;font-size:0.68rem;">ap-southeast-1</span>
+                </div>
+                <p class="text-xs" style="color:var(--ds-ink-muted)">Live AWS Price List API unreachable; BOM estimate using local snapshot fallback.</p>
+              </div>
+            </div>
+            <button class="sh-btn sh-btn-outline" style="height:1.85rem;padding:0 0.65rem;font-size:0.74rem;">Refresh Pricing</button>
+          </div>
+
+          <!-- Blocking Error / RFC 7807 Inline Banner -->
+          <div role="alert" class="sh-notice sh-notice-err">
+            <div class="flex items-start gap-3">
+              <span class="sh-notice-icon" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </span>
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold">compose Blocked · Requirement Conflict</span>
+                  <span class="sh-chip" style="padding:0.05rem 0.45rem;font-size:0.68rem;color:var(--ds-rose-fg);--bd:var(--ds-rose-bd)">Exit 10 · req_8f2a</span>
+                </div>
+                <p class="text-xs" style="color:var(--ds-ink-muted)"><code class="font-mono">data_residency: strict_sg</code> conflicts with cross-region profile <code class="font-mono">us.anthropic.claude-sonnet</code>. Switch to <code class="font-mono">ap-southeast-1</code>.</p>
+              </div>
+            </div>
+            <button class="sh-btn sh-btn-destructive" style="height:1.85rem;padding:0 0.7rem;font-size:0.74rem;">Fix Model</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Use <strong style="color:var(--ds-ink)">transient bottom-right toasts</strong> (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">aria-live="polite"</code>) for non-blocking confirmations; cap visible stack at 3.</li>
+            <li>Use <strong style="color:var(--ds-ink)">persistent inline banners</strong> (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">role="alert"</code>) for blocking validation conflicts, stale pricing, or RFC 7807 API failures with a <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">req_id</code> copy action.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Never auto-dismiss a critical SAP/Bedrock error toast in 3 seconds before the user can read the correlation ID.</li>
+            <li>Never interrupt a workflow with a full-screen modal just to say <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">"Saved successfully"</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 07. BRANDING — LOGO & MASCOT                                          -->
+    <!-- ===================================================================== -->
+    <section id="s07" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">07</span> Branding · Logo, Animated "Hexel" AI Indicator &amp; White-Labeling</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Quiet geometric mark · Animated Hexel AI states · Enterprise customer co-brand ready</span>
+      </div>
+
+      <!-- Animated Hexel AI Indicator Strip (5 Variants + Interactive Preview) -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Hexel AI Indicator · 6 States (incl. Offline) (Click any state to preview live)</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Replaces generic spinners &amp; sparkles</span>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
+            <button type="button" onclick="setHexelState('idle')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="idle">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.5"/>
+                <circle cx="15" cy="15" r="2.2" fill="var(--ds-control-bd)"/>
+              </svg>
+              <div class="font-semibold">Idle</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">Static · 0 motion</div>
+            </button>
+
+            <button type="button" onclick="setHexelState('think')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="think">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-bd)" stroke-width="1.5" fill="var(--ds-sky-bg)"/>
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.8" stroke-linecap="round" class="hexel-trace"/>
+                <circle cx="15" cy="15" r="2.4" fill="#5ECAE8" class="hexel-breathe"/>
+              </svg>
+              <div class="font-semibold" style="color:var(--ds-sky-fg)">Thinking</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">Perimeter sweep</div>
+            </button>
+
+            <button type="button" onclick="setHexelState('stream')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="stream">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.5" fill="var(--ds-sky-bg)"/>
+                <circle cx="15" cy="15" r="3.6" stroke="#5ECAE8" stroke-width="1.3" fill="none" class="hexel-ripple"/>
+                <circle cx="15" cy="15" r="2.4" fill="#5ECAE8"/>
+              </svg>
+              <div class="font-semibold" style="color:var(--ds-sky-fg)">Streaming</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">Core token ripple</div>
+            </button>
+
+            <button type="button" onclick="setHexelState('review')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="review">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-orange-fg)" stroke-width="1.5" fill="var(--ds-orange-bg)"/>
+                <circle cx="15" cy="15" r="2.0" fill="var(--ds-orange-fg)"/>
+                <circle cx="21" cy="11" r="2.7" fill="#F87A0B" class="hexel-beacon"/>
+              </svg>
+              <div class="font-semibold" style="color:var(--ds-orange-fg)">Needs Review</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">Apricot node beacon</div>
+            </button>
+
+            <button type="button" onclick="setHexelState('verified')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="verified">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-mint-fg)" stroke-width="1.5" fill="var(--ds-mint-bg)"/>
+                <path d="M12.2 15.2l2 2 3.8-4" stroke="var(--ds-mint-fg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="hexel-check"/>
+              </svg>
+              <div class="font-semibold" style="color:var(--ds-mint-fg)">Verified</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">260ms check draw</div>
+            </button>
+
+            <button type="button" onclick="setHexelState('offline')" class="hexel-btn sh-subtle rounded-lg p-3 flex flex-col items-center gap-2 cursor-pointer transition-colors" data-hstate="offline">
+              <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+                <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink-faint)" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+                <circle cx="15" cy="15" r="2.2" stroke="var(--ds-ink-faint)" stroke-width="1.4" fill="none"/>
+                <path d="M10.5 19.5L19.5 10.5" stroke="var(--ds-rose-fg)" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div class="font-semibold" style="color:var(--ds-ink-muted)">Offline</div>
+              <div class="text-[11px]" style="color:var(--ds-ink-faint)">Dashed · Disconnected</div>
+            </button>
+          </div>
+
+          <!-- Live Context Strip -->
+          <div id="hexel-live-bar" class="sh-bevel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3" style="background:var(--ds-canvas);border:1px solid var(--ds-hairline)">
+            <div class="flex items-center gap-2.5 text-sm">
+              <span id="hexel-live-icon" class="inline-flex items-center"></span>
+              <span id="hexel-live-text" class="font-medium"></span>
+            </div>
+            <span id="hexel-live-meta" class="font-mono text-xs" style="color:var(--ds-ink-faint)"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="sh-card p-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Primary Lockup (Surfaces 1, 2, 4)</div>
+          <div class="sh-subtle rounded-lg p-3 flex items-center gap-3">
+            <svg width="34" height="34" viewBox="0 0 30 30" fill="none">
+              <rect x="1.5" y="1.5" width="27" height="27" rx="7" stroke="var(--ds-hairline)" stroke-width="1.5" fill="var(--ds-surface)"/>
+              <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.5"/>
+              <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+              <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+            </svg>
+            <div>
+              <div class="font-bold text-sm leading-tight">onech</div>
+              <div class="text-xs" style="color:var(--ds-ink-faint)">by 1CloudHub · Mark: Hexel</div>
+            </div>
+          </div>
+          <p class="text-xs" style="color:var(--ds-ink-muted)">Hexagonal architectural node in Petrol with 1CH Sky &amp; Orange signal nodes.</p>
+        </div>
+
+        <div class="sh-card p-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Customer White-Label (Surface 3)</div>
+          <div class="sh-subtle rounded-lg p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded font-bold text-xs flex items-center justify-center text-white" style="background:#0F4C81">DB</span>
+              <span class="font-semibold text-sm">DBS Ops Assist</span>
+            </div>
+            <span class="text-[11px] font-mono" style="color:var(--ds-ink-faint)">Bedrock SG</span>
+          </div>
+          <p class="text-xs" style="color:var(--ds-ink-muted)">Customer brand owns the header; Hexel &amp; <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">onech</code> stay optional or hidden in Surface 3.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Use animated <strong style="color:var(--ds-ink)">Hexel</strong> (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">20–32px</code>) as the sole AI activity indicator across Bedrock reasoning, streaming, HITL review, and citation verification—stopping motion immediately once Idle or Verified.</p>
+        </div>
+        <div class="pat-dont p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Never add cartoon eyes, generic purple sparkles (✨), or bouncing "Hi! I'm Hexel!" chat personas—keep Hexel strictly geometric and calm.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 08. MOTION & ANIMATION                                                -->
+    <!-- ===================================================================== -->
+    <section id="s08" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">08</span> Motion &amp; Animation · Feedback &amp; Attention Only</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">90–180ms Crisp Curves · 2-Beat Attention Pulse · Global <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">prefers-reduced-motion</code></span>
+      </div>
+
+      <div class="sh-card p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="pulse-target" class="sh-badge font-mono" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd);padding:0.4rem 0.7rem;">
+            total: SGD 12,840.00 (0.84)
+          </div>
+          <button id="btn-pulse" class="sh-btn sh-btn-outline" style="height:2rem;font-size:0.78rem;">Trigger 2-Beat Attention Pulse</button>
+        </div>
+        <label class="text-xs flex items-center gap-2 cursor-pointer font-medium" style="color:var(--ds-ink-muted)">
+          <input id="chk-reduced" type="checkbox" class="cursor-pointer" /> Simulate <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">prefers-reduced-motion: reduce</code>
+        </label>
+      </div>
+
+      <!-- User focus through fade (Overlay & Drawer Attenuation) -->
+      <div class="sh-card p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-bold">User focus through fade (overlays, drawers &amp; embedded assistants)</div>
+          <span class="font-mono text-xs" style="color:var(--ds-sky-fg)">opacity: 0.48 · saturate(0.82) · 180ms ease</span>
+        </div>
+        <p class="text-xs" style="color:var(--ds-ink-muted)">
+          Whenever a modal, slide-out drawer, or embedded assistant overlay (<code class="font-mono">onech Assist</code>, <code class="font-mono">Share workspace</code>, <code class="font-mono">Hexel Technical Translation</code>) opens, gently attenuate the underlying application canvas so the user's eye locks immediately onto the active surface while preserving spatial context.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+          <div class="sh-subtle p-3 space-y-1">
+            <div class="font-semibold">Non-blocking drawers &amp; assistants</div>
+            <div style="color:var(--ds-ink-muted)">Fade host canvas to <code class="font-mono">opacity: 0.48–0.55</code> + <code class="font-mono">saturate(0.82)</code> over <code class="font-mono">180ms ease</code>; lift slightly on hover (<code class="font-mono">0.68</code>) so quick-access host controls stay reachable.</div>
+          </div>
+          <div class="sh-subtle p-3 space-y-1">
+            <div class="font-semibold">Blocking dialogs &amp; modals</div>
+            <div style="color:var(--ds-ink-muted)">Apply a flat midnight scrim (<code class="font-mono">rgba(1, 10, 20, 0.50–0.55)</code>) with <code class="font-mono">Esc</code> and backdrop-click dismissal. Never use heavy <code class="font-mono">backdrop-filter: blur()</code> glassmorphism.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Use fast, purposeful durations: <code class="font-mono text-xs">90ms</code> button press, <code class="font-mono text-xs">150ms</code> switch/toast enter, <code class="font-mono text-xs">180ms</code> focus fade on background canvas, and a <strong style="color:var(--ds-ink)">finite 2-beat pulse</strong> to pull eyes to a low-confidence field.</li>
+            <li>Respect <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">@media (prefers-reduced-motion: reduce)</code> by collapsing animations to <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">0.01ms</code>.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <div class="flex items-center gap-3 p-2.5 rounded sh-subtle text-xs">
+            <span class="bad-bounce sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)">Bouncing Forever!</span>
+            <span style="color:var(--ds-ink-muted)">Infinite looping bounces, heavy blurred glassmorphism, or leaving a 100%-contrast background competing behind an open overlay.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 09. DARK MODE VARIANT                                                 -->
+    <!-- ===================================================================== -->
+    <section id="s09" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">09</span> Dark Mode Variant · 1CH Midnight (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#08111D</code>)</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Side-by-side invariant comparison · Elevation by surface lightness · Inverted Sky CTA</span>
+      </div>
+
+      <!-- Simultaneous Side-by-Side Light vs Dark Comparison -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="sh-bevel p-4 space-y-3" style="--b:9px;--bd:#D5E2E8;background:#F4F7F8;color:#00303F;">
+          <div class="flex items-center justify-between text-xs font-mono" style="color:#3B5B68;">
+            <span>LIGHT · Mist #F4F7F8</span>
+            <span>Primary: Petrol #00303F</span>
+          </div>
+          <div class="sh-bevel p-3.5 space-y-2.5" style="--b:7px;--bd:#D5E2E8;background:#FFFFFF;">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">INV-20931 · Acme Logistics</span>
+              <span class="sh-badge" style="background:#FEF1E4;color:#964300;--bd:#F5C497;border:1px solid #F5C497;"><span class="hex-pip" aria-hidden="true"></span>0.84 Review</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs" style="color:#54707C;">SGD 12,840.00</span>
+              <span class="px-3 py-1 rounded-md text-xs font-semibold" style="background:#00303F;color:#FFFFFF;">Approve</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sh-bevel p-4 space-y-3" style="--b:9px;--bd:#233850;background:#08111D;color:#EDF4F7;">
+          <div class="flex items-center justify-between text-xs font-mono" style="color:#9EB6C4;">
+            <span>DARK · Midnight #08111D</span>
+            <span>Primary: Sky #5ECAE8 (10.5:1)</span>
+          </div>
+          <div class="sh-bevel p-3.5 space-y-2.5" style="--b:7px;--bd:#233850;background:#0F1C2C;">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">INV-20931 · Acme Logistics</span>
+              <span class="sh-badge" style="background:#332011;color:#FFB26B;--bd:#5E381A;border:1px solid #5E381A;"><span class="hex-pip" aria-hidden="true"></span>0.84 Review</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs" style="color:#839EAE;">SGD 12,840.00</span>
+              <span class="px-3 py-1 rounded-md text-xs font-semibold" style="background:#5ECAE8;color:#010A14;">Approve</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Use deep midnight navy (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#08111D</code> → <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#0F1C2C</code> → <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#16263A</code>) with desaturated pastel tints and flip the primary CTA to 1CH Sky <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#5ECAE8</code> with <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#010A14</code> ink (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">10.51:1</code>).</p>
+        </div>
+        <div class="pat-dont p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Avoid pure <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#000000</code> black with <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#FFFFFF</code> text (causes eye halation on monitors/TVs) and never keep light-mode <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">#00303F</code> buttons on dark surfaces.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 10. SHORTCUTS & KEYBOARD NAVIGATION                                   -->
+    <!-- ===================================================================== -->
+    <section id="s10" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">10</span> Shortcuts &amp; Keyboard Navigation · Zero-Mouse HITL</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Press <span class="kbd-cap">j</span> / <span class="kbd-cap">k</span> move · <span class="kbd-cap">a</span> approve · <span class="kbd-cap">e</span> flag · <span class="kbd-cap">?</span> help</span>
+      </div>
+
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Live Example · Keyboard-Driven Invoice Ledger</span>
+          <button onclick="toggleKbModal(true)" class="sh-btn sh-btn-outline" style="height:1.85rem;font-size:0.75rem;">Shortcuts <span class="kbd-cap ml-1">?</span></button>
+        </div>
+        <div class="divide-y" style="border-color:var(--ds-hairline)" id="kb-queue">
+          <div data-row="0" class="kb-row px-4 py-2.5 flex items-center justify-between gap-2 text-sm cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono font-semibold">INV-20931</span>
+              <span class="truncate" style="color:var(--ds-ink-muted)">Acme Logistics (EN)</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono tabular-nums text-xs" style="color:var(--ds-ink-faint)">SGD 12,840.00</span>
+              <span class="kb-status sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>0.87 Review</span>
+            </div>
+          </div>
+          <div data-row="1" class="kb-row px-4 py-2.5 flex items-center justify-between gap-2 text-sm cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono font-semibold">INV-20932</span>
+              <span class="truncate" style="color:var(--ds-ink-muted)">Siam Supply Co. (TH)</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono tabular-nums text-xs" style="color:var(--ds-ink-faint)">THB 84,500.00</span>
+              <span class="kb-status sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>0.84 Review</span>
+            </div>
+          </div>
+          <div data-row="2" class="kb-row px-4 py-2.5 flex items-center justify-between gap-2 text-sm cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono font-semibold">INV-20933</span>
+              <span class="truncate" style="color:var(--ds-ink-muted)">Nusantara Parts (ID)</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono tabular-nums text-xs" style="color:var(--ds-ink-faint)">IDR 19,200,000</span>
+              <span class="kb-status sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip" aria-hidden="true"></span>0.98 Auto</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Suppress single-key shortcuts (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">j</code>/<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">k</code>/<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">a</code>/<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">e</code>) whenever focus is inside an <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">&lt;input&gt;</code>, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">&lt;textarea&gt;</code>, or <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">&lt;select&gt;</code>.</li>
+            <li>Preserve visible <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">2px</code> focus rings (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">:focus-visible</code>) with a <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">4px</code> translucent Sky halo on every interactive control.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-2">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <ul class="text-sm space-y-1.5 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Never hijack native browser shortcuts (<code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">⌘L</code>, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">⌘R</code>, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">⌘T</code>, <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">⌘W</code>) or remove focus rings with <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">outline: none</code>.</li>
+            <li>Never trap keyboard focus inside a drawer without an <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">Esc</code> exit path.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 11. TONE, VOICE & MICROCOPY                                           -->
+    <!-- ===================================================================== -->
+    <section id="s11" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">11</span> Tone, Voice &amp; Microcopy · <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">Fact → Impact → Fix</code></h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Calm · Plain-spoken · Specific IDs &amp; Rules · Zero "Oops!" Fluff</span>
+      </div>
+
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex items-center justify-between" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Side-by-Side Microcopy Examples (Do vs Don't)</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">4 High-Frequency Scenarios</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="sh-divider text-xs uppercase tracking-wider" style="background:var(--ds-canvas);color:var(--ds-ink-muted)">
+                <th class="px-4 py-2.5 font-semibold w-44">Scenario</th>
+                <th class="px-4 py-2.5 font-semibold" style="color:var(--ds-mint-fg)">✓ Pattern (Fact → Impact → Fix)</th>
+                <th class="px-4 py-2.5 font-semibold" style="color:var(--ds-rose-fg)">✕ Anti-Pattern (Vague / Cute)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--ds-hairline)">
+              <tr>
+                <td class="px-4 py-3 font-semibold text-xs">API / SAP Error</td>
+                <td class="px-4 py-3 text-xs"><strong style="color:var(--ds-ink)">SAP OData 422 (req_8f2a):</strong> Tax code <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">V7</code> is missing in Company 1000. Posting blocked. Select <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">V6</code> or ask SAP Basis to add <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">V7</code>.</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--ds-ink-muted)">"Oops! Something went wrong while talking to SAP 😅 Please try again later."</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-xs">Empty Queue</td>
+                <td class="px-4 py-3 text-xs"><strong style="color:var(--ds-ink)">No invoices need review.</strong> 42 invoices auto-posted since 09:00 SGT. View auto-posted log →</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--ds-ink-muted)">"All caught up! 🎉 Time for a coffee break!"</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-xs">Confirm Dialog</td>
+                <td class="px-4 py-3 text-xs">Title: <strong style="color:var(--ds-ink)">Reject INV-20931?</strong> · Buttons: <code class="font-mono">Reject &amp; Return to Vendor</code> / <code class="font-mono">Keep in Queue</code></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--ds-ink-muted)">Title: "Are you sure?" · Buttons: <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">OK</code> / <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">Cancel</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-xs">AI Low Grounding</td>
+                <td class="px-4 py-3 text-xs"><strong style="color:var(--ds-ink)">No matching policy found</strong> in <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">SOP-AP</code> or <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">MAS-TRM</code>. Answer withheld to prevent hallucination.</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--ds-ink-muted)">"I think maybe it's around 10,000 SGD, but I'm just an AI!"</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- 12. STATUS INDICATORS & SEMANTIC COLOR MAPPING                        -->
+    <!-- ===================================================================== -->
+    <section id="s12" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">12</span> Status Indicators &amp; Semantic Color Mapping</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Shape + Hue + Label · Colorblind-safe · Consistent across all 5 surfaces</span>
+      </div>
+
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Canonical 6-State Status Taxonomy</span>
+          <span class="font-mono text-xs" style="color:var(--ds-ink-faint)">Never convey status by color alone</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="sh-divider text-xs uppercase tracking-wider" style="background:var(--ds-canvas);color:var(--ds-ink-muted)">
+                <th class="px-4 py-2.5 font-semibold">State</th>
+                <th class="px-4 py-2.5 font-semibold">Indicator Primitive</th>
+                <th class="px-4 py-2.5 font-semibold">Semantic Token</th>
+                <th class="px-4 py-2.5 font-semibold">Motion</th>
+                <th class="px-4 py-2.5 font-semibold">Usage Across Surfaces</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y text-xs" style="border-color:var(--ds-hairline)">
+              <tr>
+                <td class="px-4 py-3 font-semibold">Healthy / Verified</td>
+                <td class="px-4 py-3"><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)"><span class="hex-pip" aria-hidden="true"></span>Online · Exit 0</span></td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-mint-fg)">Pastel Mint (7.2:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Static</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">SAP/Databricks connected, <code class=\"font-mono text-xs px-1 py-0.5\" style=\"background:var(--ds-subtle)\">compose</code> exit 0, auto-posted invoice (<code class=\"font-mono text-xs px-1 py-0.5\" style=\"background:var(--ds-subtle)\">≥ 0.95</code>).</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">AI Active / Syncing</td>
+                <td class="px-4 py-3"><span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd)"><span class="hex-pip" aria-hidden="true"></span>Bedrock Active</span></td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-sky-fg)">Pastel Sky (7.5:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Hexel trace / ripple</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Bedrock extraction, RAG streaming, shadow cadence replay running.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Warning / Review</td>
+                <td class="px-4 py-3"><span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd)"><span class="hex-pip" aria-hidden="true"></span>Review · 0.84</span></td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-orange-fg)">Pastel Apricot (6.1:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Finite 2-beat beacon</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">HITL queue item, pricing snapshot > 30d stale, budget ≥ 80%.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Blocking Error</td>
+                <td class="px-4 py-3"><span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)"><span class="hex-pip" aria-hidden="true"></span>Exit 10 · Conflict</span></td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-rose-fg)">Pastel Rose (7.3:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Static (persistent)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)"><code class=\"font-mono text-xs px-1 py-0.5\" style=\"background:var(--ds-subtle)\">compose</code> Exit 10/11, SAP OData 422, residency violation, schema drift.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Offline / Unreachable</td>
+                <td class="px-4 py-3">
+                  <span class="sh-badge" style="background:var(--ds-subtle);color:var(--ds-ink-muted);--bd:var(--ds-control-bd);border:1px dashed var(--ds-control-bd)">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 10L10 2" stroke="var(--ds-rose-fg)" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg>
+                    Offline · Cached
+                  </span>
+                </td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-ink-muted)">Muted + Dashed (5.3:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Static</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Bedrock VPC endpoint down, static zero-backend mode, network disconnected.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold">Draft / Neutral</td>
+                <td class="px-4 py-3"><span class="sh-badge" style="background:var(--ds-subtle);color:var(--ds-ink-faint);--bd:var(--ds-hairline);border:1px solid var(--ds-hairline)"><span class="hex-pip" aria-hidden="true"></span>Draft · Queued</span></td>
+                <td class="px-4 py-3 font-mono" style="color:var(--ds-ink-faint)">Subtle Mist (5.3:1)</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Static</td>
+                <td class="px-4 py-3" style="color:var(--ds-ink-muted)">Unsaved authoring spec, queued batch job, archived eval run.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Always pair <strong style="color:var(--ds-ink)">hue + distinct shape/border + explicit label</strong> (e.g., dashed border + slash for Offline, Hexel pip + score for Review) so status remains unmistakable for color-blind operators and grayscale printouts.</p>
+        </div>
+        <div class="pat-dont p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <p class="text-sm" style="color:var(--ds-ink-muted)">Never reuse Rose (blocking error) for Offline/Disconnected when cached read-only mode still works, and never render unlabeled 8px traffic-light dots in table cells.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- 13. SYSTEM-1 AUTOCOMPLETE FOR ACTIONS & EVENT-BASED DISCLOSURE        -->
+    <!-- ===================================================================== -->
+    <section id="s13" class="space-y-4 pb-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 sh-divider pb-2">
+        <h2 class="text-xl font-bold tracking-tight"><span class="hex-sec-num">13</span> System-1 "Autocomplete for Actions" &amp; fast filtering</h2>
+        <span class="text-xs" style="color:var(--ds-ink-muted)">Fast intent scoring (~16ms) · Dynamic action cards · Extensible multi-select · Escalate to System-2 Bedrock only when needed</span>
+      </div>
+
+      <!-- Interactive Live Example -->
+      <div class="sh-card overflow-hidden">
+        <div class="px-4 py-2.5 sh-divider flex flex-wrap items-center justify-between gap-2" style="background:var(--ds-subtle)">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--ds-ink-muted)">Live example · Two-step action prediction (Jev / System-1)</span>
+          <span id="s13-lat" class="font-mono text-xs" style="color:var(--ds-sky-fg)">Hexel System-1 · 16ms</span>
+        </div>
+        <div class="p-4 space-y-3.5">
+          <input id="s13-inp" type="text" oninput="runS13Demo()" value="Check status of invoice INV-20931" placeholder="Type an action… e.g. check invoice, filter Thai tax errors, escalate to manager" class="sh-input text-sm" />
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span style="color:var(--ds-ink-faint)">Try:</span>
+            <button type="button" onclick="setS13('Check status of invoice INV-20931')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Check invoice</button>
+            <button type="button" onclick="setS13('Filter Thai vendor invoices with tax mismatch over 10k')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Fast queue filter</button>
+            <button type="button" onclick="setS13('Escalate blocked SAP posting to AP manager')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">Escalate action</button>
+            <button type="button" onclick="setS13('Explain MAS TRM 11 quorum rules for multi-currency AP')" class="sh-chip" style="padding:0.12rem 0.5rem;font-size:0.72rem;">System-2 RAG fallback</button>
+          </div>
+
+          <!-- Dynamically Surfaced Action Card -->
+          <div id="s13-card" class="sh-notice sh-notice-ok items-center"></div>
+        </div>
+      </div>
+
+      <!-- Pattern & Anti-Pattern Callouts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="pat-do p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)">✓ Pattern · Do</span>
+          <ul class="text-sm space-y-1 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Use fast <strong style="color:var(--ds-ink)">System-1 classification</strong> to surface and pre-fill only relevant action cards as the user types, reserving System-2 Bedrock Claude for open-ended reasoning.</li>
+            <li>Use direct <strong style="color:var(--ds-ink)">probability scoring</strong> to filter and rank structured queue rows without building a vector DB for small/medium tables.</li>
+            <li>Default option groups to <strong style="color:var(--ds-ink)">multi-select</strong> with an inline <code class="font-mono text-xs px-1 py-0.5" style="background:var(--ds-subtle)">+ Add other…</code> text escape hatch.</li>
+          </ul>
+        </div>
+        <div class="pat-dont p-4 space-y-1.5">
+          <span class="sh-badge" style="background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)">✕ Anti-Pattern · Don't</span>
+          <ul class="text-sm space-y-1 list-disc pl-5" style="color:var(--ds-ink-muted)">
+            <li>Never run a slow 3-second System-2 LLM loop just to route a deterministic UI action or filter a table.</li>
+            <li>Never dump 15 static form fields on screen upfront when progressive event-based cards can reveal only what applies.</li>
+            <li>Never trap users inside rigid single-select dropdowns with no way to enter custom text.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      themeBtn.textContent = next === 'light' ? '☾ Dark Mode' : '☀ Light Mode';
+    });
+
+    document.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.documentElement.dataset.scale = btn.dataset.scale;
+        document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    window.switchDemoTab = function(el) {
+      el.parentElement.querySelectorAll('.sh-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    };
+
+    document.getElementById('chk-reduced').addEventListener('change', e => {
+      document.documentElement.dataset.reducedMotion = e.target.checked ? 'true' : 'false';
+    });
+
+    document.getElementById('btn-pulse').addEventListener('click', () => {
+      const el = document.getElementById('pulse-target');
+      el.classList.remove('animate-attention');
+      void el.offsetWidth;
+      el.classList.add('animate-attention');
+    });
+
+    window.fireToast = function(kind, title, msg, tag, sticky) {
+      const stack = document.getElementById('toast-stack');
+      if (stack.children.length >= 3) stack.firstChild.remove();
+      const meta = {
+        ok:   { cls: 'sh-notice-ok',   bg: 'var(--ds-mint-bg)',   fg: 'var(--ds-mint-fg)',   svg: '<path d="M20 6 9 17l-5-5"/>' },
+        warn: { cls: 'sh-notice-warn', bg: 'var(--ds-orange-bg)', fg: 'var(--ds-orange-fg)', svg: '<path d="M12 8v5"/><path d="M12 16.5h.01"/>' },
+        err:  { cls: 'sh-notice-err',  bg: 'var(--ds-rose-bg)',   fg: 'var(--ds-rose-fg)',   svg: '<path d="M18 6 6 18M6 6l12 12"/>' }
+      }[kind];
+      const t = document.createElement('div');
+      t.className = `toast-enter sh-notice ${meta.cls} pointer-events-auto`;
+      t.innerHTML =
+        `<div class="flex items-start gap-2.5 min-w-0">` +
+          `<span class="sh-notice-icon" style="background:${meta.bg};color:${meta.fg}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${meta.svg}</svg></span>` +
+          `<div class="min-w-0">` +
+            `<div class="flex flex-wrap items-center gap-1.5"><span class="text-sm font-semibold">${title}</span>` +
+            (tag ? `<span class="sh-chip" style="padding:0.04rem 0.4rem;font-size:0.66rem;">${tag}</span>` : '') +
+            `</div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">${msg}</div>` +
+          `</div>` +
+        `</div>` +
+        `<button onclick="this.parentElement.remove()" aria-label="Dismiss" class="sh-btn sh-btn-ghost" style="height:1.6rem;padding:0 0.4rem;font-size:0.72rem;">✕</button>`;
+      stack.appendChild(t);
+      if (!sticky) setTimeout(() => t.remove(), kind === 'warn' ? 5000 : 4000);
+    };
+
+    window.toggleKbModal = function(show) {
+      document.getElementById('kb-modal').classList.toggle('hidden', !show);
+    };
+
+    let activeRow = 0;
+    const rows = Array.from(document.querySelectorAll('.kb-row'));
+    function highlightRow() {
+      rows.forEach((r, i) => {
+        r.style.background = i === activeRow ? 'var(--ds-sky-bg)' : 'var(--ds-surface)';
+        r.style.boxShadow  = i === activeRow ? 'inset 3px 0 0 var(--ds-primary)' : 'none';
+      });
+    }
+    rows.forEach((r, i) => r.addEventListener('click', () => { activeRow = i; highlightRow(); }));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { toggleKbModal(false); return; }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === '?') { toggleKbModal(document.getElementById('kb-modal').classList.contains('hidden')); return; }
+      if (e.key === 'j') { activeRow = (activeRow + 1) % rows.length; highlightRow(); }
+      if (e.key === 'k') { activeRow = (activeRow - 1 + rows.length) % rows.length; highlightRow(); }
+      if (e.key === 'a') {
+        const badge = rows[activeRow].querySelector('.kb-status');
+        badge.textContent = '<span class="hex-pip" aria-hidden="true"></span>Approved';
+        badge.setAttribute('style', 'background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd)');
+        fireToast('ok', 'Approved via Keyboard', 'Queued for idempotent SAP S/4HANA post.', rows[activeRow].querySelector('span').textContent, false);
+      }
+      if (e.key === 'e') {
+        const badge = rows[activeRow].querySelector('.kb-status');
+        badge.textContent = '<span class="hex-pip" aria-hidden="true"></span>Flagged Edit';
+        badge.setAttribute('style', 'background:var(--ds-rose-bg);color:var(--ds-rose-fg);--bd:var(--ds-rose-bd);border:1px solid var(--ds-rose-bd)');
+        fireToast('warn', 'Flagged for Manual Edit', 'Held from auto-post until reviewer updates line items.', rows[activeRow].querySelector('span').textContent, false);
+      }
+    });
+    highlightRow();
+
+    const hexelStates = {
+      idle: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.5"/><circle cx="15" cy="15" r="2.2" fill="var(--ds-control-bd)"/></svg>',
+        text: 'Hexel · Ready for next document or policy query',
+        meta: 'ap-southeast-1 · idle'
+      },
+      think: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-bd)" stroke-width="1.5" fill="var(--ds-sky-bg)"/><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.8" stroke-linecap="round" class="hexel-trace"/><circle cx="15" cy="15" r="2.4" fill="#5ECAE8" class="hexel-breathe"/></svg>',
+        text: 'Hexel · Bedrock Claude Sonnet checking SOP-AP-4.2 & SAP PO-450019283…',
+        meta: 'bedrock · reasoning'
+      },
+      stream: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-sky-fg)" stroke-width="1.5" fill="var(--ds-sky-bg)"/><circle cx="15" cy="15" r="3.6" stroke="#5ECAE8" stroke-width="1.3" fill="none" class="hexel-ripple"/><circle cx="15" cy="15" r="2.4" fill="#5ECAE8"/></svg>',
+        text: 'Hexel · Streaming grounded response with 2 policy citations…',
+        meta: '42 tok/s · streaming'
+      },
+      review: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-orange-fg)" stroke-width="1.5" fill="var(--ds-orange-bg)"/><circle cx="15" cy="15" r="2.0" fill="var(--ds-orange-fg)"/><circle cx="21" cy="11" r="2.7" fill="#F87A0B" class="hexel-beacon"/></svg>',
+        text: 'Hexel · Invoice Total confidence 0.84 — HITL check required before SAP post',
+        meta: 'hitl · rule_diff 40.00'
+      },
+      verified: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-mint-fg)" stroke-width="1.5" fill="var(--ds-mint-bg)"/><path d="M12.2 15.2l2 2 3.8-4" stroke="var(--ds-mint-fg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="hexel-check"/></svg>',
+        text: 'Hexel · Grounded & verified against SOP-AP-4.2 and MAS-TRM-11',
+        meta: 'exit 0 · 0.99 conf'
+      },
+      offline: {
+        svg: '<svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink-faint)" stroke-width="1.5" stroke-dasharray="3 2.5"/><circle cx="15" cy="15" r="2.2" stroke="var(--ds-ink-faint)" stroke-width="1.4" fill="none"/><path d="M10.5 19.5L19.5 10.5" stroke="var(--ds-rose-fg)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        text: 'Hexel · Bedrock endpoint unreachable (VPC/endpoint offline) — cached view active',
+        meta: 'offline · retry 30s'
+      }
+    };
+
+    window.setHexelState = function(key) {
+      const s = hexelStates[key];
+      document.getElementById('hexel-live-icon').innerHTML = s.svg;
+      document.getElementById('hexel-live-text').textContent = s.text;
+      document.getElementById('hexel-live-meta').textContent = s.meta;
+      document.querySelectorAll('.hexel-btn').forEach(btn => {
+        const active = btn.dataset.hstate === key;
+        btn.style.borderColor = active ? 'var(--ds-primary)' : 'var(--ds-hairline)';
+        btn.style.background  = active ? 'var(--ds-surface)' : 'var(--ds-subtle)';
+      });
+    };
+    setHexelState('think');
+
+    // Interactive Hexel Pipeline Stepper
+    window.setDemoStep = function(idx) {
+      document.querySelectorAll("#demo-stepper .step-item").forEach((el, i) => {
+        const hex = el.querySelector(".step-hex");
+        const line = el.querySelector(".step-line");
+        if (i < idx) {
+          hex.textContent = "✓";
+          hex.style.background = "var(--ds-mint-bg)";
+          hex.style.color = "var(--ds-mint-fg)";
+          if (line) line.style.background = "var(--ds-mint-fg)";
+        } else if (i === idx) {
+          hex.textContent = String(i + 1);
+          hex.style.background = "var(--ds-primary)";
+          hex.style.color = "var(--ds-primary-fg)";
+          if (line) line.style.background = "var(--ds-hairline)";
+        } else {
+          hex.textContent = String(i + 1);
+          hex.style.background = "var(--ds-subtle)";
+          hex.style.color = "var(--ds-ink-faint)";
+          if (line) line.style.background = "var(--ds-hairline)";
+        }
+      });
+    };
+    setDemoStep(2);
+
+    // Interactive Data Table Filter & Pagination
+    let demoFilter = "all";
+    window.demoPage = 1;
+    window.setTableFilter = function(status, btn) {
+      demoFilter = status;
+      document.querySelectorAll(".tbl-fchip").forEach(b => {
+        b.style.removeProperty("--bd");
+        b.style.removeProperty("background");
+        b.style.removeProperty("color");
+      });
+      if (btn) {
+        btn.style.setProperty("--bd", "var(--ds-primary)");
+        btn.style.background = "var(--ds-sky-bg)";
+        btn.style.color = "var(--ds-sky-fg)";
+      }
+      filterDemoTable();
+    };
+    window.filterDemoTable = function() {
+      const q = (document.getElementById("tbl-search").value || "").trim().toLowerCase();
+      let visible = 0;
+      document.querySelectorAll("#demo-table-body tr").forEach(tr => {
+        const okStatus = demoFilter === "all" || tr.dataset.status === demoFilter;
+        const okQuery = !q || tr.dataset.q.includes(q);
+        tr.style.display = (okStatus && okQuery) ? "" : "none";
+        if (okStatus && okQuery) visible++;
+      });
+      document.getElementById("pg-summary").textContent = `Showing ${visible} of 42 invoices (filtered)`;
+    };
+    window.resetTableFilter = function() {
+      document.getElementById("tbl-search").value = "";
+      setTableFilter("all", document.querySelector(".tbl-fchip"));
+      setDemoPage(1);
+    };
+    window.setDemoPage = function(pg) {
+      window.demoPage = pg;
+      document.querySelectorAll(".pg-btn").forEach(b => {
+        const active = Number(b.dataset.pg) === pg;
+        b.classList.toggle("sh-btn-primary", active);
+        b.classList.toggle("sh-btn-outline", !active);
+      });
+      const start = (pg - 1) * 4 + 1;
+      const end = Math.min(42, start + 3);
+      document.getElementById("pg-summary").textContent = `Showing ${start}–${end} of 42 invoices`;
+    };
+
+    window.setS13 = function(txt) {
+      document.getElementById("s13-inp").value = txt;
+      runS13Demo();
+    };
+    window.runS13Demo = function() {
+      const t = (document.getElementById("s13-inp").value || "").toLowerCase();
+      const card = document.getElementById("s13-card");
+      const lat  = document.getElementById("s13-lat");
+      if (/filter|thai|mismatch|over/.test(t)) {
+        lat.textContent = "Hexel System-1 · 19ms · Direct DB score";
+        card.className = "sh-notice sh-notice-warn items-center";
+        card.innerHTML = `<div><div class="flex items-center gap-2"><span class="text-sm font-semibold">Action Card · Fast Queue Filter</span><span class="sh-chip" style="padding:0.04rem 0.45rem;font-size:0.68rem;">Match 97%</span></div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Scored 117 queue rows directly (no vector DB): <strong>2 Thai invoices</strong> with tax diff &gt; 10k.</div></div><button class="sh-btn sh-btn-primary shrink-0" style="height:1.95rem;font-size:0.75rem;">Apply Filter</button>`;
+      } else if (/escalat|manager/.test(t)) {
+        lat.textContent = "Hexel System-1 · 15ms · Action predicted";
+        card.className = "sh-notice sh-notice-err items-center";
+        card.innerHTML = `<div><div class="flex items-center gap-2"><span class="text-sm font-semibold">Action Card · Escalate to AP Manager</span><span class="sh-chip" style="padding:0.04rem 0.45rem;font-size:0.68rem;">Match 96%</span></div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Pre-filled recipient: AP Lead (SG) · Attached: SAP OData 422 trace.</div></div><button class="sh-btn sh-btn-primary shrink-0" style="height:1.95rem;font-size:0.75rem;">Send Escalation</button>`;
+      } else if (/explain|mas|quorum|why|how/.test(t)) {
+        lat.textContent = "Escalated → System-2 Bedrock Claude";
+        card.className = "sh-notice sh-notice-ok items-center";
+        card.innerHTML = `<div><div class="flex items-center gap-2"><span class="text-sm font-semibold">Chat Fallback · Grounded Bedrock RAG</span><span class="sh-chip" style="padding:0.04rem 0.45rem;font-size:0.68rem;">System-2</span></div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Open-ended policy question detected — routing to Singapore Bedrock Claude with SOP citations.</div></div><button class="sh-btn sh-btn-outline shrink-0" style="height:1.95rem;font-size:0.75rem;">Ask Bedrock ↵</button>`;
+      } else {
+        lat.textContent = "Hexel System-1 · 14ms · Action predicted";
+        card.className = "sh-notice sh-notice-ok items-center";
+        card.innerHTML = `<div><div class="flex items-center gap-2"><span class="text-sm font-semibold">Action Card · Inspect INV-20931</span><span class="sh-chip" style="padding:0.04rem 0.45rem;font-size:0.68rem;">Match 98%</span></div><div class="text-xs mt-0.5" style="color:var(--ds-ink-muted)">Acme Logistics · SGD 12,840.00 · Status: Needs HITL review (conf 0.84).</div></div><button class="sh-btn sh-btn-primary shrink-0" style="height:1.95rem;font-size:0.75rem;">Open Record</button>`;
+      }
+    };
+    runS13Demo();
+  </script>
+</body>
+</html>

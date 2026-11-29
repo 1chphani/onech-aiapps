@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>onech Studio · ACME Bank (SG) Calibration Playground</title>
+  <style>
+    /* ===================================================================== */
+    /* 1CLOUDHUB HEXEL DESIGN SYSTEM · SURFACE 4 (onech Studio)              */
+    /* 100% Self-Contained CSS (Zero external CDN dependencies)              */
+    /* ===================================================================== */
+    :root {
+      --ds-canvas: #F4F7F8; --ds-surface: #FFFFFF; --ds-subtle: #EDF3F6;
+      --ds-hairline: #C8D6DE; --ds-control-bd: #88A0B0;
+      --ds-ink: #0E1D2D; --ds-ink-muted: #465B6F; --ds-ink-faint: #586F85;
+      --ds-primary: #004258; --ds-primary-hv: #00587A; --ds-primary-fg: #FFFFFF;
+      --ds-accent: #5ECAE8;
+      --ds-sky-bg: #E5F4FA; --ds-sky-fg: #00587A; --ds-sky-bd: #9CD5EB;
+      --ds-mint-bg: #E6F7F1; --ds-mint-fg: #0D6449; --ds-mint-bd: #9ADCC5;
+      --ds-orange-bg: #FEF1E6; --ds-orange-fg: #A14100; --ds-orange-bd: #F7BE8B;
+      --ds-rose-bg: #FDEEEF; --ds-rose-fg: #A61B2B; --ds-rose-bd: #F2B5BE;
+    }
+    [data-theme="dark"] {
+      --ds-canvas: #08111D; --ds-surface: #0F1D2E; --ds-subtle: #16283E;
+      --ds-hairline: #233852; --ds-control-bd: #506F8F;
+      --ds-ink: #EDF5FA; --ds-ink-muted: #AFC3D6; --ds-ink-faint: #8FA9C2;
+      --ds-primary: #5ECAE8; --ds-primary-hv: #7FD7F0; --ds-primary-fg: #031522;
+      --ds-accent: #00303F;
+      --ds-sky-bg: #0D2D40; --ds-sky-fg: #9DE3F7; --ds-sky-bd: #246888;
+      --ds-mint-bg: #0B2D25; --ds-mint-fg: #82E0BE; --ds-mint-bd: #1C6652;
+      --ds-orange-bg: #361C0A; --ds-orange-fg: #FDBB84; --ds-orange-bd: #8A4A1C;
+      --ds-rose-bg: #3B1219; --ds-rose-fg: #FCA5B0; --ds-rose-bd: #8C2D3D;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-size: 15px; line-height: 1.5;
+      background: var(--ds-canvas); color: var(--ds-ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--ds-ink-muted); }
+    .faint { color: var(--ds-ink-faint); }
+
+    /* Hexel Beveled Geometry Engine */
+    .sh-card, .sh-subtle, .sh-bevel, .sh-btn-outline, .sh-badge, .sh-chip, .sh-switch, .sh-tabs, .sh-tab.active, .sh-popover {
+      position: relative; border-radius: 0 !important; border: 1px solid var(--bd, var(--ds-hairline));
+      clip-path: polygon(
+        var(--b, 6px) 0, calc(100% - var(--b, 6px)) 0,
+        100% var(--b, 6px), 100% calc(100% - var(--b, 6px)),
+        calc(100% - var(--b, 6px)) 100%, var(--b, 6px) 100%,
+        0 calc(100% - var(--b, 6px)), 0 var(--b, 6px)
+      );
+    }
+    .sh-card::after, .sh-subtle::after, .sh-bevel::after, .sh-btn-outline::after, .sh-badge::after, .sh-chip::after, .sh-switch::after, .sh-tabs::after, .sh-tab.active::after, .sh-popover::after {
+      content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5;
+      background-image:
+        linear-gradient(135deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd, var(--ds-hairline)) calc(var(--b, 6px) * 0.7071 + 1.15px), transparent calc(var(--b, 6px) * 0.7071 + 1.45px));
+    }
+    .sh-popover { position: absolute !important; --b: 8px; --bd: var(--ds-control-bd); background: var(--ds-surface); z-index: 60; }
+    .sh-card   { --b: 8px; --bd: var(--ds-hairline); background-color: var(--ds-surface); }
+    .sh-subtle { --b: 5px; --bd: var(--ds-hairline); background-color: var(--ds-subtle); }
+
+    .sh-input, .sh-textarea, .sh-select {
+      border-radius: 0 !important; --b: 5px; --bd: var(--ds-control-bd);
+      border: 1px solid var(--bd); background-origin: border-box;
+      background-color: var(--ds-surface); color: var(--ds-ink);
+      font-size: 12.5px; width: 100%; font-family: inherit;
+      background-image:
+        linear-gradient(135deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(315deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)),
+        linear-gradient(45deg,  var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px));
+      clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b)), 0 var(--b));
+    }
+    .sh-input, .sh-select { height: 34px; padding: 0 11px; }
+    .sh-textarea { padding: 10px 12px; line-height: 1.55; resize: vertical; }
+    .sh-input:focus, .sh-textarea:focus, .sh-select:focus { --bd: var(--ds-primary); outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+
+    /* Buttons (Exact 2-corner asymmetric Primary CTA) */
+    .sh-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 35px; padding: 0 14px; font-size: 12.5px; font-weight: 500; font-family: inherit;
+      cursor: pointer; white-space: nowrap; transition: background-color 130ms ease, transform 90ms ease;
+    }
+    .sh-btn:active { transform: scale(0.98); }
+    .sh-btn:focus-visible, .sh-chip:focus-visible, .sh-switch:focus-visible, .sb-item:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+    .sh-btn-primary {
+      background-color: var(--ds-primary); color: var(--ds-primary-fg);
+      border: 1px solid var(--ds-primary); font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--ds-accent);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    [data-theme="dark"] .sh-btn-primary { box-shadow: inset 3px 0 0 #00303F; }
+    .sh-btn-primary:hover { background-color: var(--ds-primary-hv); }
+    .sh-btn-outline { --b: 5px; --bd: var(--ds-control-bd); background-color: var(--ds-surface); color: var(--ds-ink); }
+    .sh-btn-outline:hover { background-color: var(--ds-subtle); }
+    .sh-btn-ghost { background: transparent; color: var(--ds-ink-muted); border: 1px solid transparent; padding: 0 8px; }
+    .sh-btn-ghost:hover { background-color: var(--ds-subtle); color: var(--ds-ink); }
+
+    .sh-badge { --b: 4px; --bd: currentColor; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .sh-chip  { --b: 4px; --bd: var(--ds-hairline); display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; font-size: 11.5px; font-weight: 500; font-family: inherit; background-color: var(--ds-surface); color: var(--ds-ink-muted); cursor: pointer; }
+    .sh-chip:hover { --bd: var(--ds-sky-bd); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); }
+    .sh-chip.on { --bd: var(--ds-primary); background-color: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; }
+    .hex-pip { display: inline-block; width: 6px; height: 6px; background-color: currentColor; flex-shrink: 0; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+    .hex-avatar { width: 26px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; font-family: ui-monospace, monospace; background-color: var(--ds-primary); color: var(--ds-primary-fg); clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); flex-shrink: 0; }
+
+    .sh-switch { --b: 5px; --bd: var(--ds-control-bd); width: 40px; height: 22px; background-color: var(--ds-subtle); cursor: pointer; flex-shrink: 0; padding: 0; }
+    .sh-switch[aria-checked="true"] { --bd: var(--ds-primary); background-color: var(--ds-primary); }
+    .sh-switch-thumb { width: 16px; height: 14px; background-color: var(--ds-ink-muted); position: absolute; top: 3px; left: 3px; clip-path: polygon(24% 0%, 76% 0%, 100% 50%, 76% 100%, 24% 100%, 0% 50%); transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .sh-switch[aria-checked="true"] .sh-switch-thumb { transform: translateX(16px); background-color: var(--ds-primary-fg); }
+
+    /* Workman's Desk Notices */
+    .sh-notice {
+      --b: 7px; --bd: var(--ds-hairline); position: relative; border-radius: 0 !important;
+      border: 1px solid var(--bd); background-color: var(--ds-surface); color: var(--ds-ink);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px;
+      box-shadow: inset 3.5px 0 0 var(--rail, var(--ds-primary));
+      clip-path: polygon(0 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%);
+    }
+    .sh-notice::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 5; background-image: linear-gradient(225deg, var(--bd) calc(var(--b) * 0.7071 + 1.15px), transparent calc(var(--b) * 0.7071 + 1.45px)); }
+    .sh-notice-ok   { --rail: var(--ds-mint-fg);   --bd: var(--ds-mint-bd); }
+    .sh-notice-warn { --rail: var(--ds-orange-fg); --bd: var(--ds-orange-bd); }
+    .sh-notice-info { --rail: var(--ds-primary);   --bd: var(--ds-sky-bd); }
+
+    /* App Chrome */
+    .app-header {
+      position: sticky; top: 0; z-index: 40; height: 54px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--ds-surface); border-bottom: 1px solid var(--ds-hairline);
+    }
+    .hdr-left, .hdr-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-txt { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+
+    /* Shell Layout */
+    .shell { flex: 1; display: flex; min-height: 0; }
+    aside#app-sidebar {
+      width: 240px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--ds-surface); border-right: 1px solid var(--ds-hairline);
+      transition: width 160ms ease;
+    }
+    aside#app-sidebar.collapsed { width: 58px; }
+    aside#app-sidebar.collapsed .sb-hide { display: none; }
+    aside#app-sidebar.collapsed .sb-item { justify-content: center; padding: 9px 0; }
+    .sb-nav { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .sb-kicker { padding: 4px 10px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-ink-faint); }
+    .sb-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; font-size: 13px; font-weight: 500; font-family: inherit;
+      color: var(--ds-ink-muted); background: transparent; border: 1px solid transparent; cursor: pointer; text-align: left;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+    }
+    .sb-item:hover { background: var(--ds-subtle); color: var(--ds-ink); }
+    .sb-item.active { background: var(--ds-sky-bg); color: var(--ds-sky-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--ds-primary); }
+    .sb-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .sb-foot { padding: 12px 14px; border-top: 1px solid var(--ds-hairline); font-size: 11px; color: var(--ds-ink-faint); }
+
+    /* Main Content */
+    .main-wrap { flex: 1; min-width: 0; padding: 20px 24px; max-width: 1320px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .studio-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
+    @media (max-width: 1024px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    .card-hdr {
+      padding: 11px 16px; border-bottom: 1px solid var(--ds-hairline); background: var(--ds-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .field-lbl { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .inline-row { display: flex; gap: 8px; align-items: center; }
+
+    /* KPI Row */
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+    .kpi-box { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+    .kpi-num { font-size: 20px; font-weight: 700; line-height: 1.2; }
+
+    /* Eval Table */
+    .eval-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    .eval-table th {
+      padding: 9px 12px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ds-ink-muted); background: var(--ds-subtle); border-bottom: 1px solid var(--ds-hairline);
+    }
+    .eval-table td { padding: 10px 12px; border-bottom: 1px solid var(--ds-hairline); vertical-align: middle; }
+    .eval-table tr.eval-row { cursor: pointer; }
+    .eval-table tr.eval-row:hover { background: var(--ds-subtle); }
+    .eval-table tr.eval-row.selected { background: var(--ds-sky-bg); }
+
+    /* Range Slider */
+    input[type="range"] { width: 100%; accent-color: var(--ds-primary); cursor: pointer; }
+
+    /* Blocking Modal with User Focus through Fade scrim */
+    .modal-scrim {
+      position: fixed; inset: 0; z-index: 70; background: rgba(1, 10, 20, 0.54);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box { width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .diff-pre {
+      margin: 0; padding: 12px; font-size: 11.5px; line-height: 1.55; overflow-x: auto;
+      background: var(--ds-canvas); border: 1px solid var(--ds-hairline);
+    }
+
+    /* Toast Stack */
+    #toast-stack {
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none;
+    }
+    .toast-item { pointer-events: auto; }
+  </style>
+</head>
+<body>
+
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <!-- Export Draft PR Modal (User Focus through Fade flat scrim) -->
+  <div id="pr-modal" class="hidden modal-scrim" onclick="if(event.target===this) togglePrModal(false)">
+    <div class="sh-card modal-box" role="dialog" aria-modal="true" aria-labelledby="pr-modal-title">
+      <div class="card-hdr">
+        <div>
+          <div id="pr-modal-title" style="font-size:14px;font-weight:700;">Export draft as Git pull request</div>
+          <div style="font-size:11.5px;color:var(--ds-ink-muted);">Changes require peer review and CI eval pass before deployment</div>
+        </div>
+        <button type="button" onclick="togglePrModal(false)" class="sh-btn sh-btn-ghost" style="height:28px;">Esc ✕</button>
+      </div>
+      <div class="card-body">
+        <div class="sh-notice sh-notice-ok">
+          <div style="font-size:12px;">
+            <div style="font-weight:600;">Golden eval gate passed (18 / 18 · 0 regressions)</div>
+            <div class="muted" style="margin-top:2px;">Accuracy improved from 96.8% to 98.2% on ACME Bank (SG) AP invoice suite.</div>
+          </div>
+        </div>
+        <div>
+          <div class="field-lbl"><span>Target branch &amp; files</span><span class="mono faint">draft/calibration-v1.5</span></div>
+          <pre id="pr-diff-pre" class="diff-pre mono"></pre>
+        </div>
+        <div>
+          <label for="pr-note" class="field-lbl"><span>Change summary for reviewer</span></label>
+          <input id="pr-note" type="text" value="Tighten Thai VAT V7/V6 rule and raise auto-post threshold to 0.90" class="sh-input" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;border-top:1px solid var(--ds-hairline);">
+          <button type="button" onclick="togglePrModal(false)" class="sh-btn sh-btn-outline">Cancel</button>
+          <button type="button" onclick="confirmPrExport()" class="sh-btn sh-btn-primary">Create pull request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top App Chrome Bar -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <button type="button" onclick="document.getElementById('app-sidebar').classList.toggle('collapsed')" aria-label="Toggle sidebar" class="sh-btn sh-btn-ghost" style="width:32px;height:32px;padding:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18"/></svg>
+      </button>
+      <svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true" style="flex-shrink:0;">
+        <path d="M9 19V11L15 7.5L21 11V19L15 22.5L9 19Z" stroke="var(--ds-ink)" stroke-width="1.6" fill="var(--ds-subtle)"/>
+        <circle cx="15" cy="15" r="2.5" fill="#5ECAE8"/>
+        <circle cx="21" cy="11" r="1.8" fill="#F87A0B"/>
+      </svg>
+      <span class="brand-txt">onech <span style="color:var(--ds-sky-fg);">Studio</span></span>
+      <span style="color:var(--ds-hairline);">/</span>
+      <span style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ACME Bank (SG) <span class="faint" style="font-weight:400;">· AP invoice calibration</span></span>
+    </div>
+
+    <div class="hdr-right">
+      <span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd);">
+        <span class="hex-pip"></span>Draft only · PR required
+      </span>
+
+      <div style="position:relative;">
+        <button id="btn-avatar" type="button" onclick="toggleAvatar()" class="sh-btn sh-btn-outline" style="height:33px;padding:0 10px 0 6px;gap:7px;">
+          <span class="hex-avatar">PN</span>
+          <span style="font-size:12px;font-weight:600;">Priya Nair</span>
+          <span style="font-size:10px;color:var(--ds-ink-faint);">▾</span>
+        </button>
+        <div id="avatar-pop" class="hidden sh-popover" style="right:0;top:40px;width:248px;overflow:hidden;">
+          <div style="padding:12px 14px;background:var(--ds-subtle);border-bottom:1px solid var(--ds-hairline);display:flex;align-items:center;gap:10px;">
+            <span class="hex-avatar">PN</span>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:700;">Priya Nair</div>
+              <div style="font-size:11px;color:var(--ds-ink-muted);">AP operations lead · SME</div>
+            </div>
+          </div>
+          <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+            <span style="font-weight:500;">Dark mode</span>
+            <button id="sw-theme" type="button" role="switch" aria-checked="false" class="sh-switch" onclick="toggleTheme(this)"><span class="sh-switch-thumb"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Shell: Sidebar + Calibration Workspace -->
+  <div class="shell">
+    <aside id="app-sidebar" aria-label="Calibration navigation">
+      <div class="sb-nav">
+        <div class="sb-hide sb-kicker">Calibration</div>
+        <button type="button" class="sb-item active" onclick="setStudioView('sandbox', this)">
+          <span class="sb-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span class="sb-hide">Calibration sandbox</span>
+          </span>
+        </button>
+        <button type="button" class="sb-item" onclick="setStudioView('history', this)">
+          <span class="sb-item-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+            <span class="sb-hide">Draft PR history</span>
+          </span>
+          <span class="sb-hide mono" style="font-size:11px;color:var(--ds-ink-faint);">3</span>
+        </button>
+      </div>
+      <div class="sb-foot sb-hide">
+        <div style="font-weight:500;color:var(--ds-ink-muted);">Production: v1.4 (locked)</div>
+        <div style="margin-top:2px;">Singapore (ap-southeast-1)</div>
+      </div>
+    </aside>
+
+    <main class="main-wrap">
+      <!-- VIEW 1: CALIBRATION SANDBOX -->
+      <section id="view-sandbox" style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Governance Notice (No Direct Publish to Prod) -->
+        <div class="sh-notice sh-notice-info">
+          <div style="font-size:12px;">
+            <span style="font-weight:600;">Draft-only calibration sandbox.</span>
+            <span class="muted"> Test instruction edits and confidence thresholds against your 18 ground-truth cases here, then export a Git pull request for engineering review.</span>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--ds-sky-fg);white-space:nowrap;">Base: prod v1.4</span>
+        </div>
+
+        <div class="studio-grid">
+          <!-- LEFT COLUMN: BEHAVIOR & THRESHOLDS (5 cols) -->
+          <div class="sh-card" style="overflow:hidden;">
+            <div class="card-hdr">
+              <span style="font-size:13px;font-weight:700;">Behavior &amp; thresholds (Draft v1.5)</span>
+              <span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd);">Unsaved draft</span>
+            </div>
+            <div class="card-body">
+              <!-- Prompt / Instructions -->
+              <div>
+                <label for="draft-prompt" class="field-lbl">
+                  <span>Extraction &amp; tax-code instructions</span>
+                  <span class="mono faint" style="font-weight:400;">prompt.md</span>
+                </label>
+                <textarea id="draft-prompt" rows="4" class="sh-textarea">Extract vendor name, SAP PO number, line items, and payable total in original currency. For cross-border Thailand suppliers, assign tax code V7 when GST registration is absent and route to AP review if line sum differs by > 0.50.</textarea>
+              </div>
+
+              <!-- Live Auto-Post Confidence Threshold Slider -->
+              <div class="sh-subtle" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+                <div class="field-lbl" style="margin-bottom:0;">
+                  <span>Auto-post confidence threshold</span>
+                  <span id="th-val" class="mono" style="color:var(--ds-sky-fg);font-size:13px;">0.90</span>
+                </div>
+                <input id="th-slider" type="range" min="0.75" max="0.98" step="0.01" value="0.90" oninput="onThresholdChange()" />
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ds-ink-faint);">
+                  <span>0.75 (more automation)</span>
+                  <span id="th-impact" class="mono" style="color:var(--ds-ink-muted);">~91% auto-post · 2 / 18 to Desk</span>
+                  <span>0.98 (strict review)</span>
+                </div>
+              </div>
+
+              <!-- Model Tier (Singapore Bedrock only) -->
+              <div>
+                <label for="model-tier" class="field-lbl">
+                  <span>Amazon Bedrock model (Singapore only)</span>
+                  <span class="mono faint" style="font-weight:400;">ap-southeast-1</span>
+                </label>
+                <select id="model-tier" onchange="onModelChange()" class="sh-select">
+                  <option value="sonnet">Bedrock Claude Sonnet · Balanced ($0.094 / invoice)</option>
+                  <option value="haiku">Bedrock Claude Haiku · High-speed ($0.052 / invoice)</option>
+                </select>
+              </div>
+
+              <!-- Extensible Multi-Select Guardrails -->
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="field-lbl" style="margin-bottom:0;">
+                  <span>Active guardrails &amp; escalation rules (multi-select)</span>
+                </div>
+                <div id="rule-chips" class="chip-row">
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on">Quorum &gt; SGD 10,000</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on">Flag Thai VAT ambiguity</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip on">Mask NRIC / bank PII</button>
+                  <button type="button" onclick="this.classList.toggle('on')" class="sh-chip">Flag handwritten stamps</button>
+                </div>
+                <div class="inline-row">
+                  <input id="custom-rule" type="text" placeholder="Add another guardrail rule…" onkeydown="if(event.key==='Enter'){event.preventDefault();addGuardrail();}" class="sh-input" style="flex:1;height:31px;" />
+                  <button type="button" onclick="addGuardrail()" class="sh-btn sh-btn-outline" style="height:31px;padding:0 10px;font-size:11.5px;">+ Add</button>
+                </div>
+              </div>
+
+              <!-- Action Bar (No Direct Publish Button!) -->
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--ds-hairline);">
+                <button type="button" onclick="runEvalSuite()" class="sh-btn sh-btn-outline">Re-run eval suite (18)</button>
+                <button type="button" onclick="togglePrModal(true)" class="sh-btn sh-btn-primary">Export draft as Git PR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: LIVE GOLDEN EVAL RESULTS (7 cols) -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="kpi-row">
+              <div class="sh-card kpi-box">
+                <span style="font-size:11.5px;color:var(--ds-ink-faint);">Golden eval accuracy</span>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span id="kpi-acc" class="kpi-num mono tabular">98.2%</span>
+                  <span class="mono" style="font-size:11px;font-weight:600;color:var(--ds-mint-fg);">+1.4% vs v1.4</span>
+                </div>
+              </div>
+              <div class="sh-card kpi-box">
+                <span style="font-size:11.5px;color:var(--ds-ink-faint);">Projected auto-post</span>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span id="kpi-auto" class="kpi-num mono tabular">91.4%</span>
+                  <span id="kpi-desk" class="mono" style="font-size:11px;color:var(--ds-ink-muted);">2 to Desk</span>
+                </div>
+              </div>
+              <div class="sh-card kpi-box">
+                <span style="font-size:11.5px;color:var(--ds-ink-faint);">Est. cost per invoice</span>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span id="kpi-cost" class="kpi-num mono tabular">$0.094</span>
+                  <span class="mono" style="font-size:11px;color:var(--ds-sky-fg);">SG Bedrock</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sh-card" style="overflow:hidden;">
+              <div class="card-hdr">
+                <span style="font-size:13px;font-weight:700;">Golden evaluation suite vs. prod v1.4</span>
+                <div class="chip-row">
+                  <button type="button" onclick="filterEvals('all', this)" class="eval-f sh-chip on" style="padding:2px 8px;font-size:11px;">All (4 shown)</button>
+                  <button type="button" onclick="filterEvals('improved', this)" class="eval-f sh-chip" style="padding:2px 8px;font-size:11px;">Improved</button>
+                  <button type="button" onclick="filterEvals('review', this)" class="eval-f sh-chip" style="padding:2px 8px;font-size:11px;">Routed to Desk</button>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="eval-table">
+                  <thead>
+                    <tr>
+                      <th>Case</th>
+                      <th>Ground-truth sample</th>
+                      <th>Prod v1.4</th>
+                      <th>Draft v1.5</th>
+                      <th>Outcome</th>
+                    </tr>
+                  </thead>
+                  <tbody id="eval-tbody"></tbody>
+                </table>
+              </div>
+              <!-- Selected Case Output Diff -->
+              <div id="eval-diff-bar" style="padding:12px 16px;background:var(--ds-canvas);border-top:1px solid var(--ds-hairline);font-size:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DRAFT PR HISTORY -->
+      <section id="view-history" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <h1 style="margin:0;font-size:19px;font-weight:700;">Draft pull request history</h1>
+          <p class="muted" style="margin:3px 0 0;font-size:12px;">Every calibration change is versioned in Git with its golden eval score attached.</p>
+        </div>
+        <div class="sh-card" style="overflow:hidden;">
+          <table class="eval-table">
+            <thead><tr><th>PR</th><th>Summary</th><th>Eval score</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono" style="font-weight:600;">#42</td><td>Add Bahasa Melayu freight invoice synonyms</td><td class="mono">96.8% (18/18)</td><td><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd);">Merged · Prod v1.4</span></td></tr>
+              <tr><td class="mono" style="font-weight:600;">#39</td><td>Enforce two-approver quorum above SGD 10,000</td><td class="mono">95.4% (18/18)</td><td><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd);">Merged · Prod v1.3</span></td></tr>
+              <tr><td class="mono" style="font-weight:600;">#35</td><td>Initial golden eval suite from onech Blueprint</td><td class="mono">93.1% (15/15)</td><td><span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd);">Merged · Prod v1.0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const evalCases = [
+      { id: 'EV-01', sample: 'Thai supplier without GST reg (THB 84,500)', prod: 'Tax V6 (wrong)', draft: 'Tax V7 (exact)', conf: 0.93, status: 'improved', detail: 'Draft v1.5 applies the new Thailand cross-border VAT rule and matches ground truth (V7) with 0.93 confidence.' },
+      { id: 'EV-04', sample: 'SG freight invoice with SGD 40 line mismatch', prod: 'Auto-posted (risk)', draft: 'Routed to Desk', conf: 0.84, status: 'review', detail: 'Confidence 0.84 is below the 0.90 threshold — safely routed to onech Desk for human confirmation instead of auto-posting.' },
+      { id: 'EV-09', sample: 'Indonesian parts supplier (IDR 19,200,000)', prod: 'Exact match', draft: 'Exact match', conf: 0.98, status: 'pass', detail: 'PO, vendor tax ID, and IDR total matched ground truth identically in both v1.4 and v1.5.' },
+      { id: 'EV-14', sample: 'Handwritten delivery stamp over subtotal (MYR)', prod: 'Routed to Desk', draft: 'Routed to Desk', conf: 0.79, status: 'review', detail: 'Low OCR confidence (0.79) triggers bounding-box highlight in onech Desk for 1-click verification.' }
+    ];
+    let evalFilter = 'all';
+    let selectedEval = 0;
+
+    window.toggleAvatar = function() {
+      document.getElementById('avatar-pop').classList.toggle('hidden');
+    };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#btn-avatar') && !e.target.closest('#avatar-pop')) {
+        document.getElementById('avatar-pop').classList.add('hidden');
+      }
+    });
+    window.toggleTheme = function(btn) {
+      const dark = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(dark));
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    };
+    window.setStudioView = function(v, btn) {
+      document.getElementById('view-sandbox').classList.toggle('hidden', v !== 'sandbox');
+      document.getElementById('view-history').classList.toggle('hidden', v !== 'history');
+      document.querySelectorAll('.sb-item').forEach(b => b.classList.toggle('active', b === btn));
+    };
+
+    window.onThresholdChange = function() {
+      const th = parseFloat(document.getElementById('th-slider').value);
+      document.getElementById('th-val').textContent = th.toFixed(2);
+      const autoPct = Math.max(68, Math.min(98, Math.round((1.0 - (th - 0.75) * 0.95) * 1000) / 10));
+      const toDesk = Math.max(1, Math.round((100 - autoPct) / 4.2));
+      document.getElementById('th-impact').textContent = `~${autoPct}% auto-post · ${toDesk} / 18 to Desk`;
+      document.getElementById('kpi-auto').textContent = `${autoPct}%`;
+      document.getElementById('kpi-desk').textContent = `${toDesk} to Desk`;
+      renderEvals();
+    };
+
+    window.onModelChange = function() {
+      const m = document.getElementById('model-tier').value;
+      document.getElementById('kpi-cost').textContent = m === 'haiku' ? '$0.052' : '$0.094';
+      document.getElementById('kpi-acc').textContent = m === 'haiku' ? '96.9%' : '98.2%';
+    };
+
+    window.addGuardrail = function() {
+      const inp = document.getElementById('custom-rule');
+      const val = inp.value.trim();
+      if (!val) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sh-chip on';
+      b.textContent = val;
+      b.onclick = () => b.classList.toggle('on');
+      document.getElementById('rule-chips').appendChild(b);
+      inp.value = '';
+    };
+
+    window.filterEvals = function(f, btn) {
+      evalFilter = f;
+      document.querySelectorAll('.eval-f').forEach(b => b.classList.toggle('on', b === btn));
+      renderEvals();
+    };
+
+    window.selectEval = function(idx) { selectedEval = idx; renderEvals(); };
+
+    function renderEvals() {
+      const th = parseFloat(document.getElementById('th-slider').value);
+      const rows = evalCases.filter(c => evalFilter === 'all' || c.status === evalFilter);
+      document.getElementById('eval-tbody').innerHTML = rows.map(c => {
+        const realIdx = evalCases.indexOf(c);
+        const sel = realIdx === selectedEval;
+        const routed = c.conf < th;
+        const badge = c.status === 'improved'
+          ? `<span class="sh-badge" style="background:var(--ds-mint-bg);color:var(--ds-mint-fg);--bd:var(--ds-mint-bd);border:1px solid var(--ds-mint-bd);">Improved</span>`
+          : routed
+            ? `<span class="sh-badge" style="background:var(--ds-orange-bg);color:var(--ds-orange-fg);--bd:var(--ds-orange-bd);border:1px solid var(--ds-orange-bd);">To Desk (${c.conf})</span>`
+            : `<span class="sh-badge" style="background:var(--ds-sky-bg);color:var(--ds-sky-fg);--bd:var(--ds-sky-bd);border:1px solid var(--ds-sky-bd);">Pass (${c.conf})</span>`;
+        return `<tr class="eval-row ${sel ? 'selected' : ''}" onclick="selectEval(${realIdx})">
+          <td class="mono" style="font-weight:600;white-space:nowrap;">${c.id}</td>
+          <td>${c.sample}</td>
+          <td class="muted">${c.prod}</td>
+          <td style="font-weight:600;">${c.draft}</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join('');
+
+      const active = evalCases[selectedEval] || evalCases[0];
+      document.getElementById('eval-diff-bar').innerHTML =
+        `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span class="mono" style="font-weight:700;">${active.id} · Comparison trace</span>
+          <span class="mono" style="color:var(--ds-sky-fg);">Confidence ${active.conf} vs threshold ${th.toFixed(2)}</span>
+        </div>
+        <div class="muted">${active.detail}</div>`;
+    }
+
+    window.runEvalSuite = function() {
+      fireToast('ok', 'Evaluation suite complete', '18 / 18 golden cases passed in ap-southeast-1 (0 regressions).');
+    };
+
+    window.togglePrModal = function(show) {
+      document.getElementById('pr-modal').classList.toggle('hidden', !show);
+      if (show) {
+        const th = parseFloat(document.getElementById('th-slider').value).toFixed(2);
+        const m = document.getElementById('model-tier').value;
+        const rules = Array.from(document.querySelectorAll('#rule-chips .sh-chip.on')).map(b => b.textContent.trim());
+        document.getElementById('pr-diff-pre').textContent =
+`# policy.yaml (diff vs prod v1.4)
+- auto_post_threshold: 0.88
++ auto_post_threshold: ${th}
+  bedrock_region: ap-southeast-1
+  model_tier: claude-${m}
+  active_guardrails:
+${rules.map(r => `    - "${r}"`).join('\n')}`;
+      }
+    };
+
+    window.confirmPrExport = function() {
+      togglePrModal(false);
+      fireToast('ok', 'Pull request #43 created', 'Draft v1.5 exported to Git with 18/18 golden eval report attached.');
+    };
+
+    function fireToast(kind, title, msg) {
+      const stack = document.getElementById('toast-stack');
+      const div = document.createElement('div');
+      div.className = `toast-item sh-notice sh-notice-${kind}`;
+      div.innerHTML = `<div style="font-size:12px;"><div style="font-weight:600;">${title}</div><div class="muted" style="margin-top:2px;">${msg}</div></div>
+        <button type="button" onclick="this.parentElement.remove()" class="sh-btn sh-btn-ghost" style="height:24px;padding:0 5px;">✕</button>`;
+      stack.appendChild(div);
+      setTimeout(() => div.remove(), 4200);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { togglePrModal(false); document.getElementById('avatar-pop').classList.add('hidden'); }
+    });
+
+    onThresholdChange();
+  </script>
+</body>
+</html>

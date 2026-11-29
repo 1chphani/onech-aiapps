@@ -1,0 +1,63 @@
+version: 0.2
+
+# ARM64-first AWS CodeBuild spec (compatible with both ARM_LAMBDA_CONTAINER for PR checks
+# and ARM_CONTAINER / BUILD_GENERAL1_SMALL in existing CodePipeline V2 deploy stages).
+# Zero Docker-in-Docker required: Lambda zips are packaged natively with `uv` before `cdk synth`.
+
+env:
+  variables:
+    UV_CACHE_DIR: "/tmp/uv-cache"
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    DEPLOY_ENV: "dev"
+    AWS_DEFAULT_REGION: "ap-southeast-1"
+
+phases:
+  install:
+    commands:
+      # Pre-baked ARM64 ECR image (ci/Dockerfile.codebuild-arm64) provides:
+      # python 3.14.10, node 26.13.1, pnpm 12.23.0, uv 0.13.9, aws-cdk 2.1149.0, gitleaks v8.30.1
+      - python --version && node --version && pnpm --version && uv --version && cdk --version
+      - uv sync --frozen --group test --group quality --group cdk
+      - if [ -f frontend/package.json ]; then pnpm --dir frontend install --frozen-lockfile; fi
+
+  pre_build:
+    commands:
+      - gitleaks detect --no-git --redact
+      - uv run ruff check .
+      - uv run ruff format --check .
+      - uv run pyright
+      - uv run pytest -m "not nightly"
+      - if [ -f frontend/package.json ]; then pnpm --dir frontend run lint && pnpm --dir frontend run test; fi
+
+  build:
+    commands:
+      # 1. Native ARM64 Lambda zip packaging (fails fast if any Python 3.14 aarch64 wheel is missing)
+      - rm -rf dist/lambda_pkg dist/lambda.zip && mkdir -p dist/lambda_pkg
+      - >
+        uv export --frozen --no-dev --no-hashes -o dist/requirements.txt &&
+        uv pip install --target dist/lambda_pkg
+        --python-platform aarch64-manylinux_2_28
+        --python-version 3.14
+        --only-binary :all:
+        -r dist/requirements.txt
+      - if [ -d src ]; then cp -r src/* dist/lambda_pkg/; fi
+      # 2. ARM64 native import smoke test (catches accidental x86_64 .so wheels)
+      - PYTHONPATH=dist/lambda_pkg python -c "import boto3, pydantic, psycopg, aws_lambda_powertools; print('ARM64 runtime imports OK')"
+      - (cd dist/lambda_pkg && zip -qr ../lambda.zip .)
+      # 3. Frontend static SPA build (React 19 + Vite 8 + Tailwind CSS v4)
+      - if [ -f frontend/package.json ]; then pnpm --dir frontend run build; fi
+      # 4. CDK synth (references dist/lambda.zip & frontend/dist — zero Docker bundling)
+      - uv run cdk synth --quiet -c env=${DEPLOY_ENV}
+      - uv run cfn-lint cdk.out/*.template.json
+
+artifacts:
+  files:
+    - "cdk.out/**/*"
+    - "dist/lambda.zip"
+    - "migrations/**/*"
+    - "alembic.ini"
+
+cache:
+  paths:
+    - "/tmp/uv-cache/**/*"
+    - "/root/.local/share/pnpm/store/**/*"

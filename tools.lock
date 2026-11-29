@@ -1,6 +1,10 @@
-# Binaries and upstream templates (not on PyPI/npm). Checked 22 Nov 2026.
+# Binaries and upstream templates (not on PyPI/npm). Checked 22–29 Nov 2026.
+# CI installs must verify SHA-256 digests / cosign signatures and pin GitHub Actions to 40-char commit SHAs.
 cfn-guard=3.3.0
 gitleaks=v8.30.1
 k6=v2.4.0
+trivy=v0.76.2
+osv-scanner=v2.7.1
+cosign=v3.1.6
 genai-idp-accelerator=v0.6.15
 fast-agentcore-template=v0.4.2
