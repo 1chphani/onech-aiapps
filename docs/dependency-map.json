@@ -67,13 +67,13 @@
       "name": "3-bucket SOW IP schedule (qualified 72h CVE SLA) + psycopg LGPL exception in licences.csv",
       "phase": "gate0",
       "track": "legal",
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
       "gates": [
         "Legal sign-off before Deal 1",
         "licences.csv committed"
       ],
-      "evidence_ref": null
+      "evidence_ref": "decisions/0005-legal-sow-ip-schedule-signoff.md, licences.csv"
     },
     {
       "id": "G0-OPS",
