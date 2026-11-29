@@ -86,12 +86,16 @@ class AppStack(cdk.Stack):
             },
         )
         db_secret.grant_read(api_fn)
-        if isinstance(db_security_group, ec2.SecurityGroup):
-            db_security_group.add_ingress_rule(
-                api_fn.connections.security_groups[0],
-                ec2.Port.tcp(5432),
-                "Allow ARM64 API Lambda to reach RDS PostgreSQL 18.3-R2",
-            )
+        ec2.CfnSecurityGroupIngress(
+            self,
+            "ApiToDbIngress",
+            group_id=db_security_group.security_group_id,
+            ip_protocol="tcp",
+            from_port=5432,
+            to_port=5432,
+            source_security_group_id=api_fn.connections.security_groups[0].security_group_id,
+            description="Allow ARM64 API Lambda to reach RDS PostgreSQL 18.3-R2",
+        )
 
         # HTTP API (~70% cheaper than REST API) with native Cognito JWT authorizer
         jwt_authorizer = apigwv2_auth.HttpUserPoolAuthorizer(
