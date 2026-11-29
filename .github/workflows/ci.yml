@@ -53,7 +53,7 @@ jobs:
 
       - name: Detect secrets scan
         run: |
-          uv run detect-secrets scan --exclude-files '(^uv\.lock$|^pnpm-lock\.yaml$|^docs/spec-index\.json$|^docs/code-index\.json$|^\.secrets\.baseline$)' > /tmp/secrets-scan.json
+          uv run detect-secrets scan --exclude-files '(^uv\.lock$|(^|/)pnpm-lock\.yaml$|^docs/spec-index\.json$|^docs/code-index\.json$|^\.secrets\.baseline$)' > /tmp/secrets-scan.json
           python3 -c "
           import json, sys
           base = { (f, i['hashed_secret']) for f, items in json.load(open('.secrets.baseline'))['results'].items() for i in items }
