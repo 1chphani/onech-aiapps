@@ -1,15 +1,566 @@
-"""Thin CLI entrypoint for `onech aiapps` (lazy imports to stay < 100 ms on --help)."""
+"""Thin Typer CLI shell for `onech aiapps` (lazy imports to keep --help < 100 ms)."""
 
 from __future__ import annotations
 
+import json
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+from onech.aiapps.errors import ConfigError, ExitCode, OnechError
+
+__all__ = [
+    "build_app",
+    "entry_point",
+    "run_with_error_handling",
+]
+
+_FAST_HELP_TEXT = """Usage: onech aiapps [COMMAND]
+
+1CloudHub AI apps SDK CLI.
+
+Commands:
+  discover   Discover Stage 0 environment facts into environment.yaml
+  compose    Compose Stage 1 artifacts (onech.yaml, deps.json, bom.json, gaps.yaml, composition.md)
+  deps       Inspect, graph, trace, or waive requirement dependency leaves
+  validate   Validate onech.yaml, AGENTS.md budget, and deps.json orphans
+  schema     Print a canonical contracts/v1 JSON Schema
+  describe   Emit machine-readable CLI command & capability metadata
+"""
+
+
+@dataclass
+class _CliState:
+    output: str | None = None
+    json_flag: bool = False
+    non_interactive: bool = False
+
+
+def _parse_clock(raw: str | None) -> Callable[[], datetime] | None:
+    if raw is None:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ConfigError(
+            f"Invalid --clock ISO-8601 timestamp {raw!r}.",
+            code="ONECH_CLOCK_INVALID",
+            remediation="Pass an ISO-8601 UTC timestamp such as 2026-11-29T00:00:00Z.",
+        ) from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    fixed = parsed.astimezone(UTC)
+    return lambda: fixed
+
+
+def _default_contracts_dir() -> Path:
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "contracts" / "v1"
+        if candidate.is_dir():
+            return candidate
+    return Path.cwd() / "contracts" / "v1"
+
+
+def _effective_output_mode(
+    state: _CliState,
+    output: str | None,
+    json_flag: bool,
+) -> str:
+    from onech.aiapps_cli.output import resolve_output_mode
+
+    chosen_output = output if output is not None else state.output
+    chosen_json = json_flag or state.json_flag
+    return resolve_output_mode(chosen_output, chosen_json)
+
+
+def run_with_error_handling(
+    *,
+    command: str,
+    output_mode: str,
+    fn: Callable[[], tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]],
+) -> int:
+    """Execute a CLI action and emit canonical output / exit code for all 15 `ExitCode` values."""
+    from onech.aiapps_cli.output import emit_error, emit_result
+
+    try:
+        exit_code, data, err, human_text = fn()
+        if err is not None:
+            emit_error(command=command, error=err, output_mode=output_mode, data=data)
+            return int(exit_code)
+        emit_result(
+            command=command,
+            exit_code=exit_code,
+            data=data,
+            output_mode=output_mode,
+            human_text=human_text,
+        )
+        return int(exit_code)
+    except OnechError as exc:
+        emit_error(command=command, error=exc, output_mode=output_mode)
+        return int(exc.exit_code)
+    except KeyboardInterrupt:
+        interrupted = OnechError(
+            "Operation interrupted by user (SIGINT).",
+            code="ONECH_INTERRUPTED",
+            exit_code=ExitCode.INTERRUPTED,
+            remediation="Re-run the command when ready.",
+        )
+        emit_error(command=command, error=interrupted, output_mode=output_mode)
+        return int(ExitCode.INTERRUPTED)
+    except Exception as exc:
+        internal = OnechError(
+            f"Unexpected internal error: {exc}",
+            code="ONECH_INTERNAL_ERROR",
+            exit_code=ExitCode.INTERNAL_ERROR,
+            remediation="Inspect stderr diagnostics and report this issue.",
+        )
+        emit_error(command=command, error=internal, output_mode=output_mode)
+        return int(ExitCode.INTERNAL_ERROR)
+
+
+def build_app() -> Any:
+    """Build and return the Typer application tree (`onech aiapps ...`)."""
+    import typer
+
+    app = typer.Typer(
+        name="onech",
+        help="1CloudHub AI apps SDK CLI.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
+    aiapps_app = typer.Typer(
+        name="aiapps",
+        help="Stage 0-4 SDK workflow commands.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
+    deps_app = typer.Typer(
+        name="deps",
+        help="Inspect, graph, trace, or waive requirement dependency leaves.",
+        no_args_is_help=True,
+        add_completion=False,
+    )
+
+    state = _CliState()
+
+    opt_output_cb = typer.Option(
+        None, "--output", help="Output format: human or json (defaults to json on non-TTY)."
+    )
+    opt_output = typer.Option(None, "--output", help="Output format: human or json.")
+    opt_json = typer.Option(False, "--json", help="Alias for --output json.")
+    opt_non_interactive = typer.Option(False, "--non-interactive", help="Never prompt for input.")
+    opt_dry_run = typer.Option(False, "--dry-run", help="Compute without writing files.")
+    opt_clock = typer.Option(
+        None, "--clock", help="Fixed ISO-8601 UTC timestamp for deterministic output."
+    )
+    opt_from_file = typer.Option(
+        None, "--from-file", help="Path to scan JSON or questionnaire YAML."
+    )
+    opt_out_file = typer.Option(None, "--out", help="Destination path for environment.yaml.")
+    opt_inputs_dir = typer.Option(
+        ...,
+        "--inputs",
+        help="Directory containing requirements.yaml, environment.yaml, policy.yaml, customer.json.",
+    )
+    opt_out_dir = typer.Option(..., "--out", help="Output directory for Stage 1 artifacts.")
+    opt_deps_default = typer.Option(Path("deps.json"), "--deps", help="Path to deps.json.")
+    opt_deps_optional = typer.Option(None, "--deps", help="Optional path to deps.json.")
+    opt_fmt = typer.Option("json", "--format", help="Graph format: json or mermaid.")
+    opt_why = typer.Option(None, "--why", help="Trace provenance for a leaf ID.")
+    arg_leaf_id = typer.Argument(..., help="Leaf ID to waive.")
+    opt_by = typer.Option(..., "--by", help="Approver name/email.")
+    opt_reason = typer.Option(..., "--reason", help="Justification for waiver.")
+    opt_config = typer.Option(Path("onech.yaml"), "--config", help="Path to onech.yaml.")
+    opt_agents_md = typer.Option(None, "--agents-md", help="Optional path to AGENTS.md.")
+    opt_env = typer.Option(None, "--env", help="Optional environment overlay name.")
+    arg_schema_name = typer.Argument(..., help="Schema name (e.g. onech, deps, cli-envelope).")
+
+    @aiapps_app.callback()
+    def aiapps_callback(
+        output: str | None = opt_output_cb,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        state.output = output
+        state.json_flag = json_flag
+        state.non_interactive = non_interactive
+
+    @aiapps_app.command("discover")
+    def discover_cmd(
+        from_file: Path | None = opt_from_file,
+        out: Path | None = opt_out_file,
+        dry_run: bool = opt_dry_run,
+        clock: str | None = opt_clock,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.discover import discover_environment, write_environment
+
+            env_data = discover_environment(
+                from_file=from_file,
+                clock=_parse_clock(clock),
+            )
+            written: list[str] = []
+            if out is not None and not dry_run:
+                write_environment(env_data, out)
+                written.append(out.as_posix())
+            payload: dict[str, Any] = {
+                "dry_run": dry_run,
+                "environment": env_data,
+                "written_files": written,
+            }
+            return (ExitCode.OK, payload, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps discover",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("compose")
+    def compose_cmd(
+        inputs: Path = opt_inputs_dir,
+        out: Path = opt_out_dir,
+        dry_run: bool = opt_dry_run,
+        clock: str | None = opt_clock,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.compose import compose_from_dir
+
+            result = compose_from_dir(
+                inputs,
+                out,
+                dry_run=dry_run,
+                clock=_parse_clock(clock),
+            )
+            payload: dict[str, Any] = {
+                "dry_run": dry_run,
+                "compose_hash": result.content_hash,
+                "written_files": list(result.written_files),
+                "blocking_count": (
+                    int(result.gaps["blocking_count"]) if result.gaps is not None else 0
+                ),
+            }
+            if result.conflict_error is not None:
+                return (
+                    result.exit_code,
+                    payload,
+                    result.conflict_error,
+                    result.composition_md,
+                )
+            return (result.exit_code, payload, None, result.composition_md)
+
+        code = run_with_error_handling(
+            command="onech aiapps compose",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    def _load_deps_json(deps_path: Path) -> dict[str, Any]:
+        if not deps_path.is_file():
+            raise OnechError(
+                f"Dependency graph file not found: {deps_path}",
+                code="ONECH_DEPS_NOT_FOUND",
+                exit_code=ExitCode.NOT_FOUND,
+                remediation="Pass --deps <path> or run `onech aiapps compose` first.",
+            )
+        try:
+            loaded: Any = json.loads(deps_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ConfigError(
+                f"Malformed JSON in {deps_path}: {exc}",
+                code="ONECH_DEPS_PARSE_ERROR",
+            ) from exc
+        if not isinstance(loaded, dict):
+            raise ConfigError(f"Expected JSON object in {deps_path}.")
+        return cast(dict[str, Any], loaded)
+
+    @deps_app.command("status")
+    def deps_status_cmd(
+        deps: Path = opt_deps_default,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.deps import deps_status
+
+            graph = _load_deps_json(deps)
+            summary = deps_status(graph)
+            return (ExitCode.OK, summary, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps deps status",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @deps_app.command("next")
+    def deps_next_cmd(
+        deps: Path = opt_deps_default,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.deps import deps_next
+
+            graph = _load_deps_json(deps)
+            items = deps_next(graph)
+            return (
+                ExitCode.OK,
+                {"blocking_count": len(items), "next_leaves": items},
+                None,
+                None,
+            )
+
+        code = run_with_error_handling(
+            command="onech aiapps deps next",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @deps_app.command("graph")
+    def deps_graph_cmd(
+        deps: Path = opt_deps_default,
+        fmt: str = opt_fmt,
+        why: str | None = opt_why,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.deps import deps_to_mermaid, why_leaf
+
+            graph = _load_deps_json(deps)
+            if why is not None:
+                trace = why_leaf(graph, why)
+                return (ExitCode.OK, trace, None, None)
+            if fmt == "mermaid":
+                mermaid = deps_to_mermaid(graph)
+                return (ExitCode.OK, {"format": "mermaid", "mermaid": mermaid}, None, mermaid)
+            if fmt == "json":
+                return (ExitCode.OK, graph, None, None)
+            raise ConfigError(
+                f"Unsupported --format {fmt!r}.",
+                code="ONECH_GRAPH_FORMAT_INVALID",
+                valid_values=["json", "mermaid"],
+                remediation="Pass --format json or --format mermaid.",
+            )
+
+        code = run_with_error_handling(
+            command="onech aiapps deps graph",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @deps_app.command("waive")
+    def deps_waive_cmd(
+        leaf_id: str = arg_leaf_id,
+        by: str = opt_by,
+        reason: str = opt_reason,
+        deps: Path = opt_deps_default,
+        dry_run: bool = opt_dry_run,
+        clock: str | None = opt_clock,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.deps import waive_leaf
+
+            graph = _load_deps_json(deps)
+            clock_fn = _parse_clock(clock)
+            now = clock_fn() if clock_fn is not None else None
+            updated = waive_leaf(graph, leaf_id, by=by, reason=reason, now=now)
+            written: list[str] = []
+            if not dry_run:
+                deps.write_text(
+                    json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+                )
+                written.append(deps.as_posix())
+            return (
+                ExitCode.OK,
+                {
+                    "dry_run": dry_run,
+                    "leaf_id": leaf_id,
+                    "content_hash": updated["content_hash"],
+                    "written_files": written,
+                },
+                None,
+                None,
+            )
+
+        code = run_with_error_handling(
+            command="onech aiapps deps waive",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("validate")
+    def validate_cmd(
+        config: Path = opt_config,
+        deps: Path | None = opt_deps_optional,
+        agents_md: Path | None = opt_agents_md,
+        env: str | None = opt_env,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.validate import validate_solution
+
+            report = validate_solution(
+                config,
+                deps_path=deps,
+                agents_md_path=agents_md,
+                env=env,
+            )
+            return (ExitCode.OK, report.to_dict(), None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps validate",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("schema")
+    def schema_cmd(
+        name: str = arg_schema_name,
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            contracts_dir = _default_contracts_dir()
+            filename = name if name.endswith(".schema.json") else f"{name}.schema.json"
+            schema_path = contracts_dir / filename
+            if not schema_path.is_file():
+                available = sorted(
+                    p.name.removesuffix(".schema.json") for p in contracts_dir.glob("*.schema.json")
+                )
+                raise OnechError(
+                    f"Schema {name!r} not found in contracts/v1/.",
+                    code="ONECH_SCHEMA_NOT_FOUND",
+                    exit_code=ExitCode.NOT_FOUND,
+                    valid_values=available,
+                    remediation="Pass a valid schema name from contracts/v1/.",
+                )
+            schema_doc = cast(dict[str, Any], json.loads(schema_path.read_text(encoding="utf-8")))
+            return (ExitCode.OK, {"name": filename, "schema": schema_doc}, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps schema",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    @aiapps_app.command("describe")
+    def describe_cmd(
+        output: str | None = opt_output,
+        json_flag: bool = opt_json,
+        non_interactive: bool = opt_non_interactive,
+    ) -> None:
+        _ = non_interactive
+        mode = _effective_output_mode(state, output, json_flag)
+
+        def _run() -> tuple[ExitCode, dict[str, Any] | None, OnechError | None, str | None]:
+            from onech.aiapps.deps.catalog import CAPABILITY_CATALOG
+            from onech.aiapps_cli import __version__
+
+            contracts_dir = _default_contracts_dir()
+            schemas = sorted(
+                p.name.removesuffix(".schema.json") for p in contracts_dir.glob("*.schema.json")
+            )
+            data: dict[str, Any] = {
+                "cli_version": __version__,
+                "commands": [
+                    "onech aiapps discover",
+                    "onech aiapps compose",
+                    "onech aiapps deps status",
+                    "onech aiapps deps next",
+                    "onech aiapps deps graph",
+                    "onech aiapps deps waive",
+                    "onech aiapps validate",
+                    "onech aiapps schema",
+                    "onech aiapps describe",
+                ],
+                "capabilities": sorted(CAPABILITY_CATALOG.keys()),
+                "schemas": schemas,
+                "exit_codes": {code.name: int(code) for code in ExitCode},
+            }
+            return (ExitCode.OK, data, None, None)
+
+        code = run_with_error_handling(
+            command="onech aiapps describe",
+            output_mode=mode,
+            fn=_run,
+        )
+        raise typer.Exit(code=code)
+
+    aiapps_app.add_typer(deps_app, name="deps")
+    app.add_typer(aiapps_app, name="aiapps")
+    return app
+
+
+def _wants_json(args: list[str]) -> bool:
+    if "--json" in args:
+        return True
+    for idx, arg in enumerate(args):
+        if arg == "--output" and idx + 1 < len(args):
+            return args[idx + 1].strip().lower() == "json"
+        if arg.startswith("--output="):
+            return arg.split("=", 1)[1].strip().lower() == "json"
+    return not sys.stdout.isatty()
 
 
 def entry_point(argv: list[str] | None = None) -> None:
     """Invoke the `onech` CLI without eagerly importing heavy runtime dependencies."""
-    args = sys.argv[1:] if argv is None else argv
-    if not args or args[0] in {"-h", "--help"}:
-        sys.stdout.write("Usage: onech aiapps [COMMAND]\n\n1CloudHub AI apps SDK CLI.\n")
+    args = sys.argv[1:] if argv is None else list(argv)
+
+    # Fast-path --help / --version before importing typer/click (< 100 ms target).
+    if not args or args in (["-h"], ["--help"], ["aiapps", "-h"], ["aiapps", "--help"]):
+        sys.stdout.write(_FAST_HELP_TEXT)
         return
     if args[0] == "--version":
         from onech.aiapps_cli import __version__
@@ -19,15 +570,42 @@ def entry_point(argv: list[str] | None = None) -> None:
 
     import typer
 
-    app = typer.Typer(
-        name="onech",
-        help="1CloudHub AI apps SDK CLI.",
-        no_args_is_help=True,
-    )
-    aiapps_app = typer.Typer(
-        name="aiapps",
-        help="Stage 0-4 SDK workflow commands.",
-        no_args_is_help=True,
-    )
-    app.add_typer(aiapps_app, name="aiapps")
-    app(args=args)
+    app = build_app()
+    try:
+        app(args=args, standalone_mode=False)
+    except typer.Exit as exc:
+        if exc.exit_code != 0:
+            raise SystemExit(exc.exit_code) from None
+    except typer.Abort:
+        from onech.aiapps_cli.output import emit_error
+
+        err = OnechError(
+            "Operation aborted.",
+            code="ONECH_INTERRUPTED",
+            exit_code=ExitCode.INTERRUPTED,
+            remediation="Re-run the command when ready.",
+        )
+        mode = "json" if _wants_json(args) else "human"
+        emit_error(command="onech aiapps", error=err, output_mode=mode)
+        raise SystemExit(int(ExitCode.INTERRUPTED)) from None
+    except SystemExit as exc:
+        if exc.code == 2:
+            raise SystemExit(int(ExitCode.USAGE)) from None
+        raise
+    except Exception as exc:
+        exit_code_attr = getattr(exc, "exit_code", None)
+        format_msg = getattr(exc, "format_message", None)
+        if exit_code_attr == 2 and callable(format_msg):
+            from onech.aiapps_cli.output import emit_error
+
+            err = ConfigError(
+                str(format_msg()),
+                code="ONECH_CLI_USAGE",
+                remediation="Run `onech aiapps --help` to inspect valid commands and flags.",
+            )
+            mode = "json" if _wants_json(args) else "human"
+            emit_error(command="onech aiapps", error=err, output_mode=mode)
+            raise SystemExit(int(ExitCode.USAGE)) from None
+        if isinstance(exit_code_attr, int) and exit_code_attr != 0:
+            raise SystemExit(exit_code_attr) from None
+        raise

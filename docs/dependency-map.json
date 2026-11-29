@@ -114,27 +114,27 @@
       "name": "onech aiapps CLI shell (Typer/Rich, --output json, 12 exit codes, deterministic output, exit-12 Lambda guard)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F3-CONFIG", "type": "hard"}],
       "gates": ["L3 CLI golden JSON & exit-code matrix"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-b-f4-f5-f6 (onech-aiapps-cli, 15-code exit matrix, <100ms --help)"
     },
     {
       "id": "F5-DISCOVER",
       "name": "Stage 0: onech aiapps discover -> environment.yaml + state.json",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [{"id": "F4-CLI-CORE", "type": "hard"}],
       "gates": ["L3 CLI discover tests"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-b-f4-f5-f6 (discover/scanner.py + L3 CLI tests)"
     },
     {
       "id": "F6-COMPOSE",
       "name": "Stage 1: onech aiapps compose (deps.json DAG, bom.json, Bedrock-only, 14-case L1 edge-case matrix, Hypothesis)",
       "phase": "phase1",
       "track": "B",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         {"id": "F3-CONFIG", "type": "hard"},
         {"id": "F2-REGIONS", "type": "hard"},
@@ -142,7 +142,7 @@
         {"id": "F5-DISCOVER", "type": "soft"}
       ],
       "gates": ["L1 14-case compose matrix", "Hypothesis idempotency", "weekly mutmut"],
-      "evidence_ref": null
+      "evidence_ref": "feat/track-b-f4-f5-f6 (deps/, compose/engine.py, validate/, 14-case matrix + Hypothesis + L3 determinism)"
     },
     {
       "id": "M1-DB",
