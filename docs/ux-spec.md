@@ -46,6 +46,17 @@ Every screen follows a **3-tier disclosure model** paired with **System-1 fast i
   - **Surface 3 (Branded Chat Widget):** Predicts user action intent as they type to surface interactive **Action Cards** above the composer, falling back to System-2 Bedrock Claude RAG only for open-ended questions.
 - **Tier 3 (Technical Escape Hatch):** Raw YAML, `onech.state/1` JSON, ARNs, and rule traces live inside collapsed `Details ▾` rows or slide-out **1CloudHub Staff** drawers — never on the customer's primary canvas.
 
+#### `onech Blueprint` (Surface 1) Presales Discovery Domains
+Final wording is refined during implementation, but discovery intake MUST capture these 8 business-language domains (translated behind the scenes by **Hexel AI — Jev `typesafe.ai` + Amazon Bedrock Claude** for 1CloudHub staff):
+1. **Current Workflow:** Plain-English description of how the team works today and where bottlenecks sit.
+2. **Upstream & Downstream Systems:** Where inputs arrive from and where approved outputs go (never framed as technical "connectors").
+3. **Sample Records Upload:** Optional upload of representative redacted files (PDFs, Excel, tickets) to seed schema & edge-case discovery.
+4. **Ground-Truth Q&A / Expected Outputs:** Customer-supplied example questions & expected answers (or expected extracted fields) to seed the initial golden eval suite.
+5. **Performance Expectations (Business Language):** e.g., *"Ready while staff is on the phone"*, *"Processed within 1 minute"*, or *"Ready before 8 AM cut-off"* (not p95 ms).
+6. **Overall Monthly Budget Envelope:** Business-level monthly spend comfort band (not a raw Bedrock token cap).
+7. **Working Languages (Extensible):** Default ASEAN set plus an inline **`+ Add language`** input for any unlisted language (e.g., Tagalog, Khmer, Tamil, Japanese).
+8. **Accuracy, Business Impact & HITL Expectations:** Consequence of an error (rework vs. financial/regulatory impact) and who approves exceptions / quorum rules.
+
 ### 6. Validation & Error Handling
 - **Inline Schema Validation:** Every form input binds to a `zod` schema generated from `contracts/*.schema.json`. Errors render inline directly beneath the field with `aria-invalid="true"`, naming the exact failed rule and delta (e.g., `Rule failed: total_equals_sum_of_lines (diff 40.00)`).
 - **Deterministic `compose` Blocking Errors (Exit 10 / 11):** Render as persistent inline Workman's Desk notices (`role="alert"`) with a one-click **Auto-Fix** action when deterministic remediation exists (e.g., switching a cross-region `us.*` model to `ap-southeast-1` under `strict_sg`).
