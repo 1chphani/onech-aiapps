@@ -47,7 +47,7 @@ connectors = [
 cdk = [
   "aws-cdk-lib==2.278.0",
   "constructs==10.8.1",
-  "cdk-nag==3.1.0",
+  "cdk-nag==2.38.2",
   "cdklabs.genai-idp==0.3.1",
 ]
 # Ships as separate distribution `onech-aiapps-cli` (never bundled in Lambda runtime assets)

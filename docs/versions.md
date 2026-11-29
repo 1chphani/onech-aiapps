@@ -45,7 +45,7 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | --- | --- |
 | aws-cdk-lib | 2.278.0 |
 | constructs | 10.8.1 |
-| cdk-nag | 3.1.0 |
+| cdk-nag | 2.38.2 |
 | cdklabs.genai-idp (IDP Accelerator constructs) | 0.3.1 |
 | typer | 0.29.2 |
 | rich | 15.0.0 |
@@ -95,7 +95,7 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 | aws-cdk-lib | 2.278.0 |
 | aws-cdk (CLI) | 2.1149.0 |
 | constructs | 10.8.1 |
-| cdk-nag | 3.1.0 |
+| cdk-nag | 2.38.2 |
 | @cdklabs/genai-idp | 0.3.1 |
 | jsii | 6.0.25 |
 | jsii-rosetta | 6.0.25 |
