@@ -1,0 +1,14 @@
+# AGENTS.md — Engineering Contract (`{{ customer }}` — `reconcile`)
+
+> Keep this file `<= 8192` bytes. All AI coding agents and human contributors must follow these invariants.
+
+## 1. Architecture & Runtime Invariants
+- **Configuration Source of Truth:** Edit `onech.yaml` and synthesize infrastructure through `onech-aiapps-cdk`. Never provision unrequested IAM permissions or connectors.
+- **Deterministic N-Way Reconciliation:** Perform exact-code reconciliation first with configured `numeric_tolerance: {{ numeric_tolerance }}`; escalate discrepancies to HITL (`review: exceptions_only`) or Bedrock-only semantic comparison.
+- **Tenancy Isolation (`{{ tenancy_mode }}`):** Enforce `tenant_id` scoping across PostgreSQL (`db.tenant_scope()`, `FORCE ROW LEVEL SECURITY`) and S3 prefixes.
+- **AWS Bedrock Only (`{{ region }}`):** Use only AWS Bedrock models permitted by `data_residency: region_only`. Reject `global.*` endpoints at config, synth, and runtime.
+- **ARM64 Everywhere:** Target `ARM_64` Lambda (`python3.14`) and Graviton RDS PostgreSQL `18.3-R2`. Never use Docker bundling during `cdk synth`.
+
+## 2. Verification Gate
+- Before opening or updating a pull request, run `onech aiapps gate --mode pr` (must pass offline with zero AWS credentials and zero Bedrock calls).
+- Verify `wc -c AGENTS.md` remains `<= 8192`.

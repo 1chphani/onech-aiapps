@@ -1,0 +1,31 @@
+{
+  "name": "@onech/aiapps-cdk",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "jsii-safe TypeScript AWS CDK construct library for 1CloudHub AI Apps (onech-aiapps-cdk) with pooled ControlPlane default, residency guards, agent authority checks, and strict HardenedOverlay.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

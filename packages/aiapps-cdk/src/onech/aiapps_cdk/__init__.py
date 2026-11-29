@@ -15,6 +15,7 @@ from onech.aiapps_cdk.constructs import (
     Workflow,
     resource_name,
 )
+from onech.aiapps_cdk.hardened import ByoaDataPlaneLink, HardenedOverlay
 from onech.aiapps_cdk.solution import DEFAULT_PHASE1_CAPABILITIES, Solution
 
 __all__ = [
@@ -24,10 +25,12 @@ __all__ = [
     "AgentConstruct",
     "Api",
     "Auth",
+    "ByoaDataPlaneLink",
     "ChatEdge",
     "ControlPlane",
     "Database",
     "ErpConnector",
+    "HardenedOverlay",
     "IngestBucket",
     "Knowledge",
     "Solution",
