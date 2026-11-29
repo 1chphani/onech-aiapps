@@ -20,14 +20,13 @@ The 1CloudHub AI apps SDK: a Python runtime (`onech.aiapps`), CDK constructs wit
 
 ## Phases at a glance
 
-1. **Lean core** (agent-parallel Tracks A/B/C, ~4–5 weeks): Track A Python runtime, Track B core CLI (`discover`, `compose`, `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate --mode pr|deploy`) + `doc-ai-erp` recipe over the AWS GenAI IDP Accelerator, and Track C static zero-TPRM `onech Blueprint` (`UI-S1-STATIC`) with Phase 1 TS/a11y gates. Source-available to customers under the 3-bucket SOW IP schedule; done when one existing Doc-AI repo is ported and the review passes after 3 deals.
+1. **Lean core** (agent-parallel Tracks A/B/C, ~4–5 weeks): **Track A** thin Python runtime (`onech-aiapps` with capability extras `[db]`, `[docai]`, `[excel]`, `[sap]`, `[pii]`, bounded `StepEnvelope` DAG + exit-`10` custom-agent-harness refusal gate); **Track B** separate CLI (`onech-aiapps-cli`: `discover`, `compose`, `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate --mode pr|deploy`, `doctor`, `deploy`) + jsii-safe Python CDK constructs over the AWS GenAI IDP Accelerator + `doc-ai-erp` recipe; **Track C** static zero-TPRM `onech Blueprint` (`UI-S1-STATIC`) with Phase 1 TS/a11y gates. Source-available to customers under the 3-bucket SOW IP schedule; done when one existing Doc-AI repo is ported (≤ 50% hand-written app-layer code) and the review passes after 3 deals.
 2. **Widen**: agents (on FAST), chat (`onech Assist`) and data recipes (incl. Databricks Delta Sharing / SQL Warehouse), feedback, Pareto priors (`priors.yaml`) + cadenced production shadow replay + opt-in Bedrock cascades, hosted `onech Blueprint` workspace, and `multi_company` tenancy. Each item needs 3 customer groups. Public Apache-2.0 release of the customer build graph (including UI packages) follows once the 3 open-source gates pass.
-3. **Platform**: jsii/TypeScript (isolated TS 6.0), `onech Desk` UI packages, ontology, pooled tenancy ControlPlane, and the hardened regulated overlay.
+3. **Platform**: jsii/TypeScript (isolated TS 6.0), `onech Desk` UI packages, ontology, BYOA cross-account data plane, and the hardened regulated overlay.
 
 ## Defaults worth knowing
 
-- Region `ap-southeast-1`, `data_residency: region_only`; all foundation models and embeddings run exclusively through **AWS Bedrock** (non-Bedrock IDs and unapproved `global.*` inference are rejected).
+- Region `ap-southeast-1`, `data_residency: region_only`; all foundation models and embeddings run exclusively through **AWS Bedrock** (non-Bedrock IDs and unapproved `global.*` inference are rejected; standard profile's global chat model is an explicit, customer-signed exception in `composition.md`).
 - Auth is Cognito native unless the requirements name Entra ID or another IdP.
-- Nothing is deployed without a requirement: `compose` builds the dependency tree (`deps.json`) from inputs and outputs, and the orphan check fails any resource with no requirement.
+- Nothing is deployed without a requirement: `compose` builds the dependency tree (`deps.json`) from inputs and outputs, and the orphan check fails any undeclared resource with no requirement (honoring explicit `escape_hatches:` in `onech.yaml`).
 - 100% ejectable customer build graph: zero post-handover dependency on any 1CloudHub CodeArtifact mirror or runtime endpoint.
-

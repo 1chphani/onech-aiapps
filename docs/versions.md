@@ -12,26 +12,32 @@ Versions were checked against PyPI, npm, GitHub releases and the AWS Lambda runt
 
 ## Python: runtime (`onech.aiapps`)
 
+**Core dependencies** (thin Lambda runtime; stays under 250 MB / 1 s cold-start limits):
+
 | Package | Version |
 | --- | --- |
 | boto3 | 1.44.9 |
 | aws-lambda-powertools | 3.41.0 |
 | pydantic | 2.14.4 |
 | pydantic-settings | 2.16.3 |
-| psycopg | 3.3.9 |
-| alembic | 1.20.1 |
-| httpx | 0.28.1 |
 | jsonschema | 4.26.0 |
-| xlsxwriter | 3.3.3 |
-| openpyxl | 3.1.5 |
-| pypdfium2 | 5.15.2 |
-| pyodata | 1.12.2 |
-| presidio-analyzer | 2.2.366 |
-| presidio-anonymizer | 2.2.366 |
-| sqlglot | 30.33.0 |
 | opentelemetry-sdk | 1.45.2 |
 
-Phase 1 modular extras (`pyproject.toml`): `[docai]` (`pypdfium2`, `xlsxwriter`, `openpyxl`), `[sap]` (`pyodata`, `httpx`), `[pii-nlp]` (`presidio-analyzer`, `presidio-anonymizer`). Phase 2 extras: `[agents]` (`strands-agents 1.65.0`, `strands-agents-tools 0.9.0`, `bedrock-agentcore 1.27.0`, `ag-ui-protocol 1.0.0`, `sqlglot 30.33.0`), `[connectors]` (`dlt 1.32.0`, `delta-sharing 1.5.0`, `databricks-sql-connector 4.10.0`).
+**Phase 1 optional extras** (installed only when activated in `onech.yaml`; verified by orphan gate):
+
+| Extra | Package | Version |
+| --- | --- | --- |
+| `[db]` | psycopg (dynamic-linked / pure-Python, not `[binary]`) | 3.3.9 |
+| `[db]` | alembic | 1.20.1 |
+| `[docai]` | pypdfium2 | 5.15.2 |
+| `[excel]` | xlsxwriter | 3.3.3 |
+| `[excel]` | openpyxl | 3.1.5 |
+| `[sap]` | pyodata | 1.12.2 |
+| `[sap]` | httpx | 0.28.1 |
+| `[pii]` | presidio-analyzer | 2.2.366 |
+| `[pii]` | presidio-anonymizer | 2.2.366 |
+
+**Phase 2 optional extras**: `[agents]` (`strands-agents` 1.65.0, `strands-agents-tools` 0.9.0, `bedrock-agentcore` 1.27.0, `ag-ui-protocol` 1.0.0, `sqlglot` 30.33.0); `[connectors]` (`dlt` 1.32.0, `delta-sharing` 1.5.0, `databricks-sql-connector` 4.10.0).
 
 ## Python: CDK, CLI and tooling
 
@@ -146,14 +152,21 @@ Phase 1 modular extras (`pyproject.toml`): `[docai]` (`pypdfium2`, `xlsxwriter`,
 | GenAI IDP Accelerator | v0.6.15 |
 | FAST (Fullstack AgentCore Solution Template — Phase 2) | v0.4.2 |
 
+## Pending pins (verify & lock before Phase 2/3 CI)
+
+Phase 1 security/test tools (`pytest-copie`, `bandit`, `pip-audit`, `osv-scanner`, `trivy`, `cosign`, `mutmut`, `scikit-learn`, `pnpm`) are now locked above. Remaining deferred pins:
+
+- **Phase 2/3**: `semgrep` / `opengrep`, `prowler`.
+
 ## Models (Bedrock, by profile)
 
 | Use | Model id | Where |
 | --- | --- | --- |
-| Strict generation | Claude Sonnet 5 (`anthropic.claude-sonnet-5`) | in-region ap-southeast-1 (confirm via Gate 0 `ListInferenceProfiles`) |
+| Strict generation | `anthropic.claude-sonnet-5` | in-region ap-southeast-1 (confirm via Gate 0 `ListInferenceProfiles`) |
 | Strict judge (if `geo_allowed: [judge]`) | `apac.amazon.nova-pro-v1:0` | APAC geo |
 | Strict Guardrails (if `geo_allowed: [guardrails]`) | `apac.guardrail.v1:0` (Standard tier) | APAC geo; otherwise Classic tier in-region |
-| Budget / extraction | `apac.amazon.nova-lite-v1:0` / `apac.amazon.nova-pro-v1:0` (or `global.*` Claude Haiku 5.5 where policy allows) | APAC geo / global (not allowed under `region_only`) |
+| Budget / extraction (geo) | `apac.amazon.nova-pro-v1:0`, `apac.amazon.nova-lite-v1:0` | APAC geo (`inference: geo`; not allowed under strict `region_only` without `geo_allowed`) |
+| Standard / fast chat (global) | Claude Haiku 5.5 | global only; rejected under `data_residency: region_only` |
 | Optional open-weight | `moonshotai.kimi-k2.5` | in-region; Chinese-origin rule in the spec applies |
 
 `global.*` inference is rejected under `data_residency: region_only` and is off by default for BFSI.
