@@ -50,6 +50,13 @@ class AppStack(cdk.Stack):
             self_sign_up_enabled=False,
             sign_in_aliases=cognito.SignInAliases(email=True),
             mfa=cognito.Mfa.REQUIRED if is_prod else cognito.Mfa.OPTIONAL,
+            password_policy=cognito.PasswordPolicy(
+                min_length=12,
+                require_lowercase=True,
+                require_uppercase=True,
+                require_digits=True,
+                require_symbols=True,
+            ),
             removal_policy=removal,
         )
         user_pool_client = user_pool.add_client(

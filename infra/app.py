@@ -46,6 +46,7 @@ if deploy_env != "prod":
         [
             {"id": "AwsSolutions-RDS3", "reason": "Single-AZ Graviton RDS in dev for cost control."},
             {"id": "AwsSolutions-RDS10", "reason": "Deletion protection disabled in ephemeral dev."},
+            {"id": "AwsSolutions-RDS11", "reason": "Default PostgreSQL port 5432 inside isolated private VPC in dev."},
             {"id": "AwsSolutions-SMG4", "reason": "Secret rotation disabled in dev; enabled in prod."},
             {"id": "AwsSolutions-VPC7", "reason": "VPC Flow Logs omitted in dev for cost control."},
         ],
@@ -53,9 +54,12 @@ if deploy_env != "prod":
     cdk_nag.NagSuppressions.add_stack_suppressions(
         app_stack,
         [
+            {"id": "AwsSolutions-APIG1", "reason": "HTTP API access logging omitted in ephemeral dev for cost control."},
             {"id": "AwsSolutions-CFR1", "reason": "Geo restriction not required in dev."},
             {"id": "AwsSolutions-CFR2", "reason": "WAFv2 omitted in dev to avoid fixed monthly cost."},
             {"id": "AwsSolutions-CFR3", "reason": "CloudFront access logging omitted in dev."},
+            {"id": "AwsSolutions-CFR4", "reason": "Default CloudFront certificate used in ephemeral dev without custom domain."},
+            {"id": "AwsSolutions-COG8", "reason": "Cognito Essentials tier used in dev; Plus tier enabled in prod."},
             {"id": "AwsSolutions-S1", "reason": "S3 access logs bucket omitted in dev."},
             {
                 "id": "AwsSolutions-IAM4",

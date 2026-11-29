@@ -71,7 +71,7 @@ class DataStack(cdk.Stack):
             self,
             "PostgresDb",
             engine=rds.DatabaseInstanceEngine.postgres(
-                version=rds.PostgresEngineVersion.of("18.3-R2", "18"),
+                version=rds.PostgresEngineVersion.of("18.3", "18"),
             ),
             instance_type=instance_type,
             vpc=self.vpc,
