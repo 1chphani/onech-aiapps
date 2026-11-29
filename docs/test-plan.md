@@ -73,6 +73,27 @@ The PR pipeline must finish in under 15 minutes.
 - **Test the things that local tools can't.** AgentCore Memory and Gateway have no local equivalent, so they are tested in the sandbox account.
 - **Tests are protected from agents.** `tests/`, golden files, schemas, snapshots and CI config are covered by CODEOWNERS and a PreToolUse hook that blocks edits. A PR fails if the assertion count or coverage drops. Golden files change only through `--update-golden` plus human approval. Mutation testing checks that agent-written mocks actually test something: one study found they matched intended behaviour only 45–50% of the time.
 
+### Compose edge-case matrix (L1)
+
+Tested on every PR in L1 (unit + Hypothesis property tests) alongside weekly `mutmut` mutation runs:
+
+| Category | Edge case | Expected behaviour |
+| --- | --- | --- |
+| Policy conflict | `hardened: true` on `standard` or `budget` profile, or with `network.egress: nat` | Exit `10`; no `onech.yaml` written; conflict recorded in `composition.md` |
+| Policy conflict | BFSI or public-sector tenant requesting a Chinese-origin model (even in `models_signed_opt_in`) or `global.*` inference | Exit `10`; no `onech.yaml` written |
+| Policy conflict | Non-Bedrock model ID (e.g., `gpt-4o`, `gemini-*`) | Exit `10` or `64`; rejected by Bedrock-only validation |
+| Policy conflict | `aiapps.region` lacking an activated service or Bedrock model in `regions/<region>.json`, or `data_residency: sg_only` with non-Singapore region | Exit `10`; no `onech.yaml` written |
+| Policy conflict | `repo.visibility: public`, POC tier targeting `prod`, or `third_party_packages: deny` without vendored/generated mode | Exit `10`; no `onech.yaml` written |
+| Gaps & waivers | Missing network facts (`vpc_id`, `private_subnets`, `egress`) or missing `repo:` block when customer denies scan | Never falls back to `assumed_strict`; exit `11` with blocking leaf in `gaps.yaml` |
+| Gaps & waivers | `deps waive` attempted on a residency, security or hardened leaf | Waiver rejected |
+| Gaps & waivers | `strict` with `geo_allowed: []` and ASEAN languages (`th`, `id`, `ms`, `tl`) | Falls back to Classic-tier Guardrails (EN/FR/ES), documents ASEAN guardrail gap and same-family judge risk in `composition.md` |
+| Multi-app & DAG | Mixed sensitivity in one repo (`website-chatbot` + PII/finance `doc-ai-erp`) | `sensitive: in_region` enforced for the finance/PII app without leaking global inference |
+| Multi-app & DAG | Dropping a requirement (e.g., removing `sap_s4` or `voice`) | Prunes entire subtree from `deps.json`, extras, secrets and egress (orphan check passes); flags stateful store deletion for human approval |
+| Multi-app & DAG | Editing one requirement after `deps.json` reached 100% verified | Re-opens only the affected subtree (`exit 11`) without clearing unrelated verified leaves |
+| Multi-app & DAG | Shuffling `use_cases`, `languages` or `sources.yaml` order; running `compose` twice (Hypothesis) | Identical `onech.yaml` and `deps.json` content hashes; idempotent |
+| ASEAN & hygiene | Latin-script ASEAN language (`ms`, `id`, `tl`, `vi`) with `docai.engine: textract` | Routes/overrides to Bedrock `vision_llm` |
+| ASEAN & hygiene | Inline secret value (instead of `secret://` or ARN), unknown/typo YAML key, or dirty git config tree | Rejected before writing outputs (`exit 64` for schema/typo with suggestion; `exit 12` for dirty tree) |
+
 ### Performance and cost
 
 These targets are proposals. Each becomes a gate only after a baseline run in ap-southeast-1 on both the standard and strict profiles. No latency figures are published for global versus in-region inference, so the report shows the difference measured between profiles.
