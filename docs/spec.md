@@ -8,7 +8,7 @@ The SDK turns the 17 features rebuilt across 1CloudHub's AI deals into five publ
 
 **Name:** `onech-aiapps` is the first SDK under the `onech` umbrella. Future SDKs (for example data, SAP, migration) follow the same pattern: Python namespace `onech.<sdk>`, CDK package `onech-<sdk>-cdk`, UI scope `@onech/<sdk>-*`, CLI `onech <sdk> …`, and their own section in the shared `onech.yaml`.
 
-**What it is:** a developer kit used by 1CloudHub delivery teams and their coding agents. By default (`aiapps.tenancy.mode: single`) it deploys single-tenant into each customer's own AWS account. Two modes are opt-in: `multi_company` (several companies or BUs of one customer in one account) and `pooled` (a 1CloudHub-hosted multi-customer SaaS in 1CloudHub's own accounts, with residency, KMS and evidence rules applied per tenant); see Tenancy under Configuration. The SDK targets the app layer: ERP-side work (ABAP, BTP) stays customer or SAP-team scope and is outside SDK savings.
+**What it is:** a developer kit used by 1CloudHub delivery teams and their coding agents. By default (`aiapps.tenancy.mode: pooled`; see [decisions/0001-pooled-control-plane-default.md](../decisions/0001-pooled-control-plane-default.md)) it runs a pooled 1CloudHub `ControlPlane` (tenant registry, audited onboarding, metering and server-side quotas) paired with a pooled Data Plane (`FORCE RLS` + per-tenant KMS) or an optional customer-account BYOA Data Plane (`byoa: true`). Two standalone modes are opt-in: `multi_company` (several companies or BUs of one customer in one customer account) and `single` (one dedicated customer AWS account without a shared `ControlPlane`); see Tenancy under Configuration. The SDK targets the app layer: ERP-side work (ABAP, BTP) stays customer or SAP-team scope and is outside SDK savings.
 
 **Lean rules**
 
@@ -24,7 +24,7 @@ The SDK turns the 17 features rebuilt across 1CloudHub's AI deals into five publ
 
 &#91;embedded content: SDK architecture · 5 packages, CLI, recipes, config, AWS services\]
 
-Recipes compose the five packages; one config file per customer drives both runtime and infrastructure; nothing runs outside managed AWS services in the customer's account (in 1CloudHub's own accounts for pooled tenancy).
+Recipes compose the five packages; one config file drives both runtime and infrastructure; nothing runs outside managed AWS services (in 1CloudHub's pooled Control Plane / Data Plane by default, or in the customer's own AWS account for `byoa: true`, `multi_company`, or `single` tenancy). See [deployment-architecture.md](deployment-architecture.md) for the full component-by-component topology.
 
 ## Packages and modules
 
@@ -54,7 +54,7 @@ Five published packages (Python runtime, TypeScript runtime, CDK, UI and chat wi
 
 `@onech/aiapps`: thin TypeScript runtime for Node Lambdas and TypeScript apps (most real builds are 71–100% TypeScript). It covers config, llm, db tenant scope, storage, hitl, jobs and feedback.record, implements the same contracts and passes the same contract suites as the Python runtime.
 
-CDK constructs: built in Python in Phase 1 with jsii-safe construct signatures (flat typed props, primitives/CDK interfaces only — no Pydantic models or `*args/**kwargs`) over the IDP Accelerator and FAST, and ported to TypeScript + jsii in Phase 3 (`@onech/aiapps-cdk` on npm, `onech-aiapps-cdk` on PyPI), cdk-nag clean. Solution, Network, Auth (Cognito native or federated, or Entra direct; covers both login features), Api, ChatEdge (/session, WAF, CloudFront widget), Database, Site (built in CI, served from S3 through CloudFront OAC), IngestBucket, Workflow (finite Step Functions DAG over `StepEnvelope`, plus Fargate or AWS Batch for long runs), ErpConnector, Agent, Knowledge, Guardrail, DataPipeline, OntologyStore, Feedback, Observability, and ControlPlane (pooled only).
+CDK constructs: built in Python in Phase 1 with jsii-safe construct signatures (flat typed props, primitives/CDK interfaces only — no Pydantic models or `*args/**kwargs`) over the IDP Accelerator and FAST, and ported to TypeScript + jsii in Phase 3 (`@onech/aiapps-cdk` on npm, `onech-aiapps-cdk` on PyPI), cdk-nag clean. Solution, Network, Auth (Cognito native or federated, or Entra direct; covers both login features), Api, ChatEdge (/session, WAF, CloudFront widget), Database, Site (built in CI, served from S3 through CloudFront OAC), IngestBucket, Workflow (finite Step Functions DAG over `StepEnvelope`, plus Fargate or AWS Batch for long runs), ErpConnector, Agent, Knowledge, Guardrail, DataPipeline, OntologyStore, Feedback, Observability, and ControlPlane (pooled default).
 
 Solution is the one construct a customer stack instantiates: `Solution.from_config_file(self, "acme", path="onech.yaml")` (or `Solution(self, "acme", config=...)` for multi-stack apps and tests, avoiding hidden filesystem I/O in `__init__`). It validates `onech.yaml` against the generated JSON Schema in `contracts/`, applies the profile, tenancy mode and `environments:` overlay, and wires only the constructs whose capabilities are activated in `deps.json`. Every construct exposes readonly child properties (`solution.api`, `solution.database`, etc.), `grant_*` methods for customer escape-hatch code, and standard `cdk.Tags.of(solution)` (`onech:customer`, `onech:env`, `onech:sdk-version`). Network routes egress as `network.egress` says: `customer_inspection_vpc | network_firewall | nat`. Resource names are deterministic (customer, app, environment, purpose); data stores never get random names, so a redeploy can't orphan data.
 
@@ -76,12 +76,11 @@ aiapps:
   hardened: false              # overlay on strict only
   region: ap-southeast-1       # default; validated against regions/<region>.json
   tenancy:
-    mode: single               # single (default) | multi_company | pooled
-    # multi_company and pooled only:
-    # tenants: registry        # runtime tenant registry in the DB; onboarding audited
-    # group_map: entra         # Entra group -> tenant; Graph lookup on group overage
-    # roles: [platform_admin, tenant_admin, operator]
-    # byoa: false              # pooled only: a tenant's data plane in its own account
+    mode: pooled               # pooled (default) | multi_company | single
+    tenants: registry          # runtime tenant registry in the DB; onboarding audited
+    group_map: entra           # Entra group -> tenant; Graph lookup on group overage
+    roles: [platform_admin, tenant_admin, operator]
+    byoa: false                # pooled only: true puts a tenant's data plane in its own account
   llm:
     inference: global          # global (standard, budget) | geo (apac. / us. profiles) | in_region (strict)
     sensitive: in_region       # finance or PII profiles; changed only where policy.yaml allows
@@ -166,13 +165,13 @@ The SDK splits PII detection into two layers to avoid runtime cycles and Lambda 
 
 BFSI tenants in SG, MY, ID and PH: global and cross-region inference is off by default, and turning it on needs a documented assessment (see Regulators under Enterprise hardening).
 
-**Tenancy.** `aiapps.tenancy.mode` picks one of three modes. `single` is the default; the other two are opt-in.
+**Tenancy.** `aiapps.tenancy.mode` picks one of three modes. `pooled` (with the shared 1CloudHub `ControlPlane`) is the default; `multi_company` and standalone `single` are opt-in.
 
 | Mode | For | Adds |
 | --- | --- | --- |
-| `single` (default) | One customer, one account | Nothing beyond the stack above |
-| `multi_company` | Several companies or BUs of one customer in one account | `tenant_id` with FORCE RLS on every SDK table (records, audit, prompts, jobs, feedback, KB metadata); an S3 prefix per tenant plus a KMS encryption context; the tenant in KB ACL filters; the Entra group → tenant map, with a Graph lookup on group overage; three role levels (platform admin, tenant admin, operator); a runtime tenant registry with audited onboarding |
-| `pooled` | A 1CloudHub-hosted multi-customer SaaS, in 1CloudHub's own accounts | Everything in `multi_company`, plus a control plane / data plane split; metering and per-tenant quotas; the tenant-scope primitive (below); a bring-your-own-account (BYOA) option for a tenant's data plane. Residency, KMS and evidence rules apply per tenant |
+| `pooled` (default) | 1CloudHub-hosted multi-customer SaaS (or customer BYOA Data Plane) behind a shared `ControlPlane` | Control plane / data plane split (`ControlPlane` construct); `tenant_id` with FORCE RLS on every SDK table (records, audit, prompts, jobs, feedback, KB metadata); S3 prefix per tenant + KMS encryption context; tenant in KB ACL filters; Entra group → tenant map with Graph lookup on group overage; three role levels (`platform_admin`, `tenant_admin`, `operator`); audited runtime tenant registry; metering and per-tenant quotas; `db.tenant_scope`; optional `byoa: true` data plane in the customer's own account. Residency, KMS and evidence rules apply per tenant |
+| `multi_company` | Several companies or BUs of one customer in one customer account (opt-in) | Same tenant isolation (`FORCE RLS`, S3 prefix + KMS context, KB ACL filter, Entra group map, three roles, runtime tenant registry) scoped to one customer account without the shared 1CloudHub `ControlPlane` |
+| `single` | One dedicated customer AWS account, standalone (opt-in) | No shared `ControlPlane` or multi-tenant RLS overhead beyond the stack above |
 
 The tenant-scope primitive (`db.tenant_scope`) sets the tenant with `SET LOCAL` inside the transaction and denies any query when the tenant is NULL. The app role owns nothing, migrations run under a separate migrator role, and no query runs at pool level. RDS Proxy pins connections that use session state, so measure pinning before enabling the proxy.
 
@@ -1695,9 +1694,9 @@ The spec describes the full SDK. It is built in three phases, so the parts with 
 
 | Phase | Scope | Gate to start | Done when |
 | --- | --- | --- | --- |
-| 1 Lean core (agent-parallel Tracks A/B/C, ~4–5 weeks) | Thin Python runtime (`onech-aiapps`, with optional extras `[db]`, `[docai]`, `[excel]`, `[sap]`, `[pii]`) and separate CLI package (`onech-aiapps-cli`): `db` (RDS PG 18.3-R2 + Alembic), `api`, `auth` (Cognito by default), `storage` (anti-recursion guards), audit, records list and export, `llm` with budgets/per-run caps and token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs` (bounded `StepEnvelope` DAG + circuit breakers), `sap`, `evals` gate. Split SEA PII pack, template Excel, residency/region gate, and scope refusal gate (exit `10` for cyclic/ill-defined workflows). CLI: `discover`, `compose` (`deps.json`, `onech.state/1`), `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate --mode pr\|deploy`, `doctor`, `deploy`. Static schema-driven `onech Blueprint` UI (zero backend). jsii-safe Python CDK constructs over the IDP Accelerator. The `doc-ai-erp` recipe. Standard, budget and strict profiles; secrets, licence and IaC gates; AGENTS.md | Gate 0 | One existing Doc-AI repo ported (≤ 50% hand-written); the Phase 1 review passes after 3 deals |
-| 2 Widen | `agents` (on FAST); `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop with Pareto priors (`priors.yaml`), cadenced production-data re-evaluation and opt-in Bedrock routing/cascades; hosted shared authoring workspace (customer + 1CloudHub); runtime config; `kpi`; multi\_company tenancy; `data` with dlt and Databricks (`delta_sharing` / SQL Warehouse) connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria below |
-| 3 Platform | jsii TypeScript constructs and the TypeScript runtime; UI and chat-widget packages (the five-package split); `ontology`; pooled tenancy, ControlPlane and BYOA; the hardened overlay and evidence pack; the SDK feedback loop; MCP mode and the agent eval harness; `reconcile`, `kyc` and `sap-agent` recipes | Per item: 3 customer groups, a TypeScript customer project, or a signed regulated customer (for hardened) | Each item passes its acceptance criteria below |
+| 1 Lean core (agent-parallel Tracks A/B/C, ~4–5 weeks) | Thin Python runtime (`onech-aiapps`, with optional extras `[db]`, `[docai]`, `[excel]`, `[sap]`, `[pii]`) and separate CLI package (`onech-aiapps-cli`): `db` (RDS PG 18.3-R2 + Alembic + `FORCE RLS` + `tenant_scope`), `tenancy`, `api`, `auth` (Cognito by default), `storage` (anti-recursion guards), audit, records list and export, `llm` with budgets/per-run caps and token tracking, `docai` (textract \| vision\_llm), `hitl`, `jobs` (bounded `StepEnvelope` DAG + circuit breakers), `sap`, `evals` gate. Split SEA PII pack, template Excel, residency/region gate, and scope refusal gate (exit `10` for cyclic/ill-defined workflows). CLI: `discover`, `compose` (`deps.json`, `onech.state/1`), `pricing sync`, `preflight`, `validate`, `generate`, `eject`, `gate --mode pr\|deploy`, `doctor`, `deploy`. Static schema-driven `onech Blueprint` UI (zero backend). jsii-safe Python CDK constructs (`Solution` + default pooled `ControlPlane`) over the IDP Accelerator. The `doc-ai-erp` recipe. Standard, budget and strict profiles; `pooled` tenancy default (+ `single` opt-in); secrets, licence, tenant-isolation and IaC gates; AGENTS.md | Gate 0 | One existing Doc-AI repo ported (≤ 50% hand-written); the Phase 1 review passes after 3 deals |
+| 2 Widen | `agents` (on FAST); `data-chat`, `website-chatbot` (after the Amazon Quick evaluation) and `rag-helpdesk` recipes; `feedback`; the development loop with Pareto priors (`priors.yaml`), cadenced production-data re-evaluation and opt-in Bedrock routing/cascades; hosted shared authoring workspace (customer + 1CloudHub); runtime config; `kpi`; `multi_company` tenancy (customer account); `data` with dlt and Databricks (`delta_sharing` / SQL Warehouse) connectors; the `[voice]` extra; a fixed-price AWS Marketplace listing | Phase 1 review passed; each recipe or module needed by 3 customer groups | Each item passes its acceptance criteria below |
+| 3 Platform | jsii TypeScript constructs and the TypeScript runtime; UI and chat-widget packages (the five-package split); `ontology`; `byoa: true` customer-account Data Plane linking; the hardened overlay and evidence pack; the SDK feedback loop; MCP mode and the agent eval harness; `reconcile`, `kyc` and `sap-agent` recipes | Per item: 3 customer groups, a TypeScript customer project, or a signed regulated customer (for hardened) | Each item passes its acceptance criteria below |
 
 **Phase 1 review** (after 3 deals, decision after 5):
 
@@ -1709,15 +1708,15 @@ The spec describes the full SDK. It is built in three phases, so the parts with 
 
 The seven-week sequence below is the full plan. Under phased delivery each item moves to the phase in the table above: the jsii base (W1) and the TypeScript runtime (W2) move to Phase 3; W5 and W6 move to Phase 2, except `ontology`, which moves to Phase 3. The acceptance criteria further down apply in the phase that builds each item.
 
-1. W1 Foundations: monorepo (`packages/aiapps` + `packages/aiapps-cli`), CI, internal package mirror; region & pricing snapshots and validator; `db`, `api`, `auth`; contracts/ (JSON Schema, OpenAPI, `step.schema.json`, `onech.state/1`); jsii CDK base (Phase 1 Python jsii-safe; Phase 3 TypeScript + jsii); `onech aiapps compose`, `discover`, `deps`, `validate` and `doctor`.
+1. W1 Foundations: monorepo (`packages/aiapps` + `packages/aiapps-cli`), CI, internal package mirror; region & pricing snapshots and validator; `db` (`FORCE RLS` + Alembic), `tenancy`, `api`, `auth`; contracts/ (JSON Schema, OpenAPI, `step.schema.json`, `onech.state/1`); jsii CDK base (Phase 1 Python jsii-safe; Phase 3 TypeScript + jsii); `onech aiapps compose`, `discover`, `deps`, `validate` and `doctor`.
 2. W2 Storage and UI shell: `storage` (anti-recursion prefix/tag guards), S3 events, audit; records list and export; `onech aiapps preflight` and `gate`; static `onech Blueprint` (`shadcn/ui` + Hexel); `onech Desk` UI pkg and `@onech/aiapps` TypeScript runtime (Phase 3); `kpi` (Phase 2).
 3. W3 LLM layer: `llm` (converse, extract, prompts, budgets, per-run caps, server-side quota); `docai` with Textract and vision\_llm, document sets and template Excel; runtime config with its publish gate (Phase 2); `evals` with per-deal gates; TypeScript `llm`, `hitl`, `jobs` and `feedback.record` (Phase 3).
-4. W4 Workflow and Doc-AI: `jobs` (`StepEnvelope`, `@jobs.step`, loop circuit breakers) and `hitl` with the review editor; `sap` (ecc\_btp\_proxy, s4\_odata and b1; prefill and post; read\_po and lookups); `onech aiapps generate`, `deploy`, and `eject`; `doc-ai-erp` recipe.
+4. W4 Workflow and Doc-AI: `jobs` (`StepEnvelope`, `@jobs.step`, loop circuit breakers) and `hitl` with the review editor; `sap` (ecc\_btp\_proxy, s4\_odata and b1; prefill and post; read\_po and lookups); `ControlPlane` (pooled default); `onech aiapps generate`, `deploy`, and `eject`; `doc-ai-erp` recipe.
 5. W5 Agents and chat: `agents` (AG-UI, kb and sql tools, turn/tool/loop caps); chat widget and `ChatEdge`; `feedback`; `website-chatbot` and `data-chat` recipes.
-6. W6 Data and ontology: `data`, `ontology`, `DataPipeline` and `OntologyStore`; multi\_company tenancy (tenant\_id with FORCE RLS, tenant registry, Entra group map).
+6. W6 Data and ontology: `data`, `ontology`, `DataPipeline` and `OntologyStore`; `multi_company` tenancy (customer account).
 7. W7 Harden and pilot: nightly stacks, all gates (L0–L5) clean, SnapStart `python3.14` verification, one live Doc-AI repo ported.
 
-The hardened blueprint and pooled tenancy (control plane, metering, BYOA) are separate tracks, not part of these seven weeks. Two platform engineers with coding agents. The seven weeks include the jsii, TypeScript runtime and multi\_company work and are to be re-baselined after W1. Each week ends with a tagged pre-release so recipes can start before week 7. The SDK targets the app layer: ERP-side work (ABAP, BTP) is outside SDK savings and is scoped in the SOW.
+The hardened blueprint and `byoa: true` cross-account Data Plane linking are separate tracks, not part of these seven weeks. Two platform engineers with coding agents. The seven weeks include the jsii, TypeScript runtime and multi\_company work and are to be re-baselined after W1. Each week ends with a tagged pre-release so recipes can start before week 7. The SDK targets the app layer: ERP-side work (ABAP, BTP) is outside SDK savings and is scoped in the SOW.
 
 **Acceptance criteria (by phase)**
 
