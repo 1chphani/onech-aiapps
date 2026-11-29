@@ -160,10 +160,13 @@ Derived from `1cloudhub.com` (`#00303F` Deep Petrol, `#5ECAE8` Sky Cyan, `#F87A0
 - **Customer White-Labeling (Surface 3):** Customer logo and brand tokens own the chat header via `customer.json` CSS variables; `onech` / Hexel stay optional or hidden in customer-facing widgets.
 - **Don't:** Never add cartoon eyes, winking mascots, or `"Hi! I'm Hexel!"` chat personas.
 
-### 08 · Motion & Animation
+### 08 · Motion, Animation & User Focus through Fade
 - **Purpose:** Strictly for immediate action feedback (`90ms` button press, `150ms` switch/toast) or drawing attention to a single low-confidence field (finite 2-beat Apricot pulse).
+- **User Focus through Fade (Overlays & Drawers):** Whenever a modal, slide-out drawer, or embedded assistant overlay (`onech Assist`, `Share workspace`, `Hexel Technical Translation`) opens, smoothly attenuate the underlying canvas (`180ms ease`) so the user's attention locks onto the active surface while preserving spatial context:
+  - *Non-blocking drawers / assistants:* Fade background canvas to `opacity: 0.48–0.55` + `saturate(0.82)` (lifting slightly to `0.68` on hover if host shortcuts remain clickable), restoring `opacity: 1` immediately on close.
+  - *Blocking modals:* Use a flat midnight scrim (`rgba(1, 10, 20, 0.50–0.55)`) with `Esc` and backdrop-click dismissal — never heavy `backdrop-filter: blur()` glassmorphism.
 - **Reduced Motion:** Global `prefers-reduced-motion: reduce` collapses all durations to `0.01ms`.
-- **Don't:** No infinite bouncing elements, no slow `500ms+` spring modals, no parallax effects.
+- **Don't:** No infinite bouncing elements, no slow `500ms+` spring modals, no parallax effects, and never leave a 100%-contrast background competing behind an open overlay.
 
 ### 09 · Dark Mode Variant (`#08111D` Midnight)
 - **Elevation:** Communicated via subtle midnight navy luminance steps (`#08111D` Canvas → `#0F1C2C` Surface → `#16263A` Subtle) rather than shadows.
