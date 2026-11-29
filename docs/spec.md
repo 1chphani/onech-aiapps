@@ -823,6 +823,7 @@ The library holds the logic. The CLI is a thin shell over it: each command parse
 | --- | --- |
 | Code running inside the deployed app (Lambda, AgentCore, UI) | Runtime library (`onech.aiapps`, `@onech/aiapps`) |
 | Declaring AWS resources | Constructs (`Solution`), decided at synth time from `onech.yaml` |
+| Customer + 1CloudHub discovery, policy intake, blocker tracking and sign-off | Shared authoring UI (thin client over `contracts/` and `compose`/`deps` JSON; commits to git) |
 | Starting a customer solution | Recipe through `onech aiapps generate` |
 | Deal-specific glue | Customer-owned code in the generated repo |
 | Logic needed by 3+ customer groups | Promote from the customer repo into the SDK |
@@ -870,6 +871,25 @@ Exit codes 12 to 15 cover these guards: 12 refused context (runtime, laptop depl
 - It is a throwaway demo of under about two weeks with no path to production. Build it at the POC tier (one recipe, no ControlPlane, evals reported only) or with plain boto3. Compose refuses the POC tier for a prod environment.
 - The customer cannot rebuild, operate or eject without 1CloudHub after handover.
 - The change would skip the customer's change control.
+
+### Shared authoring UI (customer and 1CloudHub)
+
+Stages 0 and 1 (Discover and Compose) involve customer stakeholders — infosec, cloud ops and business sponsors — who should not have to edit raw YAML or track blockers over email and spreadsheets. A shared authoring UI provides common ground between the customer and 1CloudHub while keeping the CLI, library and git as the single engine and source of truth.
+
+| Surface | Customer action | 1CloudHub action | Underlying artefact |
+| --- | --- | --- | --- |
+| Requirements and policy intake | Select use cases, languages, volumes, residency rules, IdP and model opt-ins | Co-author live in discovery sessions; surface policy conflicts immediately (exit 10) | `requirements.yaml`, `policy.yaml`, `customer.json` |
+| Account discovery and fallback | Download the read-only CloudShell script and upload `environment.yaml` / `preflight.json`, or fill the fallback questionnaire (VPC, subnets, egress) | Inspect `_source` provenance on every field (`scan`, `customer_run_scan`, `questionnaire`, `assumed_strict`) | `environment.yaml`, `preflight.json` |
+| Readiness and blocker board | Resolve `owner: customer` leaves (supply KMS/secret ARNs, approve waivers where allowed) | Track deal readiness % and resolve `owner: 1cloudhub` leaves | `deps.json`, `gaps.yaml` |
+| Composition, BOM and sign-off | Review resolved stack, residency exceptions and monthly cost range, then sign off | Export signed bundle or open PR into the customer repo to trigger `generate` | `onech.yaml`, `composition.md`, `bom.json` |
+
+**Rules**
+
+- **Thin UI, zero duplicated logic:** Forms validate directly against the exported JSON Schemas in `contracts/` and invoke the same `compose`, `deps` and `validate` library functions as the CLI.
+- **Git stays the only source of truth:** Saving or signing off exports a hashed bundle or opens a PR to the customer repo. The authoring UI never runs `deploy`, never writes directly to a protected branch and never bypasses `onech aiapps gate`.
+- **No secret values:** Accepts resource ARNs and IDs only (KMS, Secrets Manager, VPC, subnets, IdP issuer), enforcing the same secret-handling boundary as the CLI.
+- **Phased rollout:** Phase 1 ships a zero-backend static web form and readiness viewer (imports/exports YAML and JSON or opens a PR); Phase 2 adds a hosted multi-user workspace backed by the customer repo's `deps.json` state once validated across 3 customer groups.
+
 
 ## Agentic development
 
@@ -1353,9 +1373,28 @@ The matrix is capped at 12 cells by default.
 - Both end in the same version store and the same gate.
 - AgentCore Optimization configuration bundles overlap with tenant config. Tenant config stays separate while bundles are in preview; revisit at GA.
 
+**Cost-accuracy priors and Pareto shortlisting**
+
+To avoid running hundreds of brute-force grid experiments on every deal, `onech aiapps experiment init` seeds `variants.yaml` with a 2–4 candidate shortlist drawn from two sources:
+
+- **External Pareto priors:** Public cost-vs-accuracy agent benchmarks (such as Princeton's Holistic Agent Leaderboard, HAL, and harness-aware evaluations) showing that simpler scaffolds paired with mid-tier models frequently sit on the Pareto frontier while flagship models with high reasoning effort cost 10–100× more for equal or lower accuracy.
+- **1CloudHub cross-deal Pareto table (`priors.yaml`):** An anonymized registry mapping `(recipe, language, model, harness)` to measured `(accuracy, cost_per_unit, p95_ms)` collected only from opt-in, human-reviewed SDK feedback reports (zero customer data). Each new deal starts near-optimal on day 1 and tests at most 4–12 cells.
+- **Adaptive search over brute-force grids:** When tuning prompts or retrieval/tool harnesses, `onech aiapps experiment optimize` uses adaptive search (Bedrock Advanced Prompt Optimization, `strands-evals optimize`, or optional DSPy/GEPA adapters) on train/dev splits rather than exhaustive grids.
+- **Opt-in cost-aware routing and cascades (Phase 2/3):** For mixed-difficulty workloads where a single static model is over-provisioned, a recipe may opt into difficulty-based routing or confidence-threshold escalation (following RouteLLM / cascade patterns) to send simple queries to cheaper models and escalate hard or low-confidence cases. Routing is allowed only within `policy.yaml` residency rules, must pass per-tier eval gates, and logs the chosen tier per `trace_id`.
+
+**Cadenced production-data feedback and re-evaluation loop**
+
+Beyond one-off pre-deploy experiments, every production deployment runs a scheduled re-evaluation loop on actual production data, configured in `onech.yaml` (`evals.cadence: weekly | monthly`; default `monthly`, or `weekly` for high-volume and regulated apps, plus on-demand triggers on drift or cost-budget alerts):
+
+1. **Harvest and stratify (in-account, PII-redacted):** Draws a tenant-scoped production batch combining Tier 2 adjudicated `hitl` / `erp_confirmed` corrections, Tier 3 SME critiques, and a stratified random sample of `trace_snapshot` records by intent and language. Tier 1 raw thumbs never become labels; they only raise alerts or route traces into SME review.
+2. **Shadow / batch replay:** Replays the production batch against the active `(model, harness)` and the top 1–2 cheaper or newer Pareto candidates from `priors.yaml` inside the customer's AWS account (budget-capped via AWS Budgets, zero impact on live user traffic).
+3. **Drift and Pareto report (`evals/cadence-report.json`):** Reports quality drift vs. the deployment baseline, per-language/unit regressions, cost-per-unit trend, judge calibration status (`judge_calibration.json`), and whether any candidate strictly dominates `prod` on quality, cost or p95 latency (paired 95% CI).
+4. **PR-only promotion:** The scheduled loop never auto-switches a production model or prompt. If a candidate dominates `prod` or drift breaches the deal threshold, it opens a human-reviewed PR (`evals/candidates.yaml` and/or `promote`) that must pass Step 3a (`onech aiapps gate`), the blind held-out set and change-control approval (two approvers for regulated tenants).
+
 **Still to verify**
 
 - AgentCore A/B testing GA (traffic split via Gateway; listed in Singapore, launched as preview)
+
 
 ### UX and developer experience
 
