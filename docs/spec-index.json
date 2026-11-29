@@ -1620,6 +1620,156 @@
       "end_line": 619,
       "line_count": 14,
       "summary": ""
+    },
+    {
+      "id": "0001-pooled-control-plane-default:context",
+      "file": "decisions/0001-pooled-control-plane-default.md",
+      "heading": "Context",
+      "level": 2,
+      "start_line": 7,
+      "end_line": 10,
+      "line_count": 4,
+      "summary": "The initial onech-aiapps spec defaulted aiapps.tenancy.mode to single (one standalone deployment per customer AWS account) and deferred pooled tenancy and the ControlPlane const..."
+    },
+    {
+      "id": "0001-pooled-control-plane-default:decision",
+      "file": "decisions/0001-pooled-control-plane-default.md",
+      "heading": "Decision",
+      "level": 2,
+      "start_line": 11,
+      "end_line": 20,
+      "line_count": 10,
+      "summary": "Make pooled (with the 1CloudHub ControlPlane construct) the default tenancy mode (aiapps.tenancy.mode: pooled):"
+    },
+    {
+      "id": "0001-pooled-control-plane-default:consequences",
+      "file": "decisions/0001-pooled-control-plane-default.md",
+      "heading": "Consequences",
+      "level": 2,
+      "start_line": 21,
+      "end_line": 25,
+      "line_count": 5,
+      "summary": "- onech.aiapps.db (tenant_scope, FORCE RLS, NOBYPASSRLS app role), onech.aiapps.tenancy, and the ControlPlane CDK construct move into Phase 1 core scope; byoa: true cross-accoun..."
+    },
+    {
+      "id": "0002-w1-dependency-pins:context",
+      "file": "decisions/0002-w1-dependency-pins.md",
+      "heading": "Context",
+      "level": 2,
+      "start_line": 7,
+      "end_line": 15,
+      "line_count": 9,
+      "summary": "Phase 1 Week 1 (F0-MONOREPO, F1-CONTRACTS, F3-CONFIG, M2-AUTH) requires:"
+    },
+    {
+      "id": "0002-w1-dependency-pins:decision",
+      "file": "decisions/0002-w1-dependency-pins.md",
+      "heading": "Decision",
+      "level": 2,
+      "start_line": 16,
+      "end_line": 26,
+      "line_count": 11,
+      "summary": "Add the following exact pins to packages/aiapps/pyproject.toml, packages/aiapps-cli/pyproject.toml, docs/versions.md, and uv.lock:"
+    },
+    {
+      "id": "0002-w1-dependency-pins:consequences",
+      "file": "decisions/0002-w1-dependency-pins.md",
+      "heading": "Consequences",
+      "level": 2,
+      "start_line": 27,
+      "end_line": 31,
+      "line_count": 5,
+      "summary": "- onech-aiapps remains a thin Lambda runtime (ARM_64, python3.14) with binary wheels available on aarch64-manylinux_2_28 and x86_64-manylinux_2_28."
+    },
+    {
+      "id": "0003-autonomous-merge-and-deploy-policy:context",
+      "file": "decisions/0003-autonomous-merge-and-deploy-policy.md",
+      "heading": "Context",
+      "level": 2,
+      "start_line": 12,
+      "end_line": 14,
+      "line_count": 3,
+      "summary": "docs/spec.md (\"Agentic development\") currently requires manual human approval for every new recipe PR, spec change, and production deploy. We want hands-free PR merges and deplo..."
+    },
+    {
+      "id": "0003-autonomous-merge-and-deploy-policy:decision",
+      "file": "decisions/0003-autonomous-merge-and-deploy-policy.md",
+      "heading": "Decision",
+      "level": 2,
+      "start_line": 15,
+      "end_line": 32,
+      "line_count": 18,
+      "summary": "Adopt a three-tier autonomous delivery policy enforced by GitHub Rulesets, Merge Queue, signed evidence.json attestations, and least-privilege AWS OIDC roles:"
+    },
+    {
+      "id": "0003-autonomous-merge-and-deploy-policy:alternatives-considered",
+      "file": "decisions/0003-autonomous-merge-and-deploy-policy.md",
+      "heading": "Alternatives Considered",
+      "level": 2,
+      "start_line": 33,
+      "end_line": 36,
+      "line_count": 4,
+      "summary": "- Manual approval on every PR/deploy: High bottleneck; relies on human skimming rather than cryptographic proof."
+    },
+    {
+      "id": "0003-autonomous-merge-and-deploy-policy:consequences",
+      "file": "decisions/0003-autonomous-merge-and-deploy-policy.md",
+      "heading": "Consequences",
+      "level": 2,
+      "start_line": 37,
+      "end_line": 39,
+      "line_count": 3,
+      "summary": "- Requires updating docs/spec.md (\"Humans approve\" table) once this decision moves from proposed to taken -> applied."
+    },
+    {
+      "id": "0004-pilot-single-sandbox-waiver:context",
+      "file": "decisions/0004-pilot-single-sandbox-waiver.md",
+      "heading": "Context",
+      "level": 2,
+      "start_line": 11,
+      "end_line": 14,
+      "line_count": 4,
+      "summary": "G0-OPS in docs/dependency-map.json calls for provisioning 3 leased AWS sandbox accounts in ap-southeast-1 for parallel nightly L6 (standard, budget, strict) deploys. Account 675..."
+    },
+    {
+      "id": "0004-pilot-single-sandbox-waiver:decision",
+      "file": "decisions/0004-pilot-single-sandbox-waiver.md",
+      "heading": "Decision",
+      "level": 2,
+      "start_line": 15,
+      "end_line": 18,
+      "line_count": 4,
+      "summary": "Temporarily waive the 3-account parallel pool requirement for P1-PILOT so the first Doc-AI repo port and dev deployment proceed immediately on sandbox account 675379425271 (ap-s..."
+    },
+    {
+      "id": "0004-pilot-single-sandbox-waiver:consequences",
+      "file": "decisions/0004-pilot-single-sandbox-waiver.md",
+      "heading": "Consequences",
+      "level": 2,
+      "start_line": 19,
+      "end_line": 23,
+      "line_count": 5,
+      "summary": "- G0-OPS is marked done (pilot waiver) in docs/dependency-map.json, unblocking P1-PILOT."
+    },
+    {
+      "id": "readme:lifecycle",
+      "file": "decisions/README.md",
+      "heading": "Lifecycle",
+      "level": 2,
+      "start_line": 5,
+      "end_line": 10,
+      "line_count": 6,
+      "summary": "Every decision moves through:"
+    },
+    {
+      "id": "readme:conventions",
+      "file": "decisions/README.md",
+      "heading": "Conventions",
+      "level": 2,
+      "start_line": 11,
+      "end_line": 15,
+      "line_count": 5,
+      "summary": "- Files are numbered sequentially: NNNN-kebab-case-slug.md."
     }
   ]
 }

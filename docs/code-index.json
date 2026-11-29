@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 74,
+  "module_count": 77,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -8700,6 +8700,59 @@
       ]
     },
     {
+      "file": "scripts/agent_hook_guard.py",
+      "module": "scripts.agent_hook_guard",
+      "line_count": 102,
+      "summary": "PreToolUse hook guard for coding agents (Claude Code / compatible harnesses).",
+      "imports": [
+        "__future__",
+        "json",
+        "os",
+        "pathlib",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "normalize_rel",
+          "kind": "function",
+          "start_line": 41,
+          "end_line": 53,
+          "args": [
+            "file_path"
+          ],
+          "doc": "",
+          "calls": [
+            "Path",
+            "as_posix",
+            "is_absolute",
+            "relative_to",
+            "resolve",
+            "startswith"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 56,
+          "end_line": 98,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "get",
+            "isinstance",
+            "loads",
+            "normalize_rel",
+            "print",
+            "read",
+            "startswith",
+            "str",
+            "strip"
+          ]
+        }
+      ]
+    },
+    {
       "file": "scripts/build_code_index.py",
       "module": "scripts.build_code_index",
       "line_count": 227,
@@ -8874,7 +8927,7 @@
     {
       "file": "scripts/build_spec_index.py",
       "module": "scripts.build_spec_index",
-      "line_count": 194,
+      "line_count": 199,
       "summary": "Build a deterministic heading index for onech-aiapps markdown docs.",
       "imports": [
         "__future__",
@@ -8951,7 +9004,7 @@
           "name": "build_index",
           "kind": "function",
           "start_line": 141,
-          "end_line": 157,
+          "end_line": 162,
           "args": [
             "repo_root"
           ],
@@ -8972,8 +9025,8 @@
         {
           "name": "main",
           "kind": "function",
-          "start_line": 160,
-          "end_line": 190,
+          "start_line": 165,
+          "end_line": 195,
           "args": [
             "argv"
           ],
@@ -9046,6 +9099,110 @@
             "print",
             "read_text",
             "validate_dependency_map"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/check_egm.py",
+      "module": "scripts.check_egm",
+      "line_count": 129,
+      "summary": "Validate EGM workflow scaffold, agent context budgets, and decision register.",
+      "imports": [
+        "__future__",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "check_agents_budget",
+          "kind": "function",
+          "start_line": 38,
+          "end_line": 46,
+          "args": [
+            "errors"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "exists",
+            "stat"
+          ]
+        },
+        {
+          "name": "check_spec_index",
+          "kind": "function",
+          "start_line": 49,
+          "end_line": 58,
+          "args": [
+            "errors"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "run",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "check_design_docs",
+          "kind": "function",
+          "start_line": 61,
+          "end_line": 73,
+          "args": [
+            "errors"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "exists",
+            "glob",
+            "read_text",
+            "relative_to",
+            "search",
+            "sorted"
+          ]
+        },
+        {
+          "name": "check_decisions",
+          "kind": "function",
+          "start_line": 76,
+          "end_line": 108,
+          "args": [
+            "errors"
+          ],
+          "doc": "",
+          "calls": [
+            "append",
+            "exists",
+            "glob",
+            "group",
+            "match",
+            "read_text",
+            "relative_to",
+            "search",
+            "sorted",
+            "stat"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 111,
+          "end_line": 125,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "check_agents_budget",
+            "check_decisions",
+            "check_design_docs",
+            "check_spec_index",
+            "print",
+            "stat"
           ]
         }
       ]
@@ -9191,6 +9348,113 @@
             "loads",
             "print",
             "run"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/emit_evidence.py",
+      "module": "scripts.emit_evidence",
+      "line_count": 112,
+      "summary": "Emit a deterministic, commit-bound proof-of-outcome evidence bundle (evidence.json).",
+      "imports": [
+        "__future__",
+        "argparse",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "run_cmd",
+          "kind": "function",
+          "start_line": 43,
+          "end_line": 46,
+          "args": [
+            "cmd"
+          ],
+          "doc": "",
+          "calls": [
+            "run",
+            "strip"
+          ]
+        },
+        {
+          "name": "git_head_sha",
+          "kind": "function",
+          "start_line": 49,
+          "end_line": 54,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "get",
+            "run_cmd",
+            "splitlines"
+          ]
+        },
+        {
+          "name": "changed_files",
+          "kind": "function",
+          "start_line": 57,
+          "end_line": 65,
+          "args": [
+            "base_ref"
+          ],
+          "doc": "",
+          "calls": [
+            "run_cmd",
+            "sorted",
+            "splitlines",
+            "strip"
+          ]
+        },
+        {
+          "name": "is_tier0",
+          "kind": "function",
+          "start_line": 68,
+          "end_line": 69,
+          "args": [
+            "path"
+          ],
+          "doc": "",
+          "calls": [
+            "any",
+            "startswith"
+          ]
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "start_line": 72,
+          "end_line": 108,
+          "args": [
+            "argv"
+          ],
+          "doc": "",
+          "calls": [
+            "ArgumentParser",
+            "Path",
+            "add_argument",
+            "all",
+            "append",
+            "bool",
+            "changed_files",
+            "dumps",
+            "encode",
+            "git_head_sha",
+            "hexdigest",
+            "is_tier0",
+            "parse_args",
+            "print",
+            "run_cmd",
+            "sha256",
+            "splitlines",
+            "str",
+            "write_text"
           ]
         }
       ]

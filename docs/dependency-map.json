@@ -80,12 +80,12 @@
       "name": "Provision 3 leased AWS sandbox accounts in ap-southeast-1 with SCPs, TTL teardown, and AWS Budgets",
       "phase": "gate0",
       "track": "ops",
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
       "gates": [
-        "3 parallel L6 accounts ready"
+        "3 parallel L6 accounts ready (waived to single account 675379425271 for P1-PILOT per ADR 0004)"
       ],
-      "evidence_ref": null
+      "evidence_ref": "decisions/0004-pilot-single-sandbox-waiver.md"
     },
     {
       "id": "F0-MONOREPO",

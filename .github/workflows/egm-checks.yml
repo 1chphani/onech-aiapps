@@ -1,0 +1,47 @@
+name: EGM & Agent Hygiene Checks
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  egm-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run EGM checks and emit proof-of-outcome evidence
+        run: |
+          BASE_REF=""
+          if [ -n "${{ github.base_ref }}" ]; then
+            BASE_REF="origin/${{ github.base_ref }}"
+          fi
+          if [ -n "$BASE_REF" ]; then
+            python3 scripts/emit_evidence.py --out evidence.json --base-ref "$BASE_REF"
+          else
+            python3 scripts/emit_evidence.py --out evidence.json
+          fi
+
+      - name: Upload evidence bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ github.sha }}
+          path: evidence.json
+          retention-days: 30
+
+      - name: Attest evidence bundle (merge queue & main)
+        if: github.event_name == 'push' || github.event_name == 'merge_group'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: evidence.json
