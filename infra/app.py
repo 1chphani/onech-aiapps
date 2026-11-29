@@ -57,6 +57,18 @@ if deploy_env != "prod":
             {"id": "AwsSolutions-CFR2", "reason": "WAFv2 omitted in dev to avoid fixed monthly cost."},
             {"id": "AwsSolutions-CFR3", "reason": "CloudFront access logging omitted in dev."},
             {"id": "AwsSolutions-S1", "reason": "S3 access logs bucket omitted in dev."},
+            {
+                "id": "AwsSolutions-IAM4",
+                "reason": "CDK-managed BucketDeployment custom resource uses AWSLambdaBasicExecutionRole in dev.",
+            },
+            {
+                "id": "AwsSolutions-IAM5",
+                "reason": "CDK-managed BucketDeployment requires wildcard S3/CloudFront invalidation permissions.",
+            },
+            {
+                "id": "AwsSolutions-L1",
+                "reason": "CDK-managed BucketDeployment custom resource pins its own internal Lambda runtime.",
+            },
         ],
     )
 

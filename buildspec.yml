@@ -40,7 +40,7 @@ phases:
         fi
       - python --version && node --version && pnpm --version && uv --version && cdk --version
       - uv sync --frozen --group test --group quality --group cdk --group cli
-      - if [ -f frontend/package.json ]; then pnpm --dir frontend install --frozen-lockfile; fi
+      - if [ -f apps/blueprint/package.json ]; then pnpm --dir apps/blueprint install --frozen-lockfile; fi
 
   pre_build:
     commands:
@@ -49,7 +49,7 @@ phases:
       - uv run ruff format --check packages tests scripts/check_dag.py scripts/check_licences.py
       - uv run pyright
       - AWS_EC2_METADATA_DISABLED=true uv run pytest tests/ -m "not integration and not nightly and not golden"
-      - if [ -f frontend/package.json ]; then pnpm --dir frontend run lint && pnpm --dir frontend run test; fi
+      - if [ -f apps/blueprint/package.json ]; then pnpm --dir apps/blueprint run typecheck && pnpm --dir apps/blueprint run test; fi
 
   build:
     commands:
@@ -66,9 +66,9 @@ phases:
       # 2. ARM64 native import smoke test (catches accidental x86_64 .so wheels)
       - PYTHONPATH=dist/lambda_pkg python -c "import boto3, pydantic, psycopg, aws_lambda_powertools; print('ARM64 runtime imports OK')"
       - (cd dist/lambda_pkg && zip -qr ../lambda.zip .)
-      # 3. Frontend static SPA build (React 19 + Vite 8 + Tailwind CSS v4)
-      - if [ -f frontend/package.json ]; then pnpm --dir frontend run build; fi
-      # 4. CDK synth (references dist/lambda.zip & frontend/dist — zero Docker bundling)
+      # 3. Static onech Blueprint SPA build (React 19 + Vite 8 + Tailwind CSS v4)
+      - if [ -f apps/blueprint/package.json ]; then pnpm --dir apps/blueprint run build; fi
+      # 4. CDK synth (references dist/lambda.zip & apps/blueprint/dist — zero Docker bundling)
       - uv run cdk synth --quiet -c env=${DEPLOY_ENV}
       - uv run cfn-lint cdk.out/*.template.json
 
@@ -76,6 +76,7 @@ artifacts:
   files:
     - "cdk.out/**/*"
     - "dist/lambda.zip"
+    - "apps/blueprint/dist/**/*"
     - "migrations/**/*"
     - "alembic.ini"
 
