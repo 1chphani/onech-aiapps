@@ -54,6 +54,21 @@ class DataStack(cdk.Stack):
             service=ec2.GatewayVpcEndpointAwsService.S3,
         )
 
+        # Private Interface Endpoint for Secrets Manager so isolated-subnet Lambdas
+        # can fetch RDS credentials without requiring a NAT Gateway.
+        self.vpc.add_interface_endpoint(
+            "SecretsManagerEndpoint",
+            service=ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
+            subnets=ec2.SubnetSelection(
+                subnet_type=(
+                    ec2.SubnetType.PRIVATE_WITH_EGRESS
+                    if is_prod
+                    else ec2.SubnetType.PRIVATE_ISOLATED
+                )
+            ),
+            private_dns_enabled=True,
+        )
+
         self.db_security_group = ec2.SecurityGroup(
             self,
             "PostgresSg",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 98,
+  "module_count": 101,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -55,6 +55,8 @@
         "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/__init__.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/handlers/__init__.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/hitl/__init__.py",
         "packages/aiapps/src/onech/aiapps/hitl/review.py",
         "packages/aiapps/src/onech/aiapps/jobs/__init__.py",
@@ -912,6 +914,7 @@
         "packages/aiapps/src/onech/aiapps/agents/runtime.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/tenancy/registry.py"
       ],
       "symbols": []
@@ -931,7 +934,8 @@
       ],
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
-        "packages/aiapps/src/onech/aiapps/auth/__init__.py"
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py"
       ],
       "symbols": [
         {
@@ -1038,7 +1042,8 @@
       "imported_by": [
         "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
-        "packages/aiapps/src/onech/aiapps/auth/__init__.py"
+        "packages/aiapps/src/onech/aiapps/auth/__init__.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py"
       ],
       "symbols": [
         {
@@ -1270,6 +1275,7 @@
         "packages/aiapps/src/onech/aiapps/api/resolver.py",
         "packages/aiapps/src/onech/aiapps/auth/__init__.py",
         "packages/aiapps/src/onech/aiapps/auth/jwt_verifier.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/tenancy/registry.py"
       ],
       "symbols": [
@@ -1746,6 +1752,7 @@
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
@@ -1776,6 +1783,7 @@
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
       ],
@@ -1876,6 +1884,7 @@
         "packages/aiapps/src/onech/aiapps/docai/pipeline.py",
         "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py",
         "packages/aiapps/src/onech/aiapps/validate/checker.py"
@@ -2237,7 +2246,8 @@
         "packages/aiapps-cli/src/onech/aiapps_cli/ui_bridge.py",
         "packages/aiapps/src/onech/aiapps/compose/engine.py",
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
-        "packages/aiapps/src/onech/aiapps/config/loader.py"
+        "packages/aiapps/src/onech/aiapps/config/loader.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py"
       ],
       "symbols": [
         {
@@ -2293,6 +2303,7 @@
         "packages/aiapps/src/onech/aiapps/config/__init__.py",
         "packages/aiapps/src/onech/aiapps/config/loader.py",
         "packages/aiapps/src/onech/aiapps/feedback/loop.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/llm/client.py",
         "packages/aiapps/src/onech/aiapps/preflight/checks.py"
       ],
@@ -4111,6 +4122,7 @@
         "packages/aiapps/src/onech/aiapps/feedback/loop.py",
         "packages/aiapps/src/onech/aiapps/gate/runner.py",
         "packages/aiapps/src/onech/aiapps/generate/generator.py",
+        "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
         "packages/aiapps/src/onech/aiapps/hitl/review.py",
         "packages/aiapps/src/onech/aiapps/jobs/envelope.py",
         "packages/aiapps/src/onech/aiapps/jobs/runner.py",
@@ -5443,6 +5455,209 @@
             "encode",
             "int",
             "is_file"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/handlers/__init__.py",
+      "module": "onech.aiapps.handlers",
+      "line_count": 8,
+      "summary": "Hardened AWS Lambda entrypoints for the core `AppStack` API and streaming chat.",
+      "imports": [
+        "__future__",
+        "onech.aiapps.handlers.api_handler",
+        "onech.aiapps.handlers.chat_stream"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py"
+      ],
+      "symbols": []
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/handlers/api_handler.py",
+      "module": "onech.aiapps.handlers.api_handler",
+      "line_count": 118,
+      "summary": "Authenticated API Lambda handler for `AppStack` (`onech.aiapps.handlers.api_handler`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "json",
+        "os",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/handlers/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_json_response",
+          "kind": "function",
+          "start_line": 16,
+          "end_line": 26,
+          "args": [
+            "status",
+            "payload"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps"
+          ]
+        },
+        {
+          "name": "_extract_jwt_claims",
+          "kind": "function",
+          "start_line": 29,
+          "end_line": 46,
+          "args": [
+            "event"
+          ],
+          "doc": "",
+          "calls": [
+            "cast",
+            "get",
+            "isinstance",
+            "len"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "function",
+          "start_line": 49,
+          "end_line": 118,
+          "args": [
+            "event",
+            "context"
+          ],
+          "doc": "Handle authenticated `/api/*` requests via HTTP API v2.",
+          "calls": [
+            "_extract_jwt_claims",
+            "_json_response",
+            "bool",
+            "get",
+            "getenv",
+            "rstrip",
+            "str",
+            "strip"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "packages/aiapps/src/onech/aiapps/handlers/chat_stream.py",
+      "module": "onech.aiapps.handlers.chat_stream",
+      "line_count": 179,
+      "summary": "Fail-closed authenticated streaming chat Lambda handler (`onech.aiapps.handlers.chat_stream`).",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "json",
+        "onech.aiapps.auth",
+        "onech.aiapps.config",
+        "onech.aiapps.errors",
+        "os",
+        "typing"
+      ],
+      "imported_by": [
+        "packages/aiapps-cdk/src/onech/aiapps_cdk/solution.py",
+        "packages/aiapps/src/onech/aiapps/handlers/__init__.py"
+      ],
+      "symbols": [
+        {
+          "name": "_default_verify_token",
+          "kind": "function",
+          "start_line": 25,
+          "end_line": 35,
+          "args": [
+            "token"
+          ],
+          "doc": "",
+          "calls": [
+            "AuthConfig",
+            "JwtVerifier",
+            "get",
+            "verify"
+          ]
+        },
+        {
+          "name": "_rfc7807_response",
+          "kind": "function",
+          "start_line": 38,
+          "end_line": 60,
+          "args": [
+            "status",
+            "title",
+            "detail"
+          ],
+          "doc": "",
+          "calls": [
+            "dumps"
+          ]
+        },
+        {
+          "name": "_extract_bearer_token",
+          "kind": "function",
+          "start_line": 63,
+          "end_line": 71,
+          "args": [
+            "headers"
+          ],
+          "doc": "",
+          "calls": [
+            "isinstance",
+            "items",
+            "len",
+            "lower",
+            "split",
+            "str",
+            "strip"
+          ]
+        },
+        {
+          "name": "_authenticate_request",
+          "kind": "function",
+          "start_line": 74,
+          "end_line": 103,
+          "args": [
+            "event"
+          ],
+          "doc": "",
+          "calls": [
+            "AuthError",
+            "_extract_bearer_token",
+            "cast",
+            "get",
+            "getenv",
+            "isinstance",
+            "strip",
+            "verifier"
+          ]
+        },
+        {
+          "name": "handler",
+          "kind": "function",
+          "start_line": 106,
+          "end_line": 179,
+          "args": [
+            "event",
+            "context"
+          ],
+          "doc": "Fail-closed Cognito-authenticated handler for `/stream/*`.",
+          "calls": [
+            "_authenticate_request",
+            "_rfc7807_response",
+            "any",
+            "cast",
+            "dumps",
+            "get",
+            "getenv",
+            "isinstance",
+            "loads",
+            "lower",
+            "startswith",
+            "str",
+            "strip"
           ]
         }
       ]
@@ -11290,7 +11505,7 @@
     {
       "file": "infra/stacks/app_stack.py",
       "module": "infra.stacks.app_stack",
-      "line_count": 213,
+      "line_count": 295,
       "summary": "App stack: ARM64 Lambdas (Python 3.14), HTTP API + Cognito, CloudFront + SSE Function URL.",
       "imports": [
         "__future__",
@@ -11304,7 +11519,7 @@
           "name": "AppStack",
           "kind": "class",
           "start_line": 27,
-          "end_line": 213,
+          "end_line": 295,
           "bases": [
             "cdk.Stack"
           ],
@@ -11313,7 +11528,7 @@
             {
               "name": "__init__",
               "start_line": 30,
-              "end_line": 213,
+              "end_line": 295,
               "args": [
                 "scope",
                 "construct_id"
@@ -11326,7 +11541,7 @@
     {
       "file": "infra/stacks/data_stack.py",
       "module": "infra.stacks.data_stack",
-      "line_count": 105,
+      "line_count": 120,
       "summary": "Data stack: VPC + Graviton Amazon RDS PostgreSQL 18.3-R2 (pgvector + graph tables).",
       "imports": [
         "__future__",
@@ -11339,7 +11554,7 @@
           "name": "DataStack",
           "kind": "class",
           "start_line": 12,
-          "end_line": 105,
+          "end_line": 120,
           "bases": [
             "cdk.Stack"
           ],
@@ -11348,7 +11563,7 @@
             {
               "name": "__init__",
               "start_line": 15,
-              "end_line": 105,
+              "end_line": 120,
               "args": [
                 "scope",
                 "construct_id"
