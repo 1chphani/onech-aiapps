@@ -70,7 +70,10 @@ class AppStack(cdk.Stack):
             lambda_.Code.from_asset(str(LAMBDA_ZIP))
             if LAMBDA_ZIP.exists()
             else lambda_.Code.from_inline(
-                "def handler(event, context): return {'statusCode': 200, 'body': 'ok'}"
+                "import json\n"
+                "def handler(event, context):\n"
+                "    return {'statusCode': 401, 'headers': {'content-type': 'application/problem+json'}, "
+                "'body': json.dumps({'type': 'about:blank', 'title': 'Unauthorized', 'status': 401})}\n"
             )
         )
 
@@ -80,7 +83,7 @@ class AppStack(cdk.Stack):
             "ApiFunction",
             runtime=lambda_.Runtime.PYTHON_3_14,
             architecture=lambda_.Architecture.ARM_64,
-            handler="app.handler.handler",
+            handler="onech.aiapps.handlers.api_handler.handler",
             code=lambda_code,
             memory_size=512,
             timeout=cdk.Duration.seconds(25),
@@ -104,13 +107,28 @@ class AppStack(cdk.Stack):
             description="Allow ARM64 API Lambda to reach RDS PostgreSQL 18.3-R2",
         )
 
-        # HTTP API (~70% cheaper than REST API) with native Cognito JWT authorizer
+        # HTTP API (~70% cheaper than REST API) with native Cognito JWT authorizer + CORS preflight
         jwt_authorizer = apigwv2_auth.HttpUserPoolAuthorizer(
             "CognitoAuthorizer",
             user_pool,
             user_pool_clients=[user_pool_client],
         )
-        http_api = apigwv2.HttpApi(self, "HttpApi")
+        http_api = apigwv2.HttpApi(
+            self,
+            "HttpApi",
+            cors_preflight=apigwv2.CorsPreflightOptions(
+                allow_headers=["authorization", "content-type"],
+                allow_methods=[
+                    apigwv2.CorsHttpMethod.GET,
+                    apigwv2.CorsHttpMethod.POST,
+                    apigwv2.CorsHttpMethod.PUT,
+                    apigwv2.CorsHttpMethod.DELETE,
+                    apigwv2.CorsHttpMethod.OPTIONS,
+                ],
+                allow_origins=["*"],
+                max_age=cdk.Duration.hours(1),
+            ),
+        )
         http_api.add_routes(
             path="/api/{proxy+}",
             methods=[apigwv2.HttpMethod.ANY],
@@ -119,12 +137,13 @@ class AppStack(cdk.Stack):
         )
 
         # 2. Streaming LLM Lambda (outside VPC -> $0 NAT tax, SSE up to 15 min via Function URL)
+        # Authenticates end-user Cognito JWT in-handler before invoking Bedrock (fail-closed 401).
         chat_fn = lambda_.Function(
             self,
             "ChatStreamFunction",
             runtime=lambda_.Runtime.PYTHON_3_14,
             architecture=lambda_.Architecture.ARM_64,
-            handler="app.chat_stream.handler",
+            handler="onech.aiapps.handlers.chat_stream.handler",
             code=lambda_code,
             memory_size=512,
             timeout=cdk.Duration.minutes(5),
@@ -162,6 +181,69 @@ class AppStack(cdk.Stack):
             auto_delete_objects=not is_prod,
         )
 
+        http_api_domain = cdk.Fn.select(2, cdk.Fn.split("/", http_api.api_endpoint))
+
+        security_headers_policy = cloudfront.ResponseHeadersPolicy(
+            self,
+            "SpaSecurityHeadersPolicy",
+            comment="HSTS + strict CSP + clickjacking/MIME protection for onech-aiapps",
+            security_headers_behavior=cloudfront.ResponseSecurityHeadersBehavior(
+                strict_transport_security=cloudfront.ResponseHeadersStrictTransportSecurity(
+                    access_control_max_age=cdk.Duration.days(365),
+                    include_subdomains=True,
+                    preload=True,
+                    override=True,
+                ),
+                content_security_policy=cloudfront.ResponseHeadersContentSecurityPolicy(
+                    content_security_policy=(
+                        "default-src 'self'; "
+                        "script-src 'self'; "
+                        "style-src 'self' 'unsafe-inline'; "
+                        "img-src 'self' data: blob:; "
+                        "font-src 'self' data:; "
+                        "connect-src 'self' https://*.amazonaws.com; "
+                        "frame-ancestors 'none'; "
+                        "base-uri 'self'; "
+                        "object-src 'none'"
+                    ),
+                    override=True,
+                ),
+                content_type_options=cloudfront.ResponseHeadersContentTypeOptions(override=True),
+                frame_options=cloudfront.ResponseHeadersFrameOptions(
+                    frame_option=cloudfront.HeadersFrameOption.DENY,
+                    override=True,
+                ),
+                referrer_policy=cloudfront.ResponseHeadersReferrerPolicy(
+                    referrer_policy=cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+                    override=True,
+                ),
+                xss_protection=cloudfront.ResponseHeadersXSSProtection(
+                    protection=True,
+                    mode_block=True,
+                    override=True,
+                ),
+            ),
+        )
+
+        # SPA client-side routing on default_behavior ONLY (so /api/* and /stream/* 403/404
+        # responses are NEVER masked as 200 /index.html).
+        spa_rewrite_fn = cloudfront.Function(
+            self,
+            "SpaRewriteFn",
+            code=cloudfront.FunctionCode.from_inline(
+                "function handler(event) {\n"
+                "  var req = event.request;\n"
+                "  var uri = req.uri;\n"
+                "  if (!uri.includes('.')) {\n"
+                "    req.uri = '/index.html';\n"
+                "  }\n"
+                "  return req;\n"
+                "}\n"
+            ),
+        )
+
+        # Note: CloudFront enforces TLSv1 on the default *.cloudfront.net certificate;
+        # TLSv1.2_2021 activates once a custom ACM certificate + domain_names are attached.
         distribution = cloudfront.Distribution(
             self,
             "SpaDistribution",
@@ -169,32 +251,32 @@ class AppStack(cdk.Stack):
             default_behavior=cloudfront.BehaviorOptions(
                 origin=origins.S3BucketOrigin.with_origin_access_control(spa_bucket),
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-                response_headers_policy=cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+                response_headers_policy=security_headers_policy,
+                function_associations=[
+                    cloudfront.FunctionAssociation(
+                        function=spa_rewrite_fn,
+                        event_type=cloudfront.FunctionEventType.VIEWER_REQUEST,
+                    )
+                ],
             ),
             additional_behaviors={
+                "/api/*": cloudfront.BehaviorOptions(
+                    origin=origins.HttpOrigin(http_api_domain),
+                    viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+                    cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
+                    origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+                    allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
+                    response_headers_policy=security_headers_policy,
+                ),
                 "/stream/*": cloudfront.BehaviorOptions(
                     origin=origins.FunctionUrlOrigin.with_origin_access_control(chat_url),
                     viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
                     cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
                     origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
                     allowed_methods=cloudfront.AllowedMethods.ALLOW_ALL,
-                    response_headers_policy=cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+                    response_headers_policy=security_headers_policy,
                 ),
             },
-            error_responses=[
-                cloudfront.ErrorResponse(
-                    http_status=403,
-                    response_http_status=200,
-                    response_page_path="/index.html",
-                    ttl=cdk.Duration.minutes(5),
-                ),
-                cloudfront.ErrorResponse(
-                    http_status=404,
-                    response_http_status=200,
-                    response_page_path="/index.html",
-                    ttl=cdk.Duration.minutes(5),
-                ),
-            ],
         )
 
         if BLUEPRINT_DIST.is_dir():
