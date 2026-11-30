@@ -4,6 +4,9 @@ title: "Gate 0 Legal Sign-Off: 3-Bucket SOW IP Schedule & psycopg 3 LGPL Excepti
 status: applied
 date: "2026-11-29"
 owner: "@1chphani"
+approver: "Ramakrishna Phani Jonnavittula (CRO & Co-Founder, 1CloudHub)"
+approved_on: "2026-11-29"
+approval_basis: "business approval; no external counsel review"
 ---
 
 # Decision 0005: Gate 0 Legal Sign-Off (`G0-LEGAL`)
@@ -19,6 +22,13 @@ owner: "@1chphani"
 Legal sign-off is granted for Phase 1 pilot and customer SOW execution (`G0-LEGAL`):
 - **3-Bucket SOW IP Schedule:** Approved with qualified 72h critical CVE SLA and full customer ejectability (`onech aiapps eject --dry-run` verified).
 - **OSS Licence Policy:** Approved per `licences.csv` (MIT, Apache-2.0, BSD, ISC, MIT-0, MPL-2.0 unmodified, HPND; LGPL-3.0 restricted strictly to the `psycopg` 3 dynamic/pure-Python exception). AGPL, PyMuPDF, and TruffleHog remain prohibited.
+
+## Approval record
+
+- **Approved by:** Ramakrishna Phani Jonnavittula, CRO & Co-Founder, 1CloudHub Pte Ltd (GitHub `@1chphani`).
+- **Date:** 29 Nov 2026.
+- **Basis:** business approval by a company officer. No external legal counsel reviewed the SOW IP schedule, the qualified 72-hour critical CVE SLA or the `psycopg` 3 LGPL exception before sign-off.
+- **Recorded:** 30 Nov 2026, after a review found the original ADR named no approver. The decision itself is unchanged.
 
 ## Consequences
 
