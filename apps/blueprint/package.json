@@ -6,10 +6,11 @@
   "description": "Phase 1 static offline onech Blueprint authoring and deal-readiness workbench.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "gen:validators": "node scripts/build-validators.mjs",
+    "build": "node scripts/build-validators.mjs --check && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node scripts/build-validators.mjs --check && vitest run",
     "test:a11y": "playwright test"
   },
   "dependencies": {

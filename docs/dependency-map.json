@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "onech-aiapps",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "execution_model": "agent-parallel-tracks",
   "rules": {
     "status_enum": [
@@ -682,7 +682,7 @@
         "Phase 1 tsc/eslint/biome/vitest",
         "Playwright + @axe-core/playwright WCAG 2.2 AA (incl. offline)"
       ],
-      "evidence_ref": "feat/track-c-ui-s1-static (apps/blueprint: Hexel tokens, Ajv2020 contracts/v1 validation, 11 vitest tests, tsc/vite build)"
+      "evidence_ref": "feat/track-c-ui-s1-static (apps/blueprint: Hexel tokens, Ajv2020 contracts/v1 validation, 11 vitest tests, tsc/vite build); fix/35-precompile-ajv-validators (standalone validators, vite preview serves production CSP, csp.spec.ts)"
     },
     {
       "id": "F10a-GATE-PR",

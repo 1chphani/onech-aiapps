@@ -1,10 +1,14 @@
-import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020";
+import type { ErrorObject, ValidateFunction } from "ajv";
 
-import customerSchema from "../../../../contracts/v1/customer.schema.json";
-import depsSchema from "../../../../contracts/v1/deps.schema.json";
-import policySchema from "../../../../contracts/v1/policy.schema.json";
-import requirementsSchema from "../../../../contracts/v1/requirements.schema.json";
-import stateSchema from "../../../../contracts/v1/state.schema.json";
+// Precompiled at build time (scripts/build-validators.mjs). Never call ajv.compile()
+// in browser code: it needs eval, which the production CSP blocks (#35).
+import {
+  validateCustomer as customerValidator,
+  validateDeps as depsValidator,
+  validatePolicySchema as policyValidator,
+  validateRequirementsSchema as requirementsValidator,
+  validateState as stateValidator,
+} from "./generated/contract-validators.js";
 
 export type Profile = "standard" | "budget" | "strict";
 export type TenancyMode = "pooled" | "multi_company" | "single";
@@ -199,45 +203,6 @@ export interface BundleValidationResult {
   totalIssues: number;
 }
 
-const ISO_DATE_TIME_RE =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-
-function isValidUri(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "ssh:";
-  } catch {
-    return false;
-  }
-}
-
-function createAjv(): Ajv2020 {
-  const ajv = new Ajv2020({
-    allErrors: true,
-    strict: false,
-  });
-
-  ajv.addFormat("uri", {
-    type: "string",
-    validate: isValidUri,
-  });
-
-  ajv.addFormat("date-time", {
-    type: "string",
-    validate: (value: string) =>
-      ISO_DATE_TIME_RE.test(value) && !Number.isNaN(Date.parse(value)),
-  });
-
-  return ajv;
-}
-
-const ajv = createAjv();
-
-const customerValidator = ajv.compile(customerSchema);
-const requirementsValidator = ajv.compile(requirementsSchema);
-const policyValidator = ajv.compile(policySchema);
-const depsValidator = ajv.compile(depsSchema);
-const stateValidator = ajv.compile(stateSchema);
 
 function formatErrors(errors: ErrorObject[] | null | undefined): ValidationIssue[] {
   if (!errors || errors.length === 0) {
