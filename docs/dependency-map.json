@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "onech-aiapps",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "execution_model": "agent-parallel-tracks",
   "rules": {
     "status_enum": [
@@ -273,7 +273,7 @@
       "gates": [
         "L5a testcontainers Postgres suite"
       ],
-      "evidence_ref": "feat/track-a-m1-m2-m3 (db/connection.py, db/migrations.py, FORCE RLS + NOBYPASSRLS testcontainer)"
+      "evidence_ref": "feat/track-a-m1-m2-m3 (db/connection.py, db/migrations.py, FORCE RLS + NOBYPASSRLS testcontainer); fix/37-rls-migration (alembic 0002: FORCE RLS + onech_app on shipped tables, test_rls_migrations.py on pgvector pg18)"
     },
     {
       "id": "M2-AUTH",
