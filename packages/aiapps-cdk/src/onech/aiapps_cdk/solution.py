@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, cast
@@ -295,9 +296,18 @@ class Solution(Construct):
         env: str | None = None,
         data_residency: str = "region_only",
         enable_bda: bool = False,
-        removal_policy: cdk.RemovalPolicy = cdk.RemovalPolicy.RETAIN,
+        removal_policy: cdk.RemovalPolicy | None = None,
     ) -> Solution:
         """Load & validate `onech.yaml` (and optional `deps.json`), then instantiate `Solution`."""
+        effective_removal_policy = (
+            removal_policy
+            if removal_policy is not None
+            else (
+                cdk.RemovalPolicy.DESTROY
+                if os.getenv("ONECH_EPHEMERAL_DESTROY") == "1"
+                else cdk.RemovalPolicy.RETAIN
+            )
+        )
         policy = PolicyConfig(
             data_residency=cast(Any, data_residency),
         )
@@ -346,7 +356,7 @@ class Solution(Construct):
             ),
             kms_key=kms_key_ref,
             sdk_version=cfg.sdk_version or SDK_VERSION,
-            removal_policy=removal_policy,
+            removal_policy=effective_removal_policy,
         )
 
     @property
