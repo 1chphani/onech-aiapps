@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "module_count": 101,
+  "module_count": 102,
   "modules": [
     {
       "file": "packages/aiapps/src/onech/aiapps/__init__.py",
@@ -11663,6 +11663,42 @@
           "kind": "function",
           "start_line": 78,
           "end_line": 80,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "execute"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "migrations/versions/0002_tenant_rls_and_roles.py",
+      "module": "migrations.versions.0002_tenant_rls_and_roles",
+      "line_count": 88,
+      "summary": "Enforce pooled-tenancy isolation: FORCE ROW LEVEL SECURITY + split app role.",
+      "imports": [
+        "__future__",
+        "alembic",
+        "collections.abc"
+      ],
+      "imported_by": [],
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "function",
+          "start_line": 39,
+          "end_line": 77,
+          "args": [],
+          "doc": "",
+          "calls": [
+            "execute"
+          ]
+        },
+        {
+          "name": "downgrade",
+          "kind": "function",
+          "start_line": 80,
+          "end_line": 86,
           "args": [],
           "doc": "",
           "calls": [
