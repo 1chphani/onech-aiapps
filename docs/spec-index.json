@@ -1756,8 +1756,8 @@
       "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
       "heading": "Context",
       "level": 2,
-      "start_line": 11,
-      "end_line": 16,
+      "start_line": 14,
+      "end_line": 19,
       "line_count": 6,
       "summary": "G0-LEGAL in docs/dependency-map.json requires sign-off before Deal 1 on:"
     },
@@ -1766,18 +1766,28 @@
       "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
       "heading": "Decision",
       "level": 2,
-      "start_line": 17,
-      "end_line": 22,
+      "start_line": 20,
+      "end_line": 25,
       "line_count": 6,
       "summary": "Legal sign-off is granted for Phase 1 pilot and customer SOW execution (G0-LEGAL):"
+    },
+    {
+      "id": "0005-legal-sow-ip-schedule-signoff:approval-record",
+      "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
+      "heading": "Approval record",
+      "level": 2,
+      "start_line": 26,
+      "end_line": 32,
+      "line_count": 7,
+      "summary": "- Approved by: Ramakrishna Phani Jonnavittula, CRO & Co-Founder, 1CloudHub Pte Ltd (GitHub @1chphani)."
     },
     {
       "id": "0005-legal-sow-ip-schedule-signoff:consequences",
       "file": "decisions/0005-legal-sow-ip-schedule-signoff.md",
       "heading": "Consequences",
       "level": 2,
-      "start_line": 23,
-      "end_line": 26,
+      "start_line": 33,
+      "end_line": 36,
       "line_count": 4,
       "summary": "- G0-LEGAL is marked done in docs/dependency-map.json, completing all 5 Gate 0 nodes (G0-PR1, G0-MODELS, G0-PY314, G0-LEGAL, G0-OPS)."
     },
