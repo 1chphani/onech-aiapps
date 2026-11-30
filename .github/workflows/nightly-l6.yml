@@ -21,13 +21,14 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         profile: [standard, budget, strict]
     env:
       AWS_REGION: ap-southeast-1
       PROFILE: ${{ matrix.profile }}
       STACK_TTL_HOURS: "2"
+      ONECH_EPHEMERAL_DESTROY: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
